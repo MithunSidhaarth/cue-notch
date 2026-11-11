@@ -11,6 +11,7 @@ import {
 } from "../core/shortcuts";
 import { DEFAULT_PLUS, DEFAULT_SETTINGS, type PlusPrefs, type PlusSwitch, type Settings } from "../core/state";
 import { SOUND_NAMES } from "../core/sound";
+import { newer } from "../core/moments";
 import {
   HOST_OS, MAX_DECLARED, PILL_CATEGORIES, availablePills, chooseMainPill, isComingSoon, mainPillChoices,
   sanitizeDeclared, toggleDeclared, type PillDefinition,
@@ -473,7 +474,7 @@ function activePillsSection(connected: Record<string, boolean>): HTMLElement {
   return h(
     "section",
     {},
-    h("h2", {}, h("span", { text: t("Active pills") })),
+    h("h2", {}, h("span", { text: t("Active chips") })),
     h("div", { class: "hint", text: t("Choose the tools you use. Cue only shows what you declare here.") }),
     slots,
     h("div", { class: "row" }, h("label", { text: t("Main tool") }), main),
@@ -962,7 +963,7 @@ function generalSection(): HTMLElement {
       h("span", { class: "hint", text: t("seconds after you leave the island") }),
     ),
     h("div", { class: "row" },
-      h("label", { text: t("Island lives on") }),
+      h("label", { text: t("Notch lives on") }),
       screen,
     ),
     h("div", { class: "row" },
@@ -1007,13 +1008,39 @@ function islandExtrasSection(): HTMLElement {
   return h(
     "section",
     {},
-    h("h2", {}, h("span", { text: t("Island extras") })),
-    ...item("alwaysVisible", N_("Always show the island"), N_("The compact island stays at the top of the screen instead of hiding after a minute.")),
+    h("h2", {}, h("span", { text: t("Notch extras") })),
+    ...item("alwaysVisible", N_("Always show the notch"), N_("The compact island stays at the top of the screen instead of hiding after a minute.")),
     ...item("volumeHud", N_("Volume"), N_("The volume keys show the level in the island instead of Windows' popup.")),
     ...item("brightnessHud", N_("Brightness"), N_("The island shows the brightness when it changes.")),
     ...item("batteryAlerts", N_("Battery"), N_("Plugged in, unplugged, and a word at 20 % and 10 % left.")),
     ...item("clipboardHistory", N_("Clipboard history"), N_("The last texts you copied, on the Shelf pill. Kept in memory only, never on disk; what password managers copy is never kept.")),
+    weatherRow(plus),
+    h("div", { class: "hint", text: t("Shows the weather on the Today tile. Only the city name is sent, to Open-Meteo; leave it empty to keep it off.") }),
   );
+}
+
+/** "Update to 0.4.1" next to the version when a newer release is out. Asked once each time Settings opens. */
+function updateLink(): HTMLElement {
+  const link = h("button", { class: "version update", style: "display:none" });
+  void Bridge.latestRelease().then((tag) => {
+    const latest = tag?.replace(/^v/, "") ?? "";
+    if (!latest || !newer(latest, version)) return;
+    link.textContent = t("Update to {v}", { v: latest });
+    link.style.display = "";
+    link.addEventListener("click", () => void Bridge.openUrl(`https://github.com/MithunSidhaarth/cue-notch/releases/tag/${tag}`));
+  }).catch(() => {});
+  return link;
+}
+
+
+/** The city for the weather on Today; empty keeps it off (moments.rs). */
+function weatherRow(plus: () => PlusPrefs): HTMLElement {
+  const input = h("input", { type: "text", value: plus().weatherCity ?? "", placeholder: "Bengaluru", maxlength: "80", autocomplete: "off", spellcheck: "false", style: "flex:1 1 auto;min-width:0" }) as HTMLInputElement;
+  const keep = () => { plus().weatherCity = input.value.trim(); void save(); };
+  input.addEventListener("change", keep);
+  const saveBtn = h("button", { text: t("Save") });
+  saveBtn.addEventListener("click", keep);
+  return h("div", { class: "row" }, h("label", { text: t("Weather city") }), input, saveBtn);
 }
 
 /** The ElevenLabs API key, kept in the credential store like every key. */
@@ -1543,7 +1570,7 @@ async function render() {
   shortcutsListener = null;
   clear(root);
   root.append(
-    h("h1", {}, h("span", { text: "Cue" }), h("span", { class: "version", text: version })),
+    h("h1", {}, h("span", { text: "Cue" }), h("span", { class: "version", text: version }), updateLink()),
     claudeSection(status),
     agentsSection(agents),
     planSection(status),

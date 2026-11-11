@@ -130,3 +130,64 @@ pub async fn net_totals() -> Option<NetTotals> {
         Some(totals)
     }
 }
+
+// ── Weather ──────────────────────────────────────────────────────────────────
+
+/// Now and today's high/low for a city, from Open-Meteo (free, no key, no
+/// account). Only asked for while the user has typed a city under Settings →
+/// Today; the city name is the only thing that leaves the PC.
+#[tauri::command]
+pub async fn weather(city: String) -> Option<serde_json::Value> {
+    let city = city.trim();
+    if city.is_empty() || city.len() > 80 {
+        return None;
+    }
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(8))
+        .user_agent(concat!("Cue/", env!("CARGO_PKG_VERSION")))
+        .build()
+        .ok()?;
+    let geo = get_json(&client, "https://geocoding-api.open-meteo.com/v1/search", &[("name", city), ("count", "1")]).await?;
+    let place = &geo["results"][0];
+    let (lat, lon) = (place["latitude"].as_f64()?, place["longitude"].as_f64()?);
+    let (lat, lon) = (format!("{lat:.3}"), format!("{lon:.3}"));
+    let w = get_json(
+        &client,
+        "https://api.open-meteo.com/v1/forecast",
+        &[("latitude", &lat), ("longitude", &lon), ("current", "temperature_2m,weather_code,is_day"),
+          ("daily", "temperature_2m_max,temperature_2m_min"), ("forecast_days", "1"), ("timezone", "auto")],
+    )
+    .await?;
+    Some(serde_json::json!({
+        "place": place["name"],
+        "temp": w["current"]["temperature_2m"],
+        "code": w["current"]["weather_code"],
+        "day": w["current"]["is_day"],
+        "high": w["daily"]["temperature_2m_max"][0],
+        "low": w["daily"]["temperature_2m_min"][0],
+    }))
+}
+
+async fn get_json(client: &reqwest::Client, url: &str, query: &[(&str, &str)]) -> Option<serde_json::Value> {
+    let response = client.get(url).query(query).send().await.ok()?;
+    if !response.status().is_success() {
+        return None;
+    }
+    let body = crate::net::read_capped(response, 64 * 1024).await.ok()?;
+    serde_json::from_slice(&body).ok()
+}
+
+// ── Update check ─────────────────────────────────────────────────────────────
+
+/// The tag of the newest public release ("v0.4.1"), asked for when Settings
+/// opens. Nothing about this PC is sent; it is one anonymous GitHub API call.
+#[tauri::command]
+pub async fn latest_release() -> Option<String> {
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(8))
+        .user_agent(concat!("Cue/", env!("CARGO_PKG_VERSION")))
+        .build()
+        .ok()?;
+    let json = get_json(&client, "https://api.github.com/repos/MithunSidhaarth/cue-notch/releases/latest", &[]).await?;
+    json["tag_name"].as_str().map(str::to_string)
+}

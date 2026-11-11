@@ -105,6 +105,8 @@ pub struct PlusPrefs {
     pub motion: String,
     /// The lyric line under the track (moments.rs asks LRCLIB while it is on).
     pub lyrics: bool,
+    /// The city whose weather the Today tile shows; "" is off (moments.rs asks Open-Meteo).
+    pub weather_city: String,
 }
 
 impl Default for PlusPrefs {
@@ -124,6 +126,7 @@ impl Default for PlusPrefs {
             eleven_agent: String::new(),
             motion: String::new(),
             lyrics: false,
+            weather_city: String::new(),
         }
     }
 }

@@ -244,6 +244,10 @@ export const Bridge = {
   /** Synced lyrics (LRC) of a track from LRCLIB, or null. Only called while Lyrics are on. */
   lyrics: (title: string, artist: string, album: string, duration: number) =>
     call<string | null>("lyrics", { title, artist, album, duration }),
+  /** Now and today's range for a city from Open-Meteo, or null. Only called while a city is set. */
+  weather: (city: string) => call<{ place: string; temp: number; code: number; day: number; high: number; low: number } | null>("weather", { city }),
+  /** The newest public release tag ("v0.4.1"), or null when GitHub can't be reached. */
+  latestRelease: () => call<string | null>("latest_release"),
   /** What LyricGlow is showing (synced line, word timings, album colours), or null when it is not running. */
   lyricglowNow: () => call<GlowNow | null>("lyricglow_now"),
   /** Every line of the song LyricGlow has loaded, with word timings, or null (not running, or older than 1.4). */

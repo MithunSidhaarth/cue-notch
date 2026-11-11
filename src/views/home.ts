@@ -14,6 +14,7 @@ import { Spotify, currentArtwork, formatTime, isAd, spotifyPosition } from "../c
 import { TockEngine, createMiniBot, pruneMiniBots } from "../avatar/tock";
 import { BIG_DOWN, BIG_UP, Missed, formatRate } from "../core/moments";
 import { buildSongExtras } from "./song";
+import { WEATHER_EVERY_MS, weatherLine } from "../core/weather";
 import { Glow } from "../core/glow";
 import { N_, language, t, tl, tn } from "../i18n/i18n";
 import type { ViewActions, ViewHost } from "./views";
@@ -300,7 +301,23 @@ export function buildHome(actions: ViewActions): ViewHost {
   const evTitle = h("b");
   const evWhen = h("span", { class: "hm-sub" });
   const ev = h("div", { class: "hm-ev" }, evTitle, evWhen);
-  const today = h("section", { class: "hm-tile hm-today" }, h("div", { class: "hm-th", text: tl("Today") }), h("div", { class: "hm-tb" }, bigClock, date, ev));
+  const weather = h("div", { class: "hm-sub hm-weather" });
+  const today = h("section", { class: "hm-tile hm-today" }, h("div", { class: "hm-th", text: tl("Today") }), h("div", { class: "hm-tb" }, bigClock, date, weather, ev));
+  // Weather is opt-in: nothing is asked for until a city is set in Settings.
+  let weatherFor = "";
+  let weatherAt = 0;
+  function tickWeather(now: number) {
+    const city = State.settings.plus?.weatherCity?.trim() ?? "";
+    weather.style.display = city ? "" : "none";
+    if (!city || (city === weatherFor && now - weatherAt < WEATHER_EVERY_MS)) return;
+    weatherFor = city;
+    weatherAt = now;
+    void Bridge.weather(city).then((w) => {
+      if (weatherFor !== city) return;
+      weather.textContent = w ? weatherLine(w) : "";
+      weather.title = w?.place ?? "";
+    }).catch(() => {});
+  }
 
   // ── Focus ─────────────────────────────────────────────────────────────────
   const focusRing = ring();
@@ -605,6 +622,7 @@ export function buildHome(actions: ViewActions): ViewHost {
       bigClock.textContent = hhmm;
       date.textContent = d.toLocaleDateString(language() || undefined, { weekday: "long", day: "numeric", month: "long" });
     }
+    tickWeather(Date.now());
     // The next reminder, if there is one.
     const next = Todos.items.filter((x) => !x.done && x.due != null).sort((a, b) => a.due! - b.due!)[0];
     ev.style.display = next ? "" : "none";

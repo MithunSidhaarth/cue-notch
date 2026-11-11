@@ -177,6 +177,8 @@ export interface PlusPrefs {
   motion: string;
   /** The lyric line under the track: asks LRCLIB for the song's lyrics while it is on. */
   lyrics: boolean;
+  /** The city for the weather on Today; "" is off (asks Open-Meteo while set). */
+  weatherCity: string;
 }
 
 /** The on/off ones, for the toggles in Settings. */
@@ -186,7 +188,7 @@ export const DEFAULT_PLUS: PlusPrefs = {
   volumeHud: true, brightnessHud: true, batteryAlerts: true, clipboardHistory: true, alwaysVisible: false,
   icloudBridge: false, shareCopiesToIphone: false, pushOnlyWhenAway: true, notifications: false,
   voice: false, wakeWord: "Cue", voiceLanguage: "", speakAnswers: true, voiceName: "",
-  eleven: false, elevenAgent: "", motion: "", lyrics: false,
+  eleven: false, elevenAgent: "", motion: "", lyrics: false, weatherCity: "",
 };
 
 export const DEFAULT_SETTINGS: Settings = {

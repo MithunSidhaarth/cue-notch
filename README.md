@@ -68,6 +68,8 @@ Supported: Claude Code, Claude Desktop, Codex, GitHub Copilot CLI, Gemini CLI, C
 - **Focus, to-do and reminders**, with alerts held while you focus.
 - **File drop.** Drag a file onto the notch to keep it on the shelf or hand it to the chat.
 - **Transfer blip.** A big download or upload shows its speed in the bar while it runs.
+- **Weather** on the Today tile, for the city you type in Settings (off until you do).
+- **Update notice.** Settings shows "Update to x.y.z" when a newer release is out.
 - **Weekly recap** of time coding, sessions, files and commands, with an image to share.
 - **Services** at a glance: GitHub, Vercel, Stripe, Notion, Cal.com, Resend and n8n.
 
@@ -110,6 +112,8 @@ With the notch open: `Ctrl+←` and `Ctrl+→` move between tabs, and on the Age
 - API keys and the ntfy topic are kept in the Windows Credential Manager, never in a file.
 - Hook events, the log, the recap, saved songs and to-dos stay on this PC. There is no telemetry.
 - Network requests go only to the services you set up, with one exception you switch on yourself: **Lyrics** sends the title and artist of the playing track to [LRCLIB](https://lrclib.net), a public lyrics database. It is off by default.
+- **Weather** sends only the city you type to [Open-Meteo](https://open-meteo.com); it is off while that box is empty.
+- Opening **Settings** asks GitHub's public API for the newest release tag, so the version note can say when an update is out. No data about this PC is sent.
 - Voice is off until you add your own ElevenLabs key and agent id.
 - One-time codes from your phone are never stored: not in the inbox, not in the clipboard history.
 - Preferences: `%APPDATA%\Cue\settings.json`. Data (dropped files, log, recap): `%LOCALAPPDATA%\app.cue.notch`.
@@ -165,7 +169,7 @@ docs/                licence notes
 - The chat, question, focus, to-do and file-drop cards still use the earlier, narrower layout.
 - A few labels in Settings still say "Island" and "pills".
 - Sounds: Cue ships silent until it has its own.
-- The Today tile has no weather or calendar event, and the phone's battery shows only if the phone reports it through a Shortcut.
+- The Today tile has no calendar event, and the phone's battery shows only if the phone reports it through a Shortcut.
 
 ## Licence and credits
 

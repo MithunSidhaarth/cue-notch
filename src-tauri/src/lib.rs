@@ -787,6 +787,8 @@ pub fn run() {
             sysevents::screen_snip,
             files::shelf_list,
             moments::lyrics,
+            moments::weather,
+            moments::latest_release,
             moments::lyricglow_now,
             moments::lyricglow_lyrics,
             moments::lyricglow_open,

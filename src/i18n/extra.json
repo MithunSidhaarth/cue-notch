@@ -1112,7 +1112,7 @@
    "ru": "Неверный API-ключ (401)",
    "id": "Kunci API tidak valid (401)"
   },
-  "Island lives on": {
+  "Notch lives on": {
    "zh-Hans": "岛所在位置",
    "hi": "आइलैंड कहाँ रहे",
    "es": "La isla vive en",
@@ -3339,7 +3339,7 @@
    "ru": "Без звука",
    "id": "Senyap"
   },
-  "Island extras": {
+  "Notch extras": {
    "zh-Hans": "岛屿附加功能",
    "hi": "आइलैंड के अतिरिक्त फ़ीचर",
    "es": "Extras de la isla",
@@ -3493,7 +3493,7 @@
    "ru": "Claude Code не выполнил вход. Откройте терминал, запустите `claude`, введите /login и войдите в аккаунт Claude.",
    "id": "Claude Code belum masuk. Buka terminal, jalankan `claude`, lalu ketik /login dan masuk dengan akun Claude kamu."
   },
-  "Always show the island": {
+  "Always show the notch": {
    "zh-Hans": "始终显示岛屿",
    "hi": "आइलैंड हमेशा दिखाएँ",
    "es": "Mostrar siempre la isla",
@@ -5743,6 +5743,39 @@
    "id": {
     "other": "{count} kali tes"
    }
+  },
+  "Weather city": {
+   "zh-Hans": "天气城市",
+   "hi": "मौसम का शहर",
+   "es": "Ciudad del tiempo",
+   "ar": "مدينة الطقس",
+   "fr": "Ville pour la météo",
+   "bn": "আবহাওয়ার শহর",
+   "pt-BR": "Cidade do clima",
+   "ru": "Город для погоды",
+   "id": "Kota cuaca"
+  },
+  "Shows the weather on the Today tile. Only the city name is sent, to Open-Meteo; leave it empty to keep it off.": {
+   "zh-Hans": "在“今天”卡片上显示天气。只会把城市名发送给 Open-Meteo；留空即关闭。",
+   "hi": "Today टाइल पर मौसम दिखाता है। सिर्फ़ शहर का नाम Open-Meteo को भेजा जाता है; बंद रखने के लिए खाली छोड़ें।",
+   "es": "Muestra el tiempo en la tarjeta Hoy. Solo se envía el nombre de la ciudad, a Open-Meteo; déjalo vacío para desactivarlo.",
+   "ar": "يعرض الطقس في بطاقة اليوم. يُرسَل اسم المدينة فقط إلى Open-Meteo؛ اتركه فارغًا لإيقافه.",
+   "fr": "Affiche la météo sur la tuile Aujourd'hui. Seul le nom de la ville est envoyé, à Open-Meteo ; laissez vide pour la désactiver.",
+   "bn": "Today টাইলে আবহাওয়া দেখায়। শুধু শহরের নাম Open-Meteo-তে পাঠানো হয়; বন্ধ রাখতে খালি রাখুন।",
+   "pt-BR": "Mostra o clima no bloco Hoje. Só o nome da cidade é enviado, ao Open-Meteo; deixe vazio para desligar.",
+   "ru": "Показывает погоду на плитке «Сегодня». Отправляется только название города, в Open-Meteo; оставьте пустым, чтобы выключить.",
+   "id": "Menampilkan cuaca di kartu Hari ini. Hanya nama kota yang dikirim, ke Open-Meteo; kosongkan untuk mematikannya."
+  },
+  "Update to {v}": {
+   "zh-Hans": "更新到 {v}",
+   "hi": "{v} में अपडेट करें",
+   "es": "Actualizar a {v}",
+   "ar": "التحديث إلى {v}",
+   "fr": "Mettre à jour vers {v}",
+   "bn": "{v}-এ আপডেট করুন",
+   "pt-BR": "Atualizar para {v}",
+   "ru": "Обновить до {v}",
+   "id": "Perbarui ke {v}"
   }
  }
 }

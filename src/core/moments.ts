@@ -289,3 +289,10 @@ export function phoneBattery(text: string): number | null {
   const n = m ? Number(m[1]) : NaN;
   return n >= 0 && n <= 100 ? n : null;
 }
+
+/** True when version a ("0.4.1") is above b ("0.4.0"). */
+export function newer(a: string, b: string): boolean {
+  const pa = a.split(".").map(Number), pb = b.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+  return false;
+}
