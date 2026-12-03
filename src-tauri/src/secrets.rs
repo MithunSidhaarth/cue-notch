@@ -8,9 +8,6 @@ const SERVICE: &str = "app.cue.notch";
 /// Every key Cue may store. Anything outside this list is refused.
 pub const KNOWN_KEYS: &[&str] = &[
     "anthropic-api-key",
-    "openai-api-key",
-    "google-api-key",
-    "openrouter-api-key",
     "openai-compatible-key",
     "n8n-url",
     "n8n-api-key",
@@ -22,7 +19,6 @@ pub const KNOWN_KEYS: &[&str] = &[
     "calcom-api-key",
     "calendar-ics-url",
     "ntfy-topic",
-    "elevenlabs-api-key",
 ];
 
 fn entry(key: &str) -> Option<Entry> {

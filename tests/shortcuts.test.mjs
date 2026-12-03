@@ -21,6 +21,13 @@ const MAC_IDS = [
 
 // ── Defaults (testDefaultsExhaustive, testAllDefaultsHaveModifier, testNoDefaultDuplicates) ──
 
+/** The last value saved for `path`: from a full save or a later patch. */
+const savedSetting = (path) => {
+  const saves = [...sent("save_settings").map((a) => a.settings), ...sent("update_settings").map((a) => a.patch)];
+  for (const s of saves.reverse()) { const v = path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), s); if (v !== undefined) return v; }
+  return undefined;
+};
+
 test("every Mac action has a default, in the Mac's order, with its Mac id", () => {
   // The Mac's, in its order, then the Windows-only ones.
   assert.deepEqual(SHORTCUTS.map((d) => d.id), [...MAC_IDS, "allowRequest", "denyRequest"]);
@@ -299,7 +306,7 @@ beforeEach(() => {
   State.pendingApproval = null;
   State.stateOverride = null;
   State.chatHistory = [];
-  State.settings = { ...DEFAULT_SETTINGS };
+  State.settings = { ...DEFAULT_SETTINGS, activeIntegrations: ["integration_calendar", "integration_spotify", "agent_gemini"] };
   State.cardSelection = null;
   State.cardItemCount = 0;
   State.loadIntegrationTasks();
@@ -427,7 +434,7 @@ test("next and previous pill wrap around and open the overview", () => {
 test("mute flips the sound, saves it, and Cue reacts", () => {
   runGlobalShortcut(host, "muteToggle", resume);
   assert.equal(State.settings.soundEnabled, false);
-  assert.equal(sent("save_settings").at(-1).settings.soundEnabled, false);
+  assert.equal(savedSetting("soundEnabled"), false);
   runGlobalShortcut(host, "muteToggle", resume);
   assert.equal(State.settings.soundEnabled, true);
   assert.deepEqual(did, ["emote:annoyed", "emote:happy"]);

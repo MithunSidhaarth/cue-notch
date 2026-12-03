@@ -11,7 +11,6 @@ import { createMiniBot, pruneMiniBots } from "../avatar/tock";
 import { buildPrompt } from "./chat";
 import { buildChoose, buildUpload, buildUploading } from "./upload";
 import { renderIntegrationCard, type IntegrationCardHooks } from "./integrations";
-import { highlightRow, listRows, openRow } from "./github";
 import { pillDefinition, sessionSubtitle } from "../core/pills";
 import {
   PlanCard, buildPlanPill, claudePillVisible, codexPillVisible, planCardOpen, refreshCodexPlanUsage,
@@ -19,7 +18,6 @@ import {
 import { buildDiffCard } from "./diff";
 import { lastTextStep } from "../core/diff";
 import { Bridge } from "../core/bridge";
-import { buildRecap } from "./recap";
 import { buildHome } from "./home";
 import { buildSpotifyCard, buildSpotifyPill, type SpotifyPillHost } from "./spotify";
 import { isMusicPill } from "../core/spotify";
@@ -891,7 +889,6 @@ export function buildViews(
   map.set("upload", buildUpload());
   map.set("uploading", buildUploading());
   map.set("choose", buildChoose(actions));
-  map.set("recap", buildRecap(actions));
   map.set("focus", buildExtraView("focus"));
   map.set("todo", buildExtraView("todo"));
   map.set("inbox", buildExtraView("inbox"));
@@ -900,4 +897,28 @@ export function buildViews(
   map.set("searching", buildPlaceholder(tl("Claude is searching…"), ""));
   map.set("result", buildPlaceholder(tl("Result"), ""));
   return map;
+}
+
+// ── Card lists: Ctrl+↓ Ctrl+↑ Ctrl+O ──────────────────────────────────────────
+// ponytail: no card shows a list since the GitHub card was removed; these stay so
+// the shortcuts keep working the day a card has one (rows in a .card-list).
+
+/** What a click on each list row does, for Ctrl+O. */
+export const rowOpens = new WeakMap<HTMLElement, () => void>();
+
+/** The rows of the list shown in `root`, top to bottom; none without one. */
+function listRows(root: HTMLElement): HTMLElement[] {
+  const list = root.querySelector(".card-list");
+  return list ? (Array.from(list.children) as HTMLElement[]) : [];
+}
+
+/** Highlights row `selection` and no other; `reveal` scrolls it into view. */
+function highlightRow(rows: readonly HTMLElement[], selection: number | null, reveal: boolean) {
+  rows.forEach((el, i) => el.classList.toggle("selected", i === selection));
+  if (reveal && selection != null) rows[selection]?.scrollIntoView({ block: "nearest" });
+}
+
+/** Ctrl+O: does what a click on the row does. */
+function openRow(el: HTMLElement | undefined) {
+  if (el) rowOpens.get(el)?.();
 }

@@ -11,7 +11,7 @@ Approve what your coding agents ask for, watch them build, control whatever is p
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D4?logo=windows)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-FFC131?logo=tauri&logoColor=black)
 ![Rust](https://img.shields.io/badge/Rust-backend-000?logo=rust)
-![Licence: PolyForm Strict](https://img.shields.io/badge/licence-PolyForm%20Strict-black)
+![Code: MIT](https://img.shields.io/badge/code-MIT-green)
 
 </div>
 
@@ -51,8 +51,6 @@ Supported: Claude Code, Claude Desktop, Codex, GitHub Copilot CLI, Gemini CLI, C
 
 - **Any player.** Spotify, Apple Music, YouTube in a browser, VLC: anything that reports to Windows' media controls, with play, pause, next, previous and progress.
 - **Lyrics.** The line being sung, under the track name. Off until you tap the lines button on the cover (see Privacy).
-- **LyricGlow.** When [LyricGlow](https://github.com/MithunSidhaarth) is running, the line comes from it instead: word-synced, each word lighting up in the album's colours as it is sung, read over 127.0.0.1 so nothing leaves the PC. The ring button on the cover opens LyricGlow.
-- **Cinema.** While LyricGlow sings the song that is playing, the closed notch opens into a wide letterbox and shows the song one word at a time: the sung word huge in the album's colours, the words before it drifting off to the left, the next ones waiting on the right, and a wave along the bottom that moves with the singing. The minimise button folds it back into the ordinary notch, and the lyrics button in the bar brings it back.
 - **Heart.** Saves the song to Cue's own list on the Media tab, with a link back to the service it came from. It works the same for every player because it is Cue's list, not the service's library.
 
 ### Phone
@@ -152,7 +150,7 @@ src/                 front end (TypeScript, no framework)
 src-tauri/           Rust backend: window, named pipe, media, phone, providers
 hook/                cue-hook.exe, the agent relay
 design/              prototypes; cue.html is the design the app follows
-docs/                licence notes
+docs/                architecture, handoff plan, licence notes
 ```
 
 ### Log
@@ -169,4 +167,4 @@ docs/                licence notes
 
 ## Licence and credits
 
-Cue is © Mithun Sidhaarth AM and source-available under the [PolyForm Strict License 1.0.0](LICENSE): you can read the code and use the app for noncommercial purposes, but you may not change it, build on it or redistribute it. Third-party notices are in [NOTICE](NOTICE).
+Code is MIT, see [LICENSE](LICENSE). Cue is built from the MIT-licensed code of [Coucou](https://github.com/Louis-CFM/coucou) by Louis Raillé. Coucou's name, its character and its artwork are not part of Cue. Details are in [docs/LICENCE_AND_ATTRIBUTION.md](docs/LICENCE_AND_ATTRIBUTION.md).

@@ -73,6 +73,8 @@ interface HookPayload {
   tool_input?: Record<string, unknown>;
   /** Set by the relay when an edit was too big to forward whole (> 256 KB). */
   cue_diff_truncated?: boolean;
+  /** cue-hook shortened a tool_input string: the card can't show it whole. */
+  cue_input_truncated?: boolean;
   /** Optional agent tag: lowercase, digits and hyphens, ≤ 24 chars. */
   cue_agent?: string;
   /** Hermes: where the session runs (telegram, discord…; "cli" in a terminal). */
@@ -361,6 +363,10 @@ function handleHook(island: Island, payload: HookPayload) {
       clearFinalLine(agentId);
       State.updateTask(agentId, "thinking");
       Receipts.started.set(agentId, Date.now());
+      {
+        const task = State.tasks.find((x) => x.id === agentId);
+        Receipts.turnFrom.set(agentId, { diffId: State.nextDiffId, stepSeq: task?.stepSeq ?? (task ? task.steps.length - 1 : -1) });
+      }
       // The field is `prompt`; reading `message` meant this step was always blank.
       const asked = payload.prompt ?? payload.message;
       if (asked) State.appendStep(agentId, asked.slice(0, 60));
@@ -429,15 +435,20 @@ function handleHook(island: Island, payload: HookPayload) {
         if (t) t.finalLine = finalText;
       }
       Sound.play("finish");
-      pushToPhone(agentId, t("{0} finished", { 0: pillName(agentId) }), finalText, false, true);
+      // Title only, and only when away: ntfy topics are readable by anyone who knows them.
+      pushToPhone(agentId, t("{0} finished", { 0: pillName(agentId) }), "", false);
       State.setPillBadge(agentId, "finished");
       {
         // What the turn did, for the Agents page.
         const done = State.tasks.find((x) => x.id === agentId);
+        // This turn only: the session's diffs and steps go back much further.
+        const from = Receipts.turnFrom.get(agentId);
+        const allSteps = done?.steps ?? [];
+        const newSteps = from && done ? (done.stepSeq ?? allSteps.length - 1) - from.stepSeq : allSteps.length;
         Receipts.last = {
           ...buildReceipt({
-            diffs: State.sessionDiffs.get(agentId) ?? [],
-            steps: done?.steps ?? [],
+            diffs: (State.sessionDiffs.get(agentId) ?? []).filter((d) => !from || (d.id ?? 0) >= from.diffId),
+            steps: allSteps.slice(Math.max(0, allSteps.length - newSteps)),
             finalLine: finalText,
             startedAt: Receipts.started.get(agentId) ?? null,
             endedAt: Date.now(),
@@ -446,6 +457,7 @@ function handleHook(island: Island, payload: HookPayload) {
           at: Date.now(),
         };
         Receipts.started.delete(agentId);
+        Receipts.turnFrom.delete(agentId);
       }
       {
         // The card's last line: what the receipt counted.
@@ -549,6 +561,8 @@ function handleHook(island: Island, payload: HookPayload) {
         pillId: agentId,
         tool,
         command: approvalTarget(tool, input),
+        // cue-hook cut a field to fit the pipe: the card can't show what Allow would run.
+        ...(payload.cue_input_truncated ? { truncated: true } : {}),
         ...(questions ? { questions } : {}),
       });
       // The relay's short ack window closes in 800 ms; everything below this
@@ -556,7 +570,7 @@ function handleHook(island: Island, payload: HookPayload) {
       if (requestId) void Bridge.approvalAck(requestId);
       State.updateTask(agentId, view);
       Sound.play(view);
-      pushToPhone(agentId, t("{0} needs your answer", { 0: pillName(agentId) }), approvalTarget(tool, input), true);
+      pushToPhone(agentId, t("{0} needs your answer", { 0: pillName(agentId) }), tool, true);
       // Any agent's card (Claude Code, Codex, Copilot CLI, Muse Code) comes up
       // the same way: beginApproval brought its pill to the front.
       island.alert(view);

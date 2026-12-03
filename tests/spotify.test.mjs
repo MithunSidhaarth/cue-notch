@@ -84,7 +84,7 @@ test("a cover shows only on the track it belongs to", () => {
 
 test("music counts when a track plays, on any player, declared or not", () => {
   assert.ok(musicPlaying(playing(), [SPOTIFY_ID]));
-  assert.ok(musicPlaying(playing(), ["integration_n8n"]));
+  assert.ok(musicPlaying(playing(), ["integration_calendar"]));
   assert.ok(!musicPlaying(playing({ playing: false }), [SPOTIFY_ID]));
   assert.ok(!musicPlaying(playing({ track: null }), [SPOTIFY_ID]));
 });

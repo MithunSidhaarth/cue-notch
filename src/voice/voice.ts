@@ -13,9 +13,8 @@ import { Spotify } from "../core/spotify";
 import { Todos } from "../core/extras";
 import { parseIntent, openTarget, voicePhrases, type Intent } from "../core/intents";
 import { availablePills } from "../core/pills";
-import { Live, endLive, setVoiceClick, showLive, type LiveHost } from "../island/live";
+import { Live, endLive, showLive, type LiveHost } from "../island/live";
 import { startFocus, stopFocus } from "../views/extras";
-import { endConversation, startConversation, talking } from "./eleven";
 import { t } from "../i18n/i18n";
 
 export interface VoiceHost extends LiveHost {
@@ -184,28 +183,8 @@ async function run(intent: Intent, heard: string) {
 
 // ── Events from voice.rs ──────────────────────────────────────────────────────
 
-/** The ElevenLabs agent answers when its key is set and Settings → Voice says so. */
-async function syncConverse() {
-  const plus = State.settings.plus;
-  const on = !!plus?.eleven && (await Bridge.secretPresent("elevenlabs-api-key")) === true;
-  void Bridge.voiceConverse(on);
-}
-
 export function registerVoice(h: VoiceHost) {
   host = h;
-  // No conversation outlives the page. One that was on when it reloaded (an
-  // update, a crash) would otherwise keep the wake word deaf for good.
-  void Bridge.voiceConversationEnded();
-  void syncConverse();
-  setVoiceClick(() => {
-    if (talking()) endConversation();
-  });
-  void onEvent("settings-changed", () => void syncConverse());
-  // The wake word, with the ElevenLabs agent on: a conversation instead of a command.
-  void onEvent<string>("voice-wake", () => {
-    Sound.play("peek");
-    void startConversation(h, State.settings.plus?.elevenAgent ?? "");
-  });
   // The on-device recogniser only hears these; pills come and go with the build.
   void Bridge.voiceSetPhrases(voicePhrases(availablePills().map((p) => p.name)));
   void onEvent<string>("voice-state", (s) => {

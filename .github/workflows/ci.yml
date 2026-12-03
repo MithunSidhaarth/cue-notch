@@ -6,11 +6,6 @@ on:
     tags: ["v*"]
   pull_request:
 
-permissions:
-  contents: write      # publish releases on tags
-  id-token: write      # sign the build provenance
-  attestations: write
-
 jobs:
   windows:
     runs-on: windows-latest
@@ -33,13 +28,3 @@ jobs:
         with:
           name: Cue-Windows-setup
           path: release/Cue-Windows-*-setup.exe
-      # On a version tag: prove where the installer came from, then publish it.
-      - if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/attest-build-provenance@v2
-        with:
-          subject-path: release/Cue-Windows-*-setup.exe
-      - if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: release/Cue-Windows-*-setup.exe
-          generate_release_notes: true

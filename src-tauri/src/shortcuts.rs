@@ -297,6 +297,11 @@ pub fn plan(
 pub fn from_args(args: &[String]) -> Option<&'static str> {
     let at = args.iter().position(|a| a == "--shortcut")?;
     let def = find(args.get(at + 1)?)?;
+    // Any local process can start `cue --shortcut …`; a decision on an agent's
+    // request must come from a real key press, never from a command line.
+    if def.id == "allowRequest" || def.id == "denyRequest" {
+        return None;
+    }
     def.ported.then_some(def.id)
 }
 
@@ -603,5 +608,8 @@ mod tests {
         assert_eq!(from_args(&args(&["cue", "--shortcut", "muteToggle"])), Some("muteToggle"));
         assert_eq!(from_args(&args(&["cue", "--shortcut", "attachFrontWindow"])), None);
         assert_eq!(from_args(&args(&["cue"])), None);
+        // Decisions never come from argv (any local process can spawn cue.exe).
+        assert_eq!(from_args(&args(&["cue", "--shortcut", "allowRequest"])), None);
+        assert_eq!(from_args(&args(&["cue", "--shortcut", "denyRequest"])), None);
     }
 }

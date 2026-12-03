@@ -1,19 +1,18 @@
 // The island: DOM shell, sizing animation, Cue placement, mouse handling.
 // Mirrors IslandRootView.swift + IslandWindowController.swift.
 
-import { Ease, Tracked, Spring, clamp } from "../core/anim";
+import { Tracked, Spring, clamp } from "../core/anim";
 import { Bridge, IS_TAURI, onDragDrop } from "../core/bridge";
 import {
   EXPANDED_CORNER, EXPANDED_W, HOME_TALL_H, HOME_TALL_W, NOTCH_W, PANEL_H, PANEL_W,
   ROUNDED_CORNER, VIEW_LAYOUTS, botGlowColor, botGlowOpacity, botPosition, chatPromptHeight,
   islandSize,
   QUESTION_PICKER_H,
-  CINEMA_W, CINEMA_H, CINEMA_CORNER,
   type BotEmoteName, type IslandMode, type IslandViewName,
 } from "../core/layout";
 import { Sound } from "../core/sound";
 import { State } from "../core/state";
-import { Spotify, isMusicPill, islandDances } from "../core/spotify";
+import { isMusicPill, islandDances } from "../core/spotify";
 import { TockEngine, Hello, createMiniBot, pruneMiniBots, syncMiniBotStates, tickMiniBots } from "../avatar/tock";
 
 
@@ -28,9 +27,11 @@ import { refreshHookPills } from "./integrations";
 import type { ViewCommand } from "./shortcuts";
 import { LIVE_W, Live, buildLive } from "./live";
 import { buildMiniPlayer } from "./miniplayer";
-import { barIsSplit, barLyrics, buildCueBar } from "../views/home";
-import { CinemaPref, buildCinema } from "../views/cinema";
+import { barIsSplit, buildCueBar } from "../views/home";
 import { applyMotion } from "../core/motion";
+
+/** How long a new permission card ignores Allow (clicks, Y key, shortcut). */
+const APPROVAL_GUARD_MS = 600;
 
 const BOT_OVERHANG = 40;
 
@@ -79,7 +80,6 @@ export class Island {
   private peeking = false;
   /** The bar of the closed notch and of the widget page (views/home.ts). */
   private cueBar!: { el: HTMLElement; sync(): void };
-  private cinema!: { el: HTMLElement; fold: HTMLElement; sync(on: boolean): void };
   private miniGrid!: HTMLElement;
   private live = buildLive();
   private mini = buildMiniPlayer();
@@ -127,11 +127,6 @@ export class Island {
   private prevViewBeforeConfused: IslandViewName = "overview";
   private lastSyncedView: IslandViewName | null = null;
 
-  /** The launch greeting ended, or the island came out of hidden — two of the
-   *  moments the Monday recap may open (see src/recap/recap.ts). */
-  onGreetingDone: (() => void) | null = null;
-  onWake: (() => void) | null = null;
-
   /** The next reveal from hidden makes no peek (music starting, as on macOS). */
   private silentReveal = false;
 
@@ -147,7 +142,6 @@ export class Island {
     this.engine.onDizzy = () => this.handleDizzy();
     this.greeting.onComplete = () => {
       this.fsm.greetComplete();
-      this.onGreetingDone?.();
     };
     State.subscribe(() => {
       this.dirty = true;
@@ -160,6 +154,10 @@ export class Island {
     const req = State.pendingApproval;
     void Bridge.log(`decide ${d} req=${req?.requestId ?? "none"}`);
     if (!req) return;
+    // One guard for every path (buttons, Y key, global shortcut): an Allow that lands
+    // in the first moments after a new card appears was aimed at something else.
+    if (d === "allow" && req.truncated) return;
+    if (d === "allow" && performance.now() - State.approvalShownAt < APPROVAL_GUARD_MS) return;
     Sound.play(d === "deny" ? "blip" : "approve");
     void Bridge.approvalDecision(req.requestId, d);
     this.closeApproval();
@@ -210,20 +208,10 @@ export class Island {
       openTarget: () => {
         const task = State.focusTask;
         if (!task) return;
-        const urls: Record<string, string> = {
-          integration_resend: "https://resend.com/emails",
-          integration_vercel: "https://vercel.com/dashboard",
-          integration_github: "https://github.com/pulls",
-          integration_stripe: "https://dashboard.stripe.com/payments",
-          integration_notion: "https://notion.so",
-          integration_calcom: "https://app.cal.com/bookings",
-        };
         if (task.id === CLAUDE_DESKTOP_ID) void Bridge.openClaudeDesktop();
         else if (task.id === "integration_claude" || task.sessionId) {
           void Bridge.openSession(task.sessionId ?? null, task.sessionCwd ?? null);
-        } else if (task.id === "integration_n8n") void Bridge.openN8n();
-        else if (isMusicPill(task.id)) void Bridge.spotifyOpen();
-        else if (urls[task.id]) void Bridge.openUrl(urls[task.id]);
+        } else if (isMusicPill(task.id)) void Bridge.spotifyOpen();
       },
       openUrl: (url) => {
         if (url) void Bridge.openUrl(url);
@@ -274,7 +262,6 @@ export class Island {
 
     this.header = buildHeader(actions);
     this.cueBar = buildCueBar();
-    this.cinema = buildCinema();
     this.views = buildViews(actions, () => this.animateGeometry(false));
     this.viewsEl = h("div", { id: "views" });
     for (const v of this.views.values()) this.viewsEl.append(v.el);
@@ -299,7 +286,6 @@ export class Island {
       this.uploadCanvas.el,
       this.contentEl,
       this.cueBar.el,
-      this.cinema.el,
     );
     this.islandEl = h(
       "div",
@@ -355,7 +341,6 @@ export class Island {
           break;
       }
       State.notify();
-      if (from === "hidden") this.onWake?.();
     };
   }
 
@@ -493,38 +478,6 @@ export class Island {
 
   emote(name: BotEmoteName) {
     this.engine.triggerEmote(name);
-    this.ensureRunning();
-  }
-
-  // ── Cue (voice/eleven.ts): Cue is the one talking ────────────────────────
-
-  /** Listening (cyan, all ears), thinking (purple), working (blue), speaking (himself). */
-  voiceMood(mood: "listening" | "thinking" | "working" | "speaking" | null) {
-    const state = mood === "listening" ? "question" : mood === "thinking" ? "thinking" : mood === "working" ? "working" : null;
-    State.stateOverride = mood == null ? null : (state ?? "idle");
-    this.engine.setState(State.effectiveState);
-    // Listening: dots, not the "?" of a question.
-    if (mood === "listening") this.engine.setBadge({ kind: "dots", color: [0.133, 0.827, 0.933] });
-    this.ensureRunning();
-  }
-
-  /** One beat of the voice: Cue bobs with Cue's words, widens his eyes at yours. */
-  voicePulse(level: number, user: boolean) {
-    const v = clamp(level, 0, 1);
-    if (user) {
-      this.engine.anim("es", [[1 + 0.18 * v, 70, Ease.out], [1, 160, Ease.inOut]]);
-    } else {
-      this.engine.anim("sy", [[1 + 0.09 * v, 70, Ease.out], [1, 150, Ease.inOut]]);
-      this.engine.anim("sx", [[1 - 0.04 * v, 70, Ease.out], [1, 150, Ease.inOut]]);
-      this.engine.anim("oy", [[-0.07 * v, 70, Ease.out], [0, 150, Ease.inOut]]);
-    }
-    this.ensureRunning();
-  }
-
-  /** A passing eye shape for moods without an emote (sad, curious). */
-  voiceEye(eye: "tired" | "wide", seconds = 1.8) {
-    this.engine.eyeOverride = eye;
-    this.engine.eyeOverrideUntil = performance.now() / 1000 + seconds;
     this.ensureRunning();
   }
 
@@ -672,21 +625,6 @@ export class Island {
 
   // ── Geometry ────────────────────────────────────────────────────────────────
 
-  /** LyricGlow is singing in the closed notch and the user has not folded the letterbox away. */
-  private cinemaOn(): boolean {
-    return State.mode === "compact" && !Live.current && barLyrics() && !CinemaPref.mini;
-  }
-
-  /** A click on Cinema's minimise, or on the bar's button that brings it back. */
-  private cinemaToggleHit(x: number, y: number): boolean {
-    if (State.mode !== "compact" || Live.current || !barLyrics()) return false;
-    const btn = this.cinemaOn() ? this.cinema.fold : this.cueBar.el.querySelector<HTMLElement>(".hm-cin-btn");
-    if (!btn) return false;
-    const r = btn.getBoundingClientRect();
-    const pad = 6;
-    return r.width > 0 && x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
-  }
-
   private targetSize(): { w: number; h: number; r: number } {
     let { w, h } = islandSize(State.mode, State.view, State.chatHistory.length);
     if (State.mode === "compact" && Live.current) {
@@ -699,11 +637,6 @@ export class Island {
         h = Live.current.detail ? AGENT_CARD_H : AGENT_CARD_H - 22;
       }
     }
-    const cinema = this.cinemaOn();
-    if (cinema) {
-      w = CINEMA_W;
-      h = CINEMA_H;
-    }
     if (State.mode === "expanded" && State.view === "question" && State.pendingApproval?.questions) {
       h = QUESTION_PICKER_H;
     }
@@ -711,12 +644,34 @@ export class Island {
       w = HOME_TALL_W;
       h = HOME_TALL_H;
     }
-    const r = cinema ? CINEMA_CORNER : State.mode !== "expanded" ? ROUNDED_CORNER : State.view === "home" ? 28 : EXPANDED_CORNER;
+    const r = State.mode !== "expanded" ? ROUNDED_CORNER : State.view === "home" ? 28 : EXPANDED_CORNER;
     return { w, h, r };
+  }
+
+  /** Timer that gives the page its own size back after a close (see animateGeometry). */
+  private unfreezeTimer: number | null = null;
+
+  /**
+   * While the island shrinks, the page inside keeps its open size and is only
+   * clipped: resizing it with the island re-laid-out the whole page on every
+   * frame of the close, which was the lag. It fades out meanwhile.
+   */
+  private freezeContent(on: boolean) {
+    if (this.unfreezeTimer != null) window.clearTimeout(this.unfreezeTimer);
+    this.unfreezeTimer = null;
+    const s = this.contentEl.style;
+    if (!on) { s.right = s.bottom = s.width = s.height = ""; return; }
+    const r = this.contentEl.getBoundingClientRect();
+    if (r.width < 1) return;
+    s.right = s.bottom = "auto";
+    s.width = `${r.width}px`;
+    s.height = `${r.height}px`;
+    this.unfreezeTimer = window.setTimeout(() => this.freezeContent(false), CLOSE_MS + 60);
   }
 
   private animateGeometry(shrinking: boolean) {
     const { w, h, r } = this.targetSize();
+    this.freezeContent(shrinking);
     if (shrinking) {
       this.width.curveTowards(w, CLOSE_MS);
       this.height.curveTowards(h, CLOSE_MS);
@@ -789,12 +744,6 @@ export class Island {
       State.lastActivity = performance.now();
       // A click makes a hover-opened island an ordinary open one.
       this.fsm.userInteracted();
-      if (this.cinemaToggleHit(e.clientX, e.clientY)) {
-        CinemaPref.toggle();
-        Sound.play("blip");
-        State.notify();
-        return;
-      }
       if (State.mode !== "expanded") {
         this.fsm.click();
         return;
@@ -1017,11 +966,6 @@ export class Island {
     // spends most of its life in. Geometry still has to finish retracting.
     const settling =
       this.width.animating || this.height.animating || this.radius.animating;
-    // Tock has to finish travelling home too. The outline retracts faster than
-    // Tock's springs, and stopping on the outline alone froze Tock half-way
-    // down the screen, outside the notch, until the next wake. Its springs
-    // settle in well under a second, unlike the looping animations above.
-    const botMoving = !this.botCx.settled || !this.botCy.settled || !this.botSize.settled;
     if (settling) this.animFrames.push(rawMs);
     else if (this.animFrames.length > 3) {
       // The first frame's time is the wait before the animation, not a frame.
@@ -1031,8 +975,9 @@ export class Island {
       this.animFrames = [];
     } else this.animFrames = [];
     const busy = State.mode === "hidden"
-      ? settling || botMoving
-      : settling || botMoving ||
+      ? settling
+      : settling ||
+        !this.botCx.settled || !this.botCy.settled || !this.botSize.settled ||
         greetingActive || this.engine.busy || UploadSeq.isActive || viewAnimating;
 
     if (busy) {
@@ -1212,21 +1157,16 @@ export class Island {
     // The bar carries the track and the agents now (design/cue.html): the mini
     // player and the grid of mini Tocks stay off.
     const barOn = (State.mode === "compact" && !Live.current) || (expanded && State.view === "home");
-    // LyricGlow singing: the letterbox takes the bar's place.
-    const cinemaOn = this.cinemaOn();
-    this.cinema.sync(cinemaOn);
-    this.cueBar.el.style.opacity = (barOn && !cinemaOn) || State.mode === "hidden" ? "1" : "0";
+this.cueBar.el.style.opacity = barOn || State.mode === "hidden" ? "1" : "0";
     // Idle: the bar keeps only the time, beside Tock.
     this.cueBar.el.classList.toggle("idle", State.mode === "hidden");
     if (barOn) this.cueBar.sync();
     const showMini = false;
     this.mini.sync(showMini);
-    // Lyrics being sung: the closed notch stays out while the song plays.
-    this.fsm.keepOpen = barLyrics() && Spotify.state.playing && !CinemaPref.mini;
     if (State.mode === "compact") {
-      const { w, h } = this.targetSize();
-      if (w + h * 10000 !== this.compactW) {
-        this.compactW = w + h * 10000;
+      const w = this.targetSize().w;
+      if (w !== this.compactW) {
+        this.compactW = w;
         this.animateGeometry(false);
       }
     }

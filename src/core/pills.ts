@@ -105,29 +105,11 @@ export const PILL_CATALOG: readonly PillDefinition[] = [
     subtitle: N_("Chat"), source: "n8n", support: "yes", connect: key("anthropic-api-key") },
   // The chat talks to each of them (src-tauri/src/chat.rs): a key for the
   // cloud ones, a connected server for the local ones.
-  { id: "ai_google", name: "Google AI", color: ACCENT.google, category: "ai",
-    subtitle: N_("Chat"), source: "n8n", support: "yes", connect: key("google-api-key") },
-  { id: "ai_openai", name: "OpenAI", color: ACCENT.openai, category: "ai",
-    subtitle: N_("Chat"), source: "n8n", support: "yes", connect: key("openai-api-key") },
   { id: "ai_ollama", name: "Ollama", color: ACCENT.ollama, category: "ai",
     subtitle: N_("Chat"), source: "n8n", support: "yes", connect: server("ollamaUrl") },
   { id: "ai_lmstudio", name: "LM Studio", color: ACCENT.lmstudio, category: "ai",
     subtitle: N_("Chat"), source: "n8n", support: "yes", connect: server("lmstudioUrl") },
   // ── Services ───────────────────────────────────────────────────────────────
-  { id: "integration_resend", name: "Resend", color: "#22C55E", category: "service",
-    subtitle: N_("Integration"), source: "n8n", support: "yes", connect: key("resend-api-key") },
-  { id: "integration_n8n", name: "n8n", color: "#F29B38", category: "service",
-    subtitle: N_("Integration"), source: "n8n", support: "yes", connect: key("n8n-api-key") },
-  { id: "integration_vercel", name: "Vercel", color: "#7C5CFF", category: "service",
-    subtitle: N_("Integration"), source: "n8n", support: "yes", connect: key("vercel-token") },
-  { id: "integration_github", name: "GitHub", color: "#F4505E", category: "service",
-    subtitle: N_("Integration"), source: "n8n", support: "yes", connect: key("github-token") },
-  { id: "integration_notion", name: "Notion", color: "#8C8C8C", category: "service",
-    subtitle: N_("Integration"), source: "n8n", support: "yes", connect: key("notion-api-key") },
-  { id: "integration_calcom", name: "Cal.com", color: "#C9956A", category: "service",
-    subtitle: N_("Integration"), source: "n8n", support: "yes", connect: key("calcom-api-key") },
-  { id: "integration_stripe", name: "Stripe", color: "#0570DE", category: "service",
-    subtitle: N_("Integration"), source: "n8n", support: "yes", connect: key("stripe-api-key") },
   // Windows: read from the system media controls (src-tauri/src/media_win.rs).
   { id: "integration_music", name: "Apple Music", color: "#FA2D48", category: "service",
     subtitle: N_("Integration"), source: "n8n", support: "windows", connect: none },
@@ -136,7 +118,8 @@ export const PILL_CATALOG: readonly PillDefinition[] = [
     subtitle: N_("Integration"), source: "n8n", support: "yes", connect: none },
   // Windows only: whatever else plays — a browser tab, VLC, Media Player…
   { id: "integration_media", name: "Now Playing", color: "#A78BFA", category: "service",
-    subtitle: N_("Integration"), source: "n8n", support: "windows", connect: none },  // Any calendar's private iCal link (Google, Outlook, iCloud): integrations.rs.
+    subtitle: N_("Integration"), source: "n8n", support: "windows", connect: none },
+  // Any calendar's private iCal link (Google, Outlook, iCloud): integrations.rs.
   { id: "integration_calendar", name: "Calendar", color: "#4F9DF7", category: "service",
     subtitle: N_("Integration"), source: "n8n", support: "yes", connect: key("calendar-ics-url") },
 ];

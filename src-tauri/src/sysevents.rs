@@ -34,7 +34,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{VIRTUAL_KEY, VK_VOLUME_DOWN, V
 use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, CreateWindowExW, DefWindowProcW, DispatchMessageW, GetMessageW, PostThreadMessageW,
     RegisterClassW, SetWindowsHookExW, UnhookWindowsHookEx, DEVICE_NOTIFY_WINDOW_HANDLE, HC_ACTION, HHOOK,
-    HWND_MESSAGE, KBDLLHOOKSTRUCT, MSG, PBT_APMRESUMEAUTOMATIC, PBT_POWERSETTINGCHANGE,
+    HWND_MESSAGE, KBDLLHOOKSTRUCT, MSG, PBT_POWERSETTINGCHANGE,
     WH_KEYBOARD_LL, WINDOW_EX_STYLE, WINDOW_STYLE, WM_APP, WM_CLIPBOARDUPDATE, WM_KEYDOWN, WM_POWERBROADCAST,
     WM_SYSKEYDOWN, WNDCLASSW,
 };
@@ -326,12 +326,6 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
     match msg {
         WM_POWERBROADCAST => {
             match wparam.0 as u32 {
-                PBT_APMRESUMEAUTOMATIC => {
-                    // The Monday recap waits for the first wake of the week.
-                    if let Some(app) = APP.get() {
-                        let _ = app.emit_to(crate::island::WINDOW_LABEL, "recap-check", ());
-                    }
-                }
                 PBT_POWERSETTINGCHANGE => {
                     let s = unsafe { &*(lparam.0 as *const POWERBROADCAST_SETTING) };
                     if s.DataLength >= 4 {

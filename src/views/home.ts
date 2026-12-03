@@ -14,7 +14,6 @@ import { Spotify, currentArtwork, formatTime, isAd, spotifyPosition } from "../c
 import { TockEngine, createMiniBot, pruneMiniBots } from "../avatar/tock";
 import { BIG_DOWN, BIG_UP, Missed, formatRate } from "../core/moments";
 import { buildSongExtras } from "./song";
-import { Glow } from "../core/glow";
 import { N_, language, t, tl, tn } from "../i18n/i18n";
 import type { ViewActions, ViewHost } from "./views";
 import { agentTasks, buildAgentsPage, buildSettingsPage, buildFilesPage, buildMediaPage, buildPhonePage, type HomePage } from "./home-pages";
@@ -75,12 +74,6 @@ export function barIsSplit(): boolean {
   return split;
 }
 
-let lyrics = false;
-/** LyricGlow is singing along: the closed notch is the cover and the line, nothing else (island.ts widens it). */
-export function barLyrics(): boolean {
-  return lyrics;
-}
-
 /** Eye colours for the two halves of a split capsule. */
 const SPLIT_EYES = ["#16120a", "#0b3a8f"];
 
@@ -98,20 +91,7 @@ export function buildCueBar(): { el: HTMLElement; sync(): void } {
   // Two sessions at once: one half each, in place of the track.
   const halves = h("div", { class: "hm-halves" });
   const live = h("div", { class: "hm-live" }, art, title, artist);
-  // Cinema folded away while LyricGlow sings: this brings it back (island.ts takes the click).
-  const cinBtn = h("i", { class: "hm-cin-btn", title: tl("Show lyrics") });
-  const el = h("div", { class: "hm-bar" }, live, halves, eq, net, missed, dots, time, cinBtn);
-  // Closed notch and LyricGlow singing the same song: the notch becomes the
-  // Cinema letterbox (views/cinema.ts; the widget page has its own line).
-  window.setInterval(() => {
-    const now = State.mode !== "expanded" ? Glow.live() : null;
-    const on = !!now && (now.state === "ok" || now.state === "loading");
-    if (on !== lyrics) {
-      lyrics = on;
-      el.classList.toggle("lyrics", on);
-      State.notify();
-    }
-  }, 250);
+  const el = h("div", { class: "hm-bar" }, live, halves, eq, net, missed, dots, time);
   let dotsKey = "-";
   let missedKey = "-";
   let halvesKey = "-";
@@ -324,7 +304,9 @@ export function buildHome(actions: ViewActions): ViewHost {
     "div",
     { class: "hm-appr" },
     apprText,
-    h("button", { class: "hm-btn acc", text: tl("Allow"), onclick: () => actions.decide("allow") }),
+    // No Allow on this one-line tile: the command is cut off here. Allow lives on
+    // the Agents page, where the whole command is shown.
+    h("button", { class: "hm-btn acc", text: tl("Open"), onclick: () => { actions.blip(); show("agents"); } }),
     h("button", { class: "hm-btn", text: tl("Deny"), onclick: () => actions.decide("deny") }),
   );
   const answerBtn = h("button", { class: "hm-btn acc", text: tl("Answer"), onclick: () => go("question") });

@@ -39,7 +39,7 @@ pub struct Settings {
     /// On by default where the Codex CLI is found; nothing is installed for it.
     pub show_codex_plan_in_notch: bool,
     /// Who the chat talks to: "anthropic", a cloud provider of
-    /// openai_compat.rs ("openai", "google", "openrouter"), or a model server
+    /// or a model server
     /// of local_chat.rs ("ollama", "lmstudio", "custom"). Picked in the chat view.
     pub chat_provider: String,
     /// The model picked for each provider other than Anthropic (whose model is
@@ -96,10 +96,6 @@ pub struct PlusPrefs {
     pub speak_answers: bool,
     /// The Windows voice to speak with; empty is the default one.
     pub voice_name: String,
-    /// Cue talks through the user's ElevenLabs agent (eleven.rs).
-    pub eleven: bool,
-    /// That agent's id; there is no built-in one.
-    pub eleven_agent: String,
     /// "" follows Windows' animation switch, "full" always animates, "reduced"
     /// never. Kept as it comes; the page reads anything else as "".
     pub motion: String,
@@ -120,8 +116,6 @@ impl Default for PlusPrefs {
             voice_language: String::new(),
             speak_answers: true,
             voice_name: String::new(),
-            eleven: false,
-            eleven_agent: String::new(),
             motion: String::new(),
             lyrics: false,
         }
@@ -140,12 +134,7 @@ impl Default for Settings {
             auto_close_interval: 15.0,
             open_on_hover: false,
             absence_interval: 180.0,
-            active_integrations: vec![
-                "integration_resend".into(),
-                "integration_n8n".into(),
-                "integration_vercel".into(),
-                "integration_github".into(),
-            ],
+            active_integrations: Vec::new(),
             main_pill: "integration_claude".into(),
             screen: "primary".into(),
             autostart: false,
@@ -404,8 +393,32 @@ fn save_to(path: &Path, settings: &Settings) -> std::io::Result<()> {
     written
 }
 
+/// Merges a window's change into the stored settings: a top-level key replaces
+/// its value, and "plus" merges key by key (each section edits its own switches).
+pub fn merge_patch(base: &mut serde_json::Value, patch: serde_json::Value) {
+    let (Some(base), serde_json::Value::Object(patch)) = (base.as_object_mut(), patch) else { return };
+    for (key, value) in patch {
+        if key == "plus" {
+            if let (Some(serde_json::Value::Object(stored)), serde_json::Value::Object(changed)) = (base.get_mut("plus"), &value) {
+                for (k, v) in changed {
+                    stored.insert(k.clone(), v.clone());
+                }
+                continue;
+            }
+        }
+        base.insert(key, value);
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_patch_changes_only_what_it_names() {
+        let mut base = serde_json::json!({ "soundVolume": 0.1, "language": "en", "plus": { "voice": true, "wakeWord": "Cue" } });
+        super::merge_patch(&mut base, serde_json::json!({ "soundVolume": 0.2, "plus": { "voice": false } }));
+        assert_eq!(base, serde_json::json!({ "soundVolume": 0.2, "language": "en", "plus": { "voice": false, "wakeWord": "Cue" } }));
+    }
+
     use super::*;
     use serde_json::{json, Value};
 
@@ -434,7 +447,7 @@ mod tests {
   "shortcuts": { "openChat": { "keys": "Ctrl+Shift+K", "enabled": false } },
   "pillColors": { "integration_claude": "#2DD4BF" },
   "language": "pt-BR",
-  "plus": { "volumeHud": false, "brightnessHud": false, "batteryAlerts": false, "clipboardHistory": false, "alwaysVisible": true, "icloudBridge": true, "shareCopiesToIphone": true, "pushOnlyWhenAway": false, "notifications": true, "voice": true, "wakeWord": "Jarvis", "voiceLanguage": "en-GB", "speakAnswers": false, "voiceName": "Microsoft Hazel", "eleven": true, "elevenAgent": "agent_x", "motion": "full", "lyrics": true }
+  "plus": { "volumeHud": false, "brightnessHud": false, "batteryAlerts": false, "clipboardHistory": false, "alwaysVisible": true, "icloudBridge": true, "shareCopiesToIphone": true, "pushOnlyWhenAway": false, "notifications": true, "voice": true, "wakeWord": "Jarvis", "voiceLanguage": "en-GB", "speakAnswers": false, "voiceName": "Microsoft Hazel", "motion": "full", "lyrics": true }
 }"##;
 
     fn custom() -> Value {

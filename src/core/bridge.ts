@@ -2,16 +2,34 @@
 // page is opened in a plain browser, so the island can be iterated on with
 // `npm run dev` alone.
 
-import type { GlowLine, GlowNow } from "./moments";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import type { Settings } from "./state";
-import type { RecapHistory, RecapPrefs } from "../recap/summary";
 import type { SpotifyState } from "./spotify";
 
 export const IS_TAURI =
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
+/** The settings as this window last saved or received them (see Bridge.saveSettings). */
+let knownSettings: Record<string, unknown> | null = null;
+const snapshot = (s: Settings): Record<string, unknown> => JSON.parse(JSON.stringify(s));
+
+/** Top-level keys whose value changed; for "plus", only its changed keys. */
+export function settingsPatch(prev: Record<string, unknown>, next: Record<string, unknown>): Record<string, unknown> {
+  const patch: Record<string, unknown> = {};
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  for (const key of Object.keys(next)) {
+    if (same(prev[key], next[key])) continue;
+    if (key === "plus" && prev.plus && typeof prev.plus === "object" && next.plus && typeof next.plus === "object") {
+      const a = prev.plus as Record<string, unknown>, b = next.plus as Record<string, unknown>;
+      patch.plus = Object.fromEntries(Object.keys(b).filter((k) => !same(a[k], b[k])).map((k) => [k, b[k]]));
+    } else {
+      patch[key] = next[key];
+    }
+  }
+  return patch;
+}
 
 async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T | null> {
   if (!IS_TAURI) return null;
@@ -38,7 +56,19 @@ export const Bridge = {
   /** The system's languages as the webview sees them, for Rust's own texts (i18n.rs). */
   setSystemLanguages: (languages: string[]) => call<void>("set_system_languages", { languages }),
 
-  saveSettings: (settings: Settings) => call<void>("save_settings", { settings }),
+  /**
+   * Saves what this window changed since it last saved or heard from Rust, as a
+   * patch (update_settings): the other window's newer edits are never written
+   * back over. The first save of a window sends everything.
+   */
+  saveSettings: (settings: Settings) => {
+    const next = snapshot(settings);
+    const prev = knownSettings;
+    knownSettings = next;
+    if (!prev) return call<void>("save_settings", { settings });
+    const patch = settingsPatch(prev, next);
+    return Object.keys(patch).length ? call<void>("update_settings", { patch }) : Promise.resolve(null);
+  },
 
   /** Shrink the window down to the invisible wake strip (hidden) or back to full. */
   setCollapsed: (collapsed: boolean) => call<void>("set_collapsed", { collapsed }),
@@ -164,10 +194,6 @@ export const Bridge = {
 
   // ── Integrations ──────────────────────────────────────────────────────────
   refreshIntegration: (id: string) => call<void>("refresh_integration", { id }),
-  /** The GitHub card is on screen: refetch that part if it is stale. */
-  githubRefresh: (section: "pulse" | "activity") => call<void>("github_refresh", { section }),
-  /** Opens the configured n8n instance in the browser. */
-  openN8n: () => call<void>("open_n8n"),
 
   /** Tray → Pause. Stops the integration pollers, not just the island. */
   setPaused: (paused: boolean) => call<void>("set_paused", { paused }),
@@ -178,19 +204,6 @@ export const Bridge = {
   /** Lets go of every global shortcut while Settings records a new one. */
   shortcutsSuspend: (suspended: boolean) => call<void>("shortcuts_suspend", { suspended }),
 
-  // ── Weekly recap ──────────────────────────────────────────────────────────
-  /** Turns and decisions from `since` (Unix seconds) on, plus the recap prefs. */
-  recapHistory: (since: number) => call<RecapHistory>("recap_history", { since: Math.floor(since) }),
-  recapPrefs: () => call<RecapPrefs>("recap_prefs"),
-  recapSetEnabled: (enabled: boolean) => call<void>("recap_set_enabled", { enabled }),
-  recapSetHideProjects: (hide: boolean) => call<void>("recap_set_hide_projects", { hide }),
-  /** `week` is the Monday (YYYY-MM-DD) the recap opened on its own for. */
-  recapMarkShown: (week: string) => call<void>("recap_mark_shown", { week }),
-  recapClear: () => call<void>("recap_clear"),
-  /** Writes the PNG (a data URL) into Pictures or Downloads; returns its path. */
-  recapSavePng: (data: string, week: string) => callOrThrow<string>("recap_save_png", { data, week }),
-  /** Opens the folder of the image saved last. */
-  recapRevealSaved: () => call<void>("recap_reveal_saved"),
 
   // ── Music (src-tauri/src/spotify.rs: Windows media controls) ──
   /** Reads the player again (the card came on screen) and reports it. */
@@ -217,21 +230,11 @@ export const Bridge = {
   voiceListenNow: () => call<boolean>("voice_listen_now"),
   /** Cue: the phrases the on-device recogniser listens for. */
   voiceSetPhrases: (phrases: string[]) => call<void>("voice_set_phrases", { phrases }),
-  /** Cue talks through the ElevenLabs agent (true) or the phrase list (false). */
-  voiceConverse: (on: boolean) => call<void>("voice_converse", { on }),
-  /** The conversation is over: the wake word listener takes the mic back. */
-  voiceConversationEnded: () => call<void>("voice_conversation_ended"),
-  /** A one-time WebSocket URL for the user's ElevenLabs agent (eleven.rs). */
-  elevenSignedUrl: (agentId: string | null) => callOrThrow<string>("eleven_signed_url", { agentId }),
-  /** The agent's ask_hermes tool: one request to Hermes on this PC. */
-  askHermes: (request: string) => callOrThrow<string>("ask_hermes", { request }),
   /** An installed app by name, from the Start menu (Store apps too); its name. */
   openApp: (name: string) => callOrThrow<string>("open_app", { name }),
   lockScreen: () => callOrThrow<void>("lock_screen"),
   /** Plays a song: the top YouTube result, or the song in Apple Music. What it found. */
   playSong: (query: string, apple: boolean, country: string) => callOrThrow<string>("play_song", { query, apple, country }),
-  /** The ElevenLabs credits this month (eleven.rs); null without a key. */
-  elevenUsage: () => call<{ used: number; limit: number; resets_at: number }>("eleven_usage"),
   /** Master volume (0…1), battery percent and charger, for the Home page. */
   systemStatus: () => call<{ volume: number | null; brightness: number | null; battery: number | null; charging: boolean | null }>("system_status"),
   setSystemVolume: (volume: number) => call<boolean>("set_system_volume", { volume }),
@@ -244,12 +247,6 @@ export const Bridge = {
   /** Synced lyrics (LRC) of a track from LRCLIB, or null. Only called while Lyrics are on. */
   lyrics: (title: string, artist: string, album: string, duration: number) =>
     call<string | null>("lyrics", { title, artist, album, duration }),
-  /** What LyricGlow is showing (synced line, word timings, album colours), or null when it is not running. */
-  lyricglowNow: () => call<GlowNow | null>("lyricglow_now"),
-  /** Every line of the song LyricGlow has loaded, with word timings, or null (not running, or older than 1.4). */
-  lyricglowLyrics: () => call<{ lyricsId: number; title?: string | null; artist?: string | null; lines: GlowLine[] } | null>("lyricglow_lyrics"),
-  /** Brings the LyricGlow window to the front. */
-  lyricglowOpen: () => call<boolean>("lyricglow_open"),
   /** Bytes received and sent since boot, over the real network adapters. */
   netTotals: () => call<{ down: number; up: number } | null>("net_totals"),
   /** A one-time code: pasteable, but not kept in the history nor sent to the phone. */
@@ -447,3 +444,7 @@ export async function onEvent<T>(name: string, handler: (payload: T) => void) {
   if (!IS_TAURI) return () => {};
   return listen<T>(name, (e) => handler(e.payload));
 }
+
+// Every window hears every save (lib.rs emits settings-changed): what Rust now
+// holds becomes the base the next patch is computed from.
+void onEvent<Settings>("settings-changed", (s) => { knownSettings = snapshot(s); });

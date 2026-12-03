@@ -90,7 +90,9 @@ export function parseUsageText(text: string, now = Date.now()): PlanUsage | null
     const m = new RegExp(label.source + /[^:\n]*:\s*(\d{1,3})%\s*used(?:\s*·\s*resets\s*([^\n]+))?/.source, "i").exec(text);
     if (!m) return undefined;
     const resetsAt = m[2] ? when(m[2]) : null;
-    return { usedPct: Math.min(100, Number(m[1])), resetsAt: resetsAt ?? now };
+    // An unreadable reset time used to be "now", which effectivePct then showed
+    // as 0 %. Keep the real number for an hour instead (the gauge refreshes long before).
+    return { usedPct: Math.min(100, Number(m[1])), resetsAt: resetsAt ?? now + 60 * 60 * 1000 };
   };
   const fiveHour = read(/Current session/);
   const sevenDay = read(/Current week/);

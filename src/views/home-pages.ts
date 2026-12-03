@@ -1,7 +1,7 @@
 // The widget page's other tabs (design/cue.html): Media, Files, Phone, Agents.
 // Each is a grid of tiles over the same State the Home tiles read.
 
-import { h, svg, clear } from "./dom";
+import { h, svg, clear, visibleText } from "./dom";
 import { ICONS } from "./icons";
 import { State, type AgentTask } from "../core/state";
 import { pillDefinition } from "../core/pills";
@@ -385,7 +385,10 @@ export function buildAgentsPage(actions: ViewActions): HomePage {
   window.addEventListener("keydown", (e) => {
     const on = State.view === "home" && State.mode === "expanded" && sessions.isConnected && sessions.parentElement?.classList.contains("on");
     const pending = State.pendingApproval;
-    if (!on || !pending || pending.questions || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (!on || !pending || pending.questions || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+    // Typing "y" in a text field must never allow a request.
+    const el = e.target as HTMLElement | null;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
     if (e.key.toLowerCase() === "y") actions.decide("allow");
     else if (e.key.toLowerCase() === "n") actions.decide("deny");
   });
@@ -438,8 +441,9 @@ export function buildAgentsPage(actions: ViewActions): HomePage {
       const task = State.tasks.find((x) => x.id === pending.pillId);
       reqSub.textContent = [task?.name, task?.sessionCwd, pending.tool].filter(Boolean).join(" · ");
       clear(reqCmd);
-      reqCmd.append(h("span", { text: "$ " }), pending.command || pending.tool);
+      reqCmd.append(h("span", { text: "$ " }), visibleText(pending.command || pending.tool));
       keys.style.display = pending.questions ? "none" : "";
+      (keys.firstElementChild as HTMLElement).style.display = pending.truncated ? "none" : ""; // cut command: only Deny / Answer in terminal
       answer.style.display = pending.questions ? "" : "none";
     },
   };

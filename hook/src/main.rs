@@ -254,7 +254,15 @@ fn truncate_payload(payload: &mut serde_json::Value, event: &str) {
         None
     };
 
+    // A cut tool_input means the island can't show what Allow would run: say so,
+    // and the island leaves that decision to the terminal.
+    let input_cut = payload.get("tool_input").is_some_and(has_long_string);
     truncate_strings(payload);
+    if input_cut {
+        if let Some(map) = payload.as_object_mut() {
+            map.insert("cue_input_truncated".into(), Value::Bool(true));
+        }
+    }
 
     if let Some(mut input) = input {
         let mut budget = MAX_DIFF_TOTAL;
@@ -308,6 +316,16 @@ fn truncate_strings(value: &mut Value) {
         Value::Array(items) => items.iter_mut().for_each(truncate_strings),
         Value::Object(map) => map.values_mut().for_each(truncate_strings),
         _ => {}
+    }
+}
+
+/// True if any string in `value` is longer than MAX_FIELD_LEN (and would be cut).
+fn has_long_string(value: &Value) -> bool {
+    match value {
+        Value::String(s) => s.len() > MAX_FIELD_LEN,
+        Value::Array(items) => items.iter().any(has_long_string),
+        Value::Object(map) => map.values().any(has_long_string),
+        _ => false,
     }
 }
 
@@ -511,7 +529,12 @@ mod tests {
             let mut v = serde_json::json!({ "tool_name": tool, "tool_input": { "content": big } });
             truncate_payload(&mut v, event);
             assert!(v["tool_input"]["content"].as_str().unwrap().len() <= MAX_FIELD_LEN + 4, "{event} {tool}");
+            assert_eq!(v["cue_input_truncated"], true, "{event} {tool}");
         }
+        // A short command is not flagged.
+        let mut v = serde_json::json!({ "tool_name": "Bash", "tool_input": { "command": "npm test" } });
+        truncate_payload(&mut v, "PermissionRequest");
+        assert!(v.get("cue_input_truncated").is_none());
     }
 
     #[test]

@@ -47,6 +47,8 @@ export interface ApprovalInfo {
   pillId: string;
   tool: string;
   command: string;
+  /** cue-hook shortened the input: Allow is refused, the terminal decides. */
+  truncated?: boolean;
   /** Set when Claude Code is asking a question rather than for a permission. */
   questions?: AskedQuestion[];
 }
@@ -169,10 +171,6 @@ export interface PlusPrefs {
   voiceLanguage: string;
   speakAnswers: boolean;
   voiceName: string;
-  /** Cue talks through the user's ElevenLabs agent (key in the credential store). */
-  eleven: boolean;
-  /** That agent's id; "" is the one made for Cue. */
-  elevenAgent: string;
   /** "" follows Windows' animation switch, "full" always animates, "reduced" never (core/motion.ts). */
   motion: string;
   /** The lyric line under the track: asks LRCLIB for the song's lyrics while it is on. */
@@ -186,7 +184,7 @@ export const DEFAULT_PLUS: PlusPrefs = {
   volumeHud: true, brightnessHud: true, batteryAlerts: true, clipboardHistory: true, alwaysVisible: false,
   icloudBridge: false, shareCopiesToIphone: false, pushOnlyWhenAway: true, notifications: false,
   voice: false, wakeWord: "Cue", voiceLanguage: "", speakAnswers: true, voiceName: "",
-  eleven: false, elevenAgent: "", motion: "", lyrics: false,
+  motion: "", lyrics: false,
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -195,9 +193,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoCloseInterval: 15,
   openOnHover: false,
   absenceInterval: 180,
-  activeIntegrations: [
-    "integration_resend", "integration_n8n", "integration_vercel", "integration_github",
-  ],
+  activeIntegrations: [],
   mainPill: DEFAULT_MAIN_PILL,
   screen: "primary",
   autostart: false,
@@ -257,6 +253,8 @@ class AppState {
 /** The widget page is showing Settings: the island takes the tall size. */
   homeTall = false;
   pendingApproval: ApprovalInfo | null = null;
+  /** When the current card came up (performance.now()): Allow is ignored just after, see Island.decide. */
+  approvalShownAt = 0;
   /** The pill that was in front when the card came up; it comes back after. */
   focusBeforeApproval: string | null = null;
 
@@ -274,7 +272,8 @@ class AppState {
   sessionDiffs = new Map<string, FileDiff[]>();
   private sessionDiffTimers = new Map<string, number>();
   /** Never reset, so an id can never point at a newer diff than the one tapped. */
-  private nextDiffId = 0;
+  /** The id the next diff gets (a turn's receipt counts diffs from here). */
+  nextDiffId = 0;
   /** Ctrl+↑ / Ctrl+↓: the highlighted row of the card's list (AppState.cardSelection). */
   cardSelection: number | null = null;
   /** Rows in the list on screen, 0 when there is none (AppState.cardItemCount). */
@@ -329,6 +328,7 @@ class AppState {
    * the pill that was there is remembered (HookServer.focusBeforeApproval).
    */
   beginApproval(info: ApprovalInfo) {
+    if (this.pendingApproval?.requestId !== info.requestId) this.approvalShownAt = performance.now();
     this.pendingApproval = info;
     this.isPinned = true;
     if (this.focusBeforeApproval == null) this.focusBeforeApproval = this.focusId;

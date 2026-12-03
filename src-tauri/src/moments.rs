@@ -39,60 +39,6 @@ pub async fn lyrics(title: String, artist: String, album: String, duration: f64)
     json["syncedLyrics"].as_str().filter(|s| !s.trim().is_empty()).map(str::to_string)
 }
 
-// ── LyricGlow ────────────────────────────────────────────────────────────────
-
-/// LyricGlow, the full-screen lyrics app, answers on this loopback port while it runs.
-const LYRICGLOW: &str = "http://127.0.0.1:47821";
-
-fn lyricglow_client() -> Option<reqwest::Client> {
-    reqwest::Client::builder()
-        .timeout(Duration::from_millis(400))
-        .no_proxy()
-        .build()
-        .ok()
-}
-
-/// What LyricGlow is showing: the track, its position, the line being sung with
-/// word timings, and the album colours. None when LyricGlow is not running.
-/// Nothing leaves the PC: the request goes to 127.0.0.1 only.
-#[tauri::command]
-pub async fn lyricglow_now() -> Option<serde_json::Value> {
-    lyricglow_get("/now", 64 * 1024).await
-}
-
-/// Every line of the song LyricGlow has loaded, with word timings, so the page
-/// can run the words on its own clock. Asked once per song.
-#[tauri::command]
-pub async fn lyricglow_lyrics() -> Option<serde_json::Value> {
-    lyricglow_get("/lyrics", 1024 * 1024).await
-}
-
-async fn lyricglow_get(path: &str, cap: usize) -> Option<serde_json::Value> {
-    let response = lyricglow_client()?
-        .get(format!("{LYRICGLOW}{path}"))
-        .send()
-        .await
-        .ok()?;
-    if !response.status().is_success() {
-        return None;
-    }
-    let body = crate::net::read_capped(response, cap).await.ok()?;
-    serde_json::from_slice(&body).ok()
-}
-
-/// Brings the LyricGlow window to the front.
-#[tauri::command]
-pub async fn lyricglow_open() -> bool {
-    let Some(client) = lyricglow_client() else {
-        return false;
-    };
-    client
-        .get(format!("{LYRICGLOW}/open"))
-        .send()
-        .await
-        .is_ok_and(|r| r.status().is_success())
-}
-
 // ── Network ──────────────────────────────────────────────────────────────────
 
 /// Bytes received and sent since boot, summed over the real adapters. The page

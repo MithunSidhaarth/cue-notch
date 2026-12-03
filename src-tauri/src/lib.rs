@@ -7,7 +7,6 @@ mod claude;
 mod codex_plan;
 mod config_file;
 mod files;
-mod github;
 mod hooks;
 mod i18n;
 mod identity;
@@ -17,10 +16,8 @@ mod local_chat;
 mod log;
 mod moments;
 mod net;
-mod openai_compat;
 mod pipe;
 mod platform;
-mod recap;
 mod secrets;
 mod session_window;
 mod settings;
@@ -43,7 +40,7 @@ mod callctl;
 #[cfg(windows)]
 mod voice;
 #[cfg(windows)]
-mod eleven;
+mod apps;
 mod tray;
 #[cfg(windows)]
 mod webview_drop;
@@ -97,16 +94,37 @@ fn boot(app: AppHandle, shared: State<Shared>) -> BootInfo {
     }
 }
 
+/// A change from one window: only the fields it changed, merged into the
+/// current settings. Two windows (the settings window and the notch's own
+/// settings page) can no longer overwrite each other's newer edits.
+#[tauri::command]
+fn update_settings(app: AppHandle, shared: State<Shared>, patch: serde_json::Value) -> Result<(), String> {
+    let current = shared.settings.lock().unwrap().clone();
+    let mut merged = serde_json::to_value(&current).map_err(|e| e.to_string())?;
+    settings::merge_patch(&mut merged, patch);
+    let next: Settings = serde_json::from_value(merged).map_err(|e| e.to_string())?;
+    save_settings(app, shared, next);
+    Ok(())
+}
+
 #[tauri::command]
 fn save_settings(app: AppHandle, shared: State<Shared>, settings: Settings) {
-    let (screen_changed, autostart_changed, shortcuts_changed) = {
+    let (screen_changed, autostart_changed, shortcuts_changed, old_plus) = {
         let mut current = shared.settings.lock().unwrap();
+        let old_plus = current.plus.clone();
         let screen_changed = current.screen != settings.screen;
         let autostart_changed = current.autostart != settings.autostart;
         let shortcuts_changed = current.shortcuts != settings.shortcuts;
         *current = settings.clone();
-        (screen_changed, autostart_changed, shortcuts_changed)
+        (screen_changed, autostart_changed, shortcuts_changed, old_plus)
     };
+    // Each settings window saves the whole struct on every change (a slider sends
+    // one save per tick): only restart what actually changed. Restarting the
+    // recognizer on every save made the wake word miss.
+    let plus = &settings.plus;
+    let plus_changed = old_plus != *plus;
+    let voice_changed = (old_plus.voice, &old_plus.wake_word, &old_plus.voice_language)
+        != (plus.voice, &plus.wake_word, &plus.voice_language);
     let settings = shared.settings.lock().unwrap().clone();
     if let Err(err) = settings::save(&settings) {
         log::line(format!("could not save settings: {err}"));
@@ -122,16 +140,17 @@ fn save_settings(app: AppHandle, shared: State<Shared>, settings: Settings) {
         let collapsed = shared.gate.collapsed.load(Ordering::Relaxed);
         island::apply_geometry(&app, &settings.screen, collapsed);
     }
-    integrations::settings_saved(&app, &settings.active_integrations);
     spotify::sync(&app, &settings.active_integrations);
     #[cfg(windows)]
-    sysevents::apply(&settings.plus);
+    if plus_changed {
+        sysevents::apply(&settings.plus);
+        phone::apply(&settings.plus);
+        notify::apply(settings.plus.notifications);
+    }
     #[cfg(windows)]
-    phone::apply(&settings.plus);
-    #[cfg(windows)]
-    notify::apply(settings.plus.notifications);
-    #[cfg(windows)]
-    voice::apply(settings.plus.voice, &settings.plus.wake_word, &settings.plus.voice_language);
+    if voice_changed {
+        voice::apply(settings.plus.voice, &settings.plus.wake_word, &settings.plus.voice_language);
+    }
     if shortcuts_changed {
         shortcuts::apply(&app, &settings.shortcuts);
     }
@@ -210,7 +229,9 @@ fn list_monitors(app: AppHandle) -> Vec<island::MonitorChoice> {
 
 #[tauri::command]
 fn open_url(url: String) {
-    if !(url.starts_with("http://") || url.starts_with("https://")) {
+    // http(s), plus the one Windows settings page Cue links to (exact match only).
+    let ok = url.starts_with("http://") || url.starts_with("https://") || url == "ms-settings:privacy-speech";
+    if !ok {
         return;
     }
     platform::open_url(&url);
@@ -424,7 +445,6 @@ async fn codex_plan_usage() -> Option<serde_json::Value> {
 
 #[tauri::command]
 fn approval_decision(app: AppHandle, request_id: String, decision: String) {
-    recap::record_decision(&app, &request_id, &decision);
     pipe::answer(&app, &request_id, &decision);
 }
 
@@ -435,8 +455,6 @@ fn approval_answer(
     request_id: String,
     answers: std::collections::HashMap<String, serde_json::Value>,
 ) {
-    // An answered question is not an Allow / Deny: nothing for the recap.
-    recap::forget_request(&app, &request_id);
     pipe::answer_question(&app, &request_id, &answers);
 }
 
@@ -452,7 +470,6 @@ fn approval_ack(app: AppHandle, request_id: String) {
 /// already up. Claude Code falls back to asking in the terminal immediately.
 #[tauri::command]
 fn approval_decline(app: AppHandle, request_id: String) {
-    recap::forget_request(&app, &request_id);
     pipe::decline(&app, &request_id);
 }
 
@@ -500,8 +517,19 @@ fn chat_reset(chat: State<Chat>) {
 
 /// Copies a dropped file into the inbox and reports its name back.
 #[tauri::command]
-fn ingest_file(path: String) -> Result<DroppedFile, String> {
-    files::ingest(&path)
+async fn ingest_file(path: String) -> Result<DroppedFile, String> {
+    // ponytail: 2 GiB cap, a per-type limit if the shelf ever needs one.
+    const MAX: u64 = 2 << 30;
+    // async + spawn_blocking: a sync command runs on the main thread, and copying a
+    // big file there froze the whole app.
+    tauri::async_runtime::spawn_blocking(move || {
+        if std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0) > MAX {
+            return Err("file is too large for the shelf (2 GB max)".to_string());
+        }
+        files::ingest(&path)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// The island may only ask whether a key exists — never read it.
@@ -511,50 +539,23 @@ fn secret_present(key: String) -> bool {
 }
 
 #[tauri::command]
-fn secret_set(app: AppHandle, key: String, value: String) -> Result<(), String> {
+fn secret_set(key: String, value: String) -> Result<(), String> {
     // Bound to its server's address: only local_set_key may store it.
     if key == local_chat::CUSTOM_KEY {
         return Err("use local_set_key".into());
     }
-    let before = (key == "github-token").then(|| secrets::get(&key));
-    secrets::set(&key, &value)?;
-    if let Some(before) = before {
-        if secrets::get(&key) != before {
-            integrations::github_token_changed(&app);
-        }
-    }
-    Ok(())
+    secrets::set(&key, &value)
 }
 
 #[tauri::command]
-fn secret_clear(app: AppHandle, key: String) -> Result<(), String> {
-    let had = key == "github-token" && secrets::present(&key);
-    secrets::clear(&key)?;
-    if had {
-        integrations::github_token_changed(&app);
-    }
-    Ok(())
-}
-
-/// Opens the configured n8n instance — the URL lives in the Credential Manager.
-#[tauri::command]
-fn open_n8n() {
-    if let Some(url) = secrets::get("n8n-url") {
-        open_url(url);
-    }
+fn secret_clear(key: String) -> Result<(), String> {
+    secrets::clear(&key)
 }
 
 /// Refresh buttons in the integration cards.
 #[tauri::command]
 async fn refresh_integration(app: AppHandle, id: String) {
     integrations::poll_once(app, &id).await;
-}
-
-/// The GitHub card was opened: refetch its `section` ("pulse" or "activity")
-/// if it is stale. The pollers still decline while the pill is off or paused.
-#[tauri::command]
-fn github_refresh(section: String) {
-    integrations::github_refresh_if_stale(&section);
 }
 
 /// Lets the island write to the same log as the Rust side.
@@ -688,10 +689,10 @@ pub fn run() {
         .manage(Pending::default())
         .manage(Chat::default())
         .manage(shortcuts::Registry::default())
-        .manage(recap::load())
         .invoke_handler(tauri::generate_handler![
             boot,
             save_settings,
+            update_settings,
             set_system_languages,
             set_collapsed,
             set_island_rect,
@@ -729,20 +730,10 @@ pub fn run() {
             secret_set,
             secret_clear,
             refresh_integration,
-            github_refresh,
-            open_n8n,
             open_settings_window,
             set_paused,
             shortcuts_status,
             shortcuts_suspend,
-            recap::recap_history,
-            recap::recap_prefs,
-            recap::recap_set_enabled,
-            recap::recap_set_hide_projects,
-            recap::recap_mark_shown,
-            recap::recap_clear,
-            recap::recap_save_png,
-            recap::recap_reveal_saved,
             sounds::custom_sounds,
             sounds::custom_sound,
             sounds::reveal_sounds_folder,
@@ -764,21 +755,11 @@ pub fn run() {
             #[cfg(windows)]
             voice::voice_set_phrases,
             #[cfg(windows)]
-            voice::voice_converse,
+            apps::open_app,
             #[cfg(windows)]
-            voice::voice_conversation_ended,
+            apps::play_song,
             #[cfg(windows)]
-            eleven::eleven_signed_url,
-            #[cfg(windows)]
-            eleven::ask_hermes,
-            #[cfg(windows)]
-            eleven::open_app,
-            #[cfg(windows)]
-            eleven::eleven_usage,
-            #[cfg(windows)]
-            eleven::play_song,
-            #[cfg(windows)]
-            eleven::lock_screen,
+            apps::lock_screen,
             #[cfg(windows)]
             sysevents::volume_key_action,
             sysevents::system_status,
@@ -787,9 +768,6 @@ pub fn run() {
             sysevents::screen_snip,
             files::shelf_list,
             moments::lyrics,
-            moments::lyricglow_now,
-            moments::lyricglow_lyrics,
-            moments::lyricglow_open,
             moments::net_totals,
             sysevents::clipboard_copy_secret,
             sysevents::clipboard_clear_if,

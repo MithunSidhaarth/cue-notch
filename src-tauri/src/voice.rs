@@ -35,10 +35,6 @@ static GENERATION: AtomicU64 = AtomicU64::new(0);
 static CONFIG: LazyLock<Mutex<Config>> = LazyLock::new(Default::default);
 /// The island asked to listen now (its mic button), without the wake word.
 static ASK: AtomicBool = AtomicBool::new(false);
-/// Cue talks through the ElevenLabs agent: the wake word opens a conversation.
-static CONVERSE: AtomicBool = AtomicBool::new(false);
-/// A conversation is on: the mic is the page's until it ends.
-static TALKING: AtomicBool = AtomicBool::new(false);
 
 #[derive(Clone, Default)]
 struct Config {
@@ -182,16 +178,6 @@ fn run(generation: u64) -> windows::core::Result<()> {
     emit("voice-state", "waiting");
     while current(generation) {
         let heard = listen(&config, generation)?;
-        if heard.is_some() && CONVERSE.load(Ordering::SeqCst) {
-            // The page opens the conversation; the listener waits it out.
-            TALKING.store(true, Ordering::SeqCst);
-            crate::log::line("voice: conversation");
-            emit("voice-wake", heard.clone().unwrap_or_default());
-            while TALKING.load(Ordering::SeqCst) && current(generation) {
-                std::thread::sleep(Duration::from_millis(150));
-            }
-            continue;
-        }
         match heard {
             None => break,
             // The wake word and a command in one breath.
@@ -208,13 +194,7 @@ fn run(generation: u64) -> windows::core::Result<()> {
 
 /// Waits for the wake word, alone or with a command. None: settings changed.
 fn listen(config: &Config, generation: u64) -> windows::core::Result<Option<String>> {
-    // With the ElevenLabs agent on, only the wake word matters: a small grammar
-    // makes "Hey Cue" far easier to pick out than among 400 command phrases.
-    let phrases = if CONVERSE.load(Ordering::SeqCst) {
-        wake_phrases(&config.wake_word)
-    } else {
-        wake_grammar(&config.wake_word, &config.commands)
-    };
+    let phrases = wake_grammar(&config.wake_word, &config.commands);
     let rec = recognizer(&config.language, &phrases)?;
     let heard: Arc<Mutex<Option<String>>> = Arc::default();
     let ended = Arc::new(AtomicBool::new(false));
@@ -351,15 +331,6 @@ pub fn voice_set_phrases(phrases: Vec<String>) {
     restart();
 }
 
-/// The page talks through the ElevenLabs agent (true) or the phrase list (false).
-#[tauri::command]
-pub fn voice_converse(on: bool) {
-    // The grammar depends on it: the listener starts over when it changes.
-    if CONVERSE.swap(on, Ordering::SeqCst) != on {
-        restart();
-    }
-}
-
 /// A bare wake word counts when Windows is fairly sure, or its raw score is
 /// decent. "Hey Cue" is two words and far harder to hear by accident than a
 /// lone "cue", so with a greeting a lower score is enough: short words score low.
@@ -372,12 +343,6 @@ pub fn wake_is_sure(conf: SpeechRecognitionConfidence, raw: f64, greeted: bool) 
 fn greeted(heard: &str) -> bool {
     let h = heard.trim().to_lowercase();
     ["hey ", "ok ", "okay ", "hi "].iter().any(|p| h.starts_with(p))
-}
-
-/// The conversation is over: the wake word listener takes the mic back.
-#[tauri::command]
-pub fn voice_conversation_ended() {
-    TALKING.store(false, Ordering::SeqCst);
 }
 
 /// The island's mic button: listen for a command now, without the wake word.
