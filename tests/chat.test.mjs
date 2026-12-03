@@ -39,11 +39,18 @@ const $ = (cls) => view.el.querySelector(cls);
 const chips = () => view.el.find(".picker-chip").map((c) => c.textContent);
 const models = () => view.el.find(".picker-model").map((m) => m.textContent);
 
+/** The last value saved for `path`: from a full save or a later patch. */
+const savedSetting = (path) => {
+  const saves = [...sent("save_settings").map((a) => a.settings), ...sent("update_settings").map((a) => a.patch)];
+  for (const s of saves.reverse()) { const v = path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), s); if (v !== undefined) return v; }
+  return undefined;
+};
+
 test("the model button shows the active provider's model", () => {
   assert.equal($(".model-name").textContent, "claude-opus-5");
-  State.settings = { ...State.settings, chatProvider: "google" };
+  State.settings = { ...State.settings, chatProvider: "claudecode" };
   view.sync();
-  assert.equal($(".model-name").textContent, "gemini-2.0-flash");
+  assert.equal($(".model-name").textContent, "sonnet");
   State.settings = { ...State.settings, chatProvider: "ollama" };
   view.sync();
   assert.equal($(".model-name").textContent, "Choose a model");
@@ -54,7 +61,7 @@ test("a provider without a key is never asked for its models", async () => {
   $(".model-btn").fire("click");
   await flush();
   assert.ok($(".chat-body").classList.contains("picking"));
-  assert.deepEqual(chips(), ["Claude (your plan)", "Anthropic", "Google", "OpenAI", "OpenRouter"]);
+  assert.deepEqual(chips(), ["Claude (your plan)", "Anthropic"]);
   assert.deepEqual(sent("secret_present"), [{ key: "anthropic-api-key" }]);
   assert.deepEqual(sent("chat_models"), []);
   assert.match($(".picker-status").textContent, /No API key/);
@@ -72,25 +79,26 @@ test("with a key, the models are listed and picking one saves it", async () => {
   assert.deepEqual(models(), ["Claude Opus 5", "Claude Sonnet 5"]);
   view.el.find(".picker-model")[1].fire("click");
   assert.equal(State.settings.model, "claude-sonnet-5");
-  assert.equal(sent("save_settings").at(-1).settings.model, "claude-sonnet-5");
+  assert.equal(savedSetting("model"), "claude-sonnet-5");
   assert.ok(!$(".chat-body").classList.contains("picking"));
   assert.equal($(".model-name").textContent, "claude-sonnet-5");
 });
 
 test("switching provider saves it and asks the new provider only", async () => {
-  answers.secret_present = (args) => args.key === "google-api-key";
-  answers.chat_models = (args) => (args.provider === "google" ? [{ id: "gemini-2.5-flash", label: "gemini-2.5-flash" }] : []);
+  State.settings = { ...State.settings, ollamaUrl: "http://127.0.0.1:11434" };
+  answers.secret_present = false;
+  answers.chat_models = (args) => (args.provider === "ollama" ? [{ id: "llama3.2", label: "llama3.2" }] : []);
   $(".model-btn").fire("click");
   await flush();
   assert.deepEqual(sent("chat_models"), []);
   view.el.find(".picker-chip")[2].fire("click");
   await flush();
-  assert.equal(State.settings.chatProvider, "google");
-  assert.deepEqual(sent("chat_models"), [{ provider: "google" }]);
-  // The saved model was not offered: the flash one is kept instead, and saved.
-  assert.equal(State.settings.chatModels.google, "gemini-2.5-flash");
-  assert.equal(sent("save_settings").at(-1).settings.chatModels.google, "gemini-2.5-flash");
-  assert.deepEqual(models(), ["gemini-2.5-flash"]);
+  assert.equal(State.settings.chatProvider, "ollama");
+  assert.deepEqual(sent("chat_models"), [{ provider: "ollama" }]);
+  // Nothing saved yet: the first model is picked, and saved.
+  assert.equal(State.settings.chatModels.ollama, "llama3.2");
+  assert.equal(savedSetting("chatModels.ollama"), "llama3.2");
+  assert.deepEqual(models(), ["llama3.2"]);
 });
 
 test("a local answer streams into one reply, then the finished text replaces it", async () => {

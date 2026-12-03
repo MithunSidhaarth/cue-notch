@@ -1,4 +1,4 @@
-// Notification-area icon: Open, Weekly recap, Settings, Pause, Quit.
+// Notification-area icon: Open, Settings, Pause, Quit.
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
@@ -9,9 +9,8 @@ use crate::island::WINDOW_LABEL;
 
 /// The menu's items, id and English label, in order. The labels are shown in
 /// the interface language (i18n.rs) and follow it when it changes.
-const ITEMS: [(&str, &str); 6] = [
+const ITEMS: [(&str, &str); 5] = [
     ("open", n_("Open Cue")),
-    ("recap", n_("Weekly recap")),
     ("settings", n_("Settings…")),
     ("pause", n_("Pause")),
     ("copylog", n_("Copy log for a bug report")),
@@ -26,11 +25,11 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     for (id, label) in ITEMS {
         items.push((label, MenuItem::with_id(app, id, t(label), true, None::<&str>)?));
     }
-    let [open, recap, settings, pause, copylog, quit] = [0, 1, 2, 3, 4, 5].map(|i| &items[i].1);
+    let [open, settings, pause, copylog, quit] = [0, 1, 2, 3, 4].map(|i| &items[i].1);
     let sep1 = PredefinedMenuItem::separator(app)?;
     let sep2 = PredefinedMenuItem::separator(app)?;
 
-    let menu = Menu::with_items(app, &[open, recap, &sep1, settings, pause, &sep2, copylog, quit])?;
+    let menu = Menu::with_items(app, &[open, &sep1, settings, pause, &sep2, copylog, quit])?;
     app.manage(Items(items));
 
     let mut builder = TrayIconBuilder::with_id("cue")

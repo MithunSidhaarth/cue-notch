@@ -79,12 +79,6 @@ export function showLive(host: LiveHost, e: LiveEvent, duration?: number) {
   State.notify();
 }
 
-/** Set by voice.ts: a click on the conversation card. */
-export let onVoiceClick: (() => void) | null = null;
-export function setVoiceClick(f: () => void) {
-  onVoiceClick = f;
-}
-
 /** Set by registerLiveHandlers: the call was answered from the island. */
 let onAnswered: (() => void) | null = null;
 /** Who the ringing call is from. */
@@ -216,7 +210,7 @@ function colorFor(e: LiveEvent): string {
 /** The element the island places; `sync()` repaints it from Live.current. */
 export function buildLive(): { el: HTMLElement; sync(expanded: boolean): void } {
   const icon = h("span", { class: "live-icon" });
-  // Cue talking or listening: three bars on --maki-level (voice/eleven.ts).
+  // Cue listening: three bars.
   const bars = h("span", { class: "maki-bars" }, h("i"), h("i"), h("i"));
   const fill = h("i", { class: "live-fill" });
   const bar = h("div", { class: "live-bar" }, fill);
@@ -273,7 +267,6 @@ export function buildLive(): { el: HTMLElement; sync(expanded: boolean): void } 
         // A call opens Phone Link, where it is answered or declined.
         el.title = e.text;
         // A conversation with Cue: a click on the card ends it.
-        el.onclick = e.kind === "voice" ? () => onVoiceClick?.() : null;
         return;
       }
       if (e.kind === "phone") {

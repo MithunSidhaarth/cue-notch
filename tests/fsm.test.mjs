@@ -322,9 +322,9 @@ test("open on hover: hovering opens, leaving folds after the short grace period"
   assert.equal(fsm.state, "home");
   assert.equal(fsm.openedByHover, true);
   fsm.mouseLeft();
-  seconds(0.5);
+  seconds(0.35);
   assert.equal(fsm.state, "home");
-  seconds(0.1);
+  seconds(0.05);
   assert.equal(fsm.state, "petit");
   assert.equal(fsm.openedByHover, false);
   // From the compact island it opens again.

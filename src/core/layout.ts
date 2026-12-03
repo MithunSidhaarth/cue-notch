@@ -22,7 +22,6 @@ export type IslandViewName =
   | "note"
   | "settings"
   | "greeting"
-  | "recap"
   // The widget page the island opens on (views/home.ts).
   | "home"
   // The top bar's own tabs (views/extras.ts).
@@ -64,10 +63,6 @@ export const PANEL_H = 700;
 export const NOTCH_W = 184;
 export const NOTCH_H = 40;
 export const COMPACT_W = 320;
-/** The closed notch while LyricGlow sings in it: the Cinema letterbox (views/cinema.ts). */
-export const CINEMA_W = 1040;
-export const CINEMA_H = 176;
-export const CINEMA_CORNER = 30;
 /** The notch after a long idle stretch. */
 export const IDLE_W = 168;
 export const IDLE_H = 32;
@@ -108,7 +103,6 @@ export const VIEW_LAYOUTS: Record<IslandViewName, ViewLayout> = {
   // Mac: 160. The extra 24 hold the two lines with top agent, project, busiest
   // day, longest session, permissions and questions, which the Mac card leaves
   // to the shared image.
-  recap: { height: 184, botX: 62, botY: null, botDiameter: 58, agentMode: "column" },
   // Tock sits in the top bar, as in the compact island.
   home: { height: 448, botX: 34, botY: 20, botDiameter: 26, agentMode: "none" },
   focus: { height: 160, botX: 60, botY: null, botDiameter: 50, agentMode: "none" },
@@ -229,6 +223,8 @@ const PROJECT_COLORS: Record<string, string> = {
   "morning ai brief": "#F29B38",
   "publication ig": "#7C5CFF",
   "ig post": "#7C5CFF",
+  "louisraille.fr": "#38BDF8",
+  louisraille: "#38BDF8",
   "notch buddy": "#EC4899",
   "notch-buddy": "#EC4899",
   notchbuddy: "#EC4899",

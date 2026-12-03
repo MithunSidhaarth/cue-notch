@@ -52,6 +52,19 @@ fn process_name(pid: u32) -> String {
     }
 }
 
+/// Whether any element under `top` (the toast's header or text) names Phone Link.
+fn mentions_phone_link(top: &IUIAutomationElement, all: &windows::Win32::UI::Accessibility::IUIAutomationCondition) -> bool {
+    unsafe {
+        let Ok(items) = top.FindAll(TreeScope_Descendants, all) else { return false };
+        (0..items.Length().unwrap_or(0)).any(|i| {
+            items.GetElement(i)
+                .and_then(|e| e.CurrentName())
+                .map(|n| n.to_string().to_lowercase().contains("phone link"))
+                .unwrap_or(false)
+        })
+    }
+}
+
 fn press(answer: bool) -> windows::core::Result<bool> {
     unsafe {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
@@ -65,7 +78,14 @@ fn press(answer: bool) -> windows::core::Result<bool> {
             let top: IUIAutomationElement = tops.GetElement(i)?;
             let name = top.CurrentName().map(|b: BSTR| b.to_string()).unwrap_or_default();
             let pid = top.CurrentProcessId().unwrap_or(0) as u32;
-            if !call_surface(&name, &process_name(pid)) {
+            let process = process_name(pid);
+            if !call_surface(&name, &process) {
+                continue;
+            }
+            // "New notification" holds every app's toasts: a Teams call or a meeting
+            // invite above Phone Link's would get its Accept pressed. Only a toast
+            // that names Phone Link counts.
+            if name.eq_ignore_ascii_case("new notification") && !mentions_phone_link(&top, &all) {
                 continue;
             }
             let found = top.FindAll(TreeScope_Descendants, &buttons)?;

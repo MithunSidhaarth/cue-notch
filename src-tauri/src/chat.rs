@@ -1,7 +1,8 @@
 // The chat, whoever answers it: the conversation, the system prompt, and which
 // provider a turn goes to. Each provider's own wire format lives in its module:
-// claude.rs (Anthropic), openai_compat.rs (OpenAI, Google AI, OpenRouter) and
-// local_chat.rs (Ollama, LM Studio, any OpenAI-compatible server).
+// claude.rs (Anthropic), claude_cli.rs (Claude on the user's plan) and
+// local_chat.rs (Ollama, LM Studio, any OpenAI-compatible server — OpenAI or
+// OpenRouter too, through the custom server with its key).
 //
 // API keys never leave the credential store and file bytes never cross the IPC
 // boundary: the island sends the question and gets the answer's text back.
@@ -13,7 +14,7 @@ use serde_json::{json, Value};
 use tauri::AppHandle;
 
 use crate::settings::Settings;
-use crate::{claude, local_chat, openai_compat, secrets};
+use crate::{claude, local_chat, secrets};
 
 pub const ANTHROPIC: &str = "anthropic";
 
@@ -168,7 +169,6 @@ pub fn model_for(settings: &Settings, provider: &str) -> String {
         .get(provider)
         .map(|m| m.trim().to_string())
         .filter(|m| !m.is_empty())
-        .or_else(|| openai_compat::provider(provider).map(|p| p.default_model.to_string()))
         .or_else(|| (provider == crate::claude_cli::ID).then(|| crate::claude_cli::DEFAULT_MODEL.to_string()))
         .unwrap_or_default()
 }
@@ -220,9 +220,6 @@ pub async fn send(
     if provider == crate::claude_cli::ID {
         return crate::claude_cli::send(app, chat, &model, query, context).await;
     }
-    if let Some(p) = openai_compat::provider(provider) {
-        return openai_compat::send(chat, p, &model, query, context).await;
-    }
     if let Some(server) = local_chat::server(settings, provider) {
         return local_chat::send(app, chat, &server, &model, query, context).await;
     }
@@ -240,10 +237,6 @@ pub async fn models(settings: &Settings, provider: &str) -> Result<Vec<ModelInfo
     if provider == ANTHROPIC {
         let key = secrets::get(claude::KEY).ok_or_else(no_key)?;
         return claude::models(&key).await;
-    }
-    if let Some(p) = openai_compat::provider(provider) {
-        let key = secrets::get(p.key).ok_or_else(no_key)?;
-        return openai_compat::models(p, &key).await;
     }
     if let Some(server) = local_chat::server(settings, provider) {
         return local_chat::models(&server).await;
@@ -346,12 +339,12 @@ mod tests {
     fn the_model_comes_from_the_settings_or_the_provider_default() {
         let mut s = Settings::default();
         assert_eq!(model_for(&s, "anthropic"), claude::DEFAULT_MODEL);
-        assert_eq!(model_for(&s, "openai"), openai_compat::provider("openai").unwrap().default_model);
+        assert_eq!(model_for(&s, crate::claude_cli::ID), crate::claude_cli::DEFAULT_MODEL);
         assert_eq!(model_for(&s, "ollama"), "");
-        s.chat_models.insert("openai".into(), " gpt-x ".into());
+        s.chat_models.insert("lmstudio".into(), " gpt-x ".into());
         s.chat_models.insert("ollama".into(), "llama3.2".into());
         s.model = "claude-haiku-4-5".into();
-        assert_eq!(model_for(&s, "openai"), "gpt-x");
+        assert_eq!(model_for(&s, "lmstudio"), "gpt-x");
         assert_eq!(model_for(&s, "ollama"), "llama3.2");
         assert_eq!(model_for(&s, "anthropic"), "claude-haiku-4-5");
     }

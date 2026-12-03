@@ -11,6 +11,7 @@
 
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
+use std::time::Duration;
 
 use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter};
@@ -143,6 +144,7 @@ pub async fn send(
         .stderr(Stdio::null());
         crate::platform::no_console(&mut cmd);
         let mut child = cmd.spawn().map_err(|e| format!("claude: {e}"))?;
+        let _guard = watchdog(child.id(), Duration::from_secs(600));
         if let Some(mut stdin) = child.stdin.take() {
             let _ = stdin.write_all(input.as_bytes());
         }
@@ -224,6 +226,7 @@ about the user's PC (music, Claude plan usage, agents, to-dos, time) when it ans
         .stderr(Stdio::null());
         crate::platform::no_console(&mut cmd);
         let mut child = cmd.spawn().map_err(|e| format!("claude: {e}"))?;
+        let _guard = watchdog(child.id(), Duration::from_secs(90));
         if let Some(mut stdin) = child.stdin.take() {
             let _ = stdin.write_all(input.as_bytes());
         }
@@ -265,9 +268,12 @@ pub async fn claude_usage_text() -> Result<String, String> {
         ])
         .current_dir(&dir)
         .stdin(Stdio::null())
+        .stdout(Stdio::piped())
         .stderr(Stdio::null());
         crate::platform::no_console(&mut cmd);
-        let out = cmd.output().map_err(|e| format!("claude: {e}"))?;
+        let child = cmd.spawn().map_err(|e| format!("claude: {e}"))?;
+        let _guard = watchdog(child.id(), Duration::from_secs(30));
+        let out = child.wait_with_output().map_err(|e| format!("claude: {e}"))?;
         let j: Value = serde_json::from_slice(&out.stdout).map_err(|_| t("No response text."))?;
         let text = j["result"].as_str().unwrap_or_default().to_string();
         if j["is_error"].as_bool().unwrap_or(false) || text.is_empty() {
@@ -277,6 +283,23 @@ pub async fn claude_usage_text() -> Result<String, String> {
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+/// Kills claude (and what it started) if it runs longer than fter: a hung CLI
+/// otherwise left the plan gauge or a chat stuck until Cue restarted. Dropping the
+/// guard (the run ended) cancels it.
+fn watchdog(pid: u32, after: Duration) -> std::sync::mpsc::Sender<()> {
+    let (tx, rx) = std::sync::mpsc::channel::<()>();
+    std::thread::spawn(move || {
+        if let Err(std::sync::mpsc::RecvTimeoutError::Timeout) = rx.recv_timeout(after) {
+            crate::log::line(format!("claude: killed after {}s", after.as_secs()));
+            let mut kill = Command::new("taskkill");
+            kill.args(["/F", "/T", "/PID", &pid.to_string()]);
+            crate::platform::no_console(&mut kill);
+            let _ = kill.status();
+        }
+    });
+    tx
 }
 
 #[cfg(test)]

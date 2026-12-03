@@ -12,9 +12,7 @@ import { applySpotify, registerSpotifyHandlers } from "./island/spotify";
 import { registerLiveHandlers } from "./island/live";
 import { registerExtras } from "./views/extras";
 import { registerVoice } from "./voice/voice";
-import { setCueFace } from "./voice/eleven";
 import { isMusicPill } from "./core/spotify";
-import { Recap } from "./recap/recap";
 import { onLanguageChange, resolveLanguage, setLanguage, systemLanguages } from "./i18n/i18n";
 
 /** Shows the language Settings asks for ("" = the system's, when Cue has it). */
@@ -66,10 +64,6 @@ async function main() {
         setPaused(false);
         island.alert(State.defaultView());
         break;
-      case "recap":
-        setPaused(false);
-        void Recap.open(island);
-        break;
       case "pause":
         setPaused(!State.paused);
         if (State.paused) island.fsm.forceHidden();
@@ -105,22 +99,10 @@ async function main() {
   registerLiveHandlers(liveHost);
   registerExtras(liveHost);
   registerVoice({ ...liveHost, alert: (v) => island.alert(v) });
-  setCueFace({
-    mood: (m) => island.voiceMood(m),
-    pulse: (level, user) => island.voicePulse(level, user),
-    emote: (e) => island.emote(e),
-    eye: (e) => island.voiceEye(e),
-  });
   // Rust may have read Spotify before this page listened: ask once.
   if (State.settings.activeIntegrations.some(isMusicPill)) {
     void Bridge.spotifyRefresh().then((s) => s && applySpotify(island, s));
   }
-
-  // Monday recap: app start (greeting over), an agent starting work, waking up.
-  const checkRecap = () => void Recap.check(island);
-  island.onGreetingDone = checkRecap;
-  island.onWake = checkRecap;
-  await onEvent<null>("recap-check", checkRecap);
 
   island.launch();
 

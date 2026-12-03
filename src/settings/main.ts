@@ -506,88 +506,6 @@ const CHAT_STRINGS = {
   models: (n: number) => tn("{count} model", "{count} models", n),
 };
 
-interface CloudDef {
-  id: "google" | "openai" | "openrouter";
-  name: string;
-  placeholder: string;
-  where: string;
-}
-
-const CLOUD: CloudDef[] = [
-  { id: "google", name: "Google AI", placeholder: "AIza…", where: "aistudio.google.com" },
-  { id: "openai", name: "OpenAI", placeholder: "sk-…", where: "platform.openai.com" },
-  { id: "openrouter", name: "OpenRouter", placeholder: "sk-or-…", where: "openrouter.ai/keys" },
-];
-
-function chatProvidersSection(
-  present: Record<string, boolean>,
-  keyChanged: (key: string, on: boolean) => void,
-): HTMLElement {
-  const list = h("div", { style: "display:flex;flex-direction:column;gap:8px" });
-  for (const def of CLOUD) {
-    const p = providerDef(def.id);
-    const key = p.key!;
-    const input = h("input", {
-      type: "password",
-      placeholder: present[key] ? CHAT_STRINGS.stored : def.placeholder,
-      autocomplete: "off",
-      spellcheck: "false",
-      style: "flex:1 1 auto;min-width:0",
-    }) as HTMLInputElement;
-    const dotEl = statusDot(present[key] ?? false);
-    const saveBtn = h("button", { text: CHAT_STRINGS.save });
-    const removeBtn = h("button", { class: "danger", text: CHAT_STRINGS.remove });
-    const refresh = () => {
-      input.placeholder = present[key] ? CHAT_STRINGS.stored : def.placeholder;
-      dotEl.style.background = present[key] ? "#22c55e" : "#f4505e";
-      removeBtn.style.display = present[key] ? "" : "none";
-    };
-    saveBtn.addEventListener("click", async () => {
-      const value = input.value.trim();
-      if (!value) return;
-      try {
-        await Bridge.secretSet(key, value);
-        present[key] = true;
-        input.value = "";
-        keyChanged(key, true);
-      } catch {
-        dotEl.style.background = "#f5a524";
-        return;
-      }
-      refresh();
-    });
-    removeBtn.addEventListener("click", async () => {
-      try {
-        await Bridge.secretClear(key);
-        present[key] = false;
-        keyChanged(key, false);
-      } catch {
-        dotEl.style.background = "#f5a524";
-        return;
-      }
-      refresh();
-    });
-    refresh();
-    list.append(
-      h("div", { class: "row" },
-        h("label", {},
-          h("i", { class: "dot", style: `background:${p.accent};margin-right:8px` }),
-          h("span", { text: def.name }),
-        ),
-        input, saveBtn, removeBtn, dotEl,
-      ),
-      h("div", { class: "hint", style: "margin:-4px 0 0 144px", text: t("Key from {site}", { site: def.where }) }),
-    );
-  }
-  return h(
-    "section",
-    {},
-    h("h2", {}, h("span", { text: CHAT_STRINGS.providersTitle })),
-    h("div", { class: "hint", text: CHAT_STRINGS.providersHint }),
-    list,
-  );
-}
-
 // ── Local models section ──────────────────────────────────────────────────────
 
 type LocalId = "ollama" | "lmstudio" | "custom";
@@ -755,24 +673,6 @@ interface IntegrationDef {
 }
 
 const INTEGRATIONS: IntegrationDef[] = [
-  { id: "integration_stripe", name: "Stripe", color: "#0570DE",
-    fields: [{ key: "stripe-api-key", label: N_("Secret key"), placeholder: "sk_live_…", secret: true }] },
-  { id: "integration_github", name: "GitHub", color: "#F4505E",
-    fields: [{ key: "github-token", label: N_("Token"), placeholder: "ghp_…", secret: true }],
-    hint: N_("Classic token with the repo scope, or fine-grained with read access to Pull requests, Commit statuses and Actions.") },
-  { id: "integration_vercel", name: "Vercel", color: "#7C5CFF",
-    fields: [{ key: "vercel-token", label: N_("Token"), placeholder: "…", secret: true }] },
-  { id: "integration_n8n", name: "n8n", color: "#F29B38",
-    fields: [
-      { key: "n8n-url", label: N_("Instance URL"), placeholder: "https://n8n.example.com", secret: false },
-      { key: "n8n-api-key", label: N_("API key"), placeholder: "…", secret: true },
-    ] },
-  { id: "integration_resend", name: "Resend", color: "#22C55E",
-    fields: [{ key: "resend-api-key", label: N_("API key"), placeholder: "re_…", secret: true }] },
-  { id: "integration_notion", name: "Notion", color: "#8C8C8C",
-    fields: [{ key: "notion-api-key", label: N_("Integration token"), placeholder: "ntn_…", secret: true }] },
-  { id: "integration_calcom", name: "Cal.com", color: "#C9956A",
-    fields: [{ key: "calcom-api-key", label: N_("API key"), placeholder: "cal_…", secret: true }] },
   { id: "integration_calendar", name: "iCal", color: "#4F9DF7",
     fields: [{ key: "calendar-ics-url", label: N_("iCal link"), placeholder: "https://…/basic.ics", secret: true }],
     hint: N_("Google Calendar: Settings → your calendar → Secret address in iCal format. Outlook: Settings → Shared calendars → Publish → ICS.") },
@@ -884,7 +784,8 @@ function generalSection(): HTMLElement {
     type: "range", min: "0", max: "0.2", step: "0.005",
     value: String(settings.soundVolume),
   }) as HTMLInputElement;
-  volume.addEventListener("input", () => {
+  // "change", not "input": one save when the slider is let go, not one per tick.
+  volume.addEventListener("change", () => {
     settings.soundVolume = Number(volume.value);
     void save();
   });
@@ -969,7 +870,6 @@ function generalSection(): HTMLElement {
       h("label", { text: t("Launch at startup") }),
       toggle(settings.autostart, (v) => { settings.autostart = v; void save(); }),
     ),
-    ...recapRows(),
     languageRow(),
     ...motionRows(),
   );
@@ -1016,38 +916,6 @@ function islandExtrasSection(): HTMLElement {
   );
 }
 
-/** The ElevenLabs API key, kept in the credential store like every key. */
-function elevenKeyRow(): HTMLElement {
-  const input = h("input", { type: "password", placeholder: t("ElevenLabs API key"), autocomplete: "off", spellcheck: "false", style: "flex:1 1 auto;min-width:0" }) as HTMLInputElement;
-  const dotEl = statusDot(false);
-  void Bridge.secretPresent("elevenlabs-api-key").then((ok) => { dotEl.style.background = ok ? "#22c55e" : "#f4505e"; });
-  const saveBtn = h("button", { text: t("Save") });
-  saveBtn.addEventListener("click", async () => {
-    const value = input.value.trim();
-    await Bridge.secretSet("elevenlabs-api-key", value);
-    input.value = "";
-    dotEl.style.background = value ? "#22c55e" : "#f4505e";
-    void save();
-  });
-  return h("div", { class: "row" }, h("label", { text: t("API key") }), input, saveBtn, dotEl);
-}
-
-/** The id of the user's own ElevenLabs agent: there is no built-in one (eleven.rs). */
-function elevenAgentRow(plus: () => PlusPrefs): HTMLElement {
-  const input = h("input", { type: "text", value: plus().elevenAgent, placeholder: "agent_…", autocomplete: "off", spellcheck: "false", style: "flex:1 1 auto;min-width:0" }) as HTMLInputElement;
-  const dotEl = statusDot(/^agent_\w+$/.test(plus().elevenAgent));
-  const keep = () => {
-    const value = input.value.trim();
-    plus().elevenAgent = value;
-    dotEl.style.background = /^agent_\w+$/.test(value) ? "#22c55e" : "#f4505e";
-    void save();
-  };
-  input.addEventListener("change", keep);
-  const saveBtn = h("button", { text: t("Save") });
-  saveBtn.addEventListener("click", keep);
-  return h("div", { class: "row" }, h("label", { text: t("Agent id") }), input, saveBtn, dotEl);
-}
-
 /** Settings → Voice (Windows): the wake word, the language, the voice that answers. */
 function voiceSection(): HTMLElement {
   const plus = (): PlusPrefs => (settings.plus = { ...DEFAULT_PLUS, ...settings.plus });
@@ -1081,10 +949,6 @@ function voiceSection(): HTMLElement {
     h("div", { class: "row" }, h("label", { text: t("Speak answers") }), toggle(plus().speakAnswers, (v) => { plus().speakAnswers = v; void save(); })),
     h("div", { class: "row" }, h("label", { text: t("Voice") }), voicePick),
     h("div", { class: "row" }, speechSettings),
-    h("div", { class: "row" }, h("label", { text: t("ElevenLabs agent") }), toggle(plus().eleven, (v) => { plus().eleven = v; void save(); })),
-    h("div", { class: "hint", text: t("After the wake word, talk freely with your ElevenLabs agent: it answers out loud, runs Cue's actions and hands real work to Hermes on this PC. Your voice goes to ElevenLabs once Cue is awake; uses your ElevenLabs credits.") }),
-    elevenKeyRow(),
-    elevenAgentRow(plus),
     h("div", { class: "hint", text: t("Commands need Windows' online speech recognition: turn it on in Settings → Privacy & security → Speech.") }),
   );
 }
@@ -1117,7 +981,7 @@ function iphoneSection(): HTMLElement {
   );
 
   const topic = h("input", {
-    type: "password", placeholder: t("ntfy topic, e.g. mithun-cue-7x9q2"), autocomplete: "off", spellcheck: "false",
+    type: "password", placeholder: "cue-" + crypto.randomUUID().slice(0, 18), // a fresh, unguessable example autocomplete: "off", spellcheck: "false",
     style: "flex:1 1 auto;min-width:0",
   }) as HTMLInputElement;
   const dotEl = statusDot(false);
@@ -1385,51 +1249,6 @@ function shortcutsSection(initial: ShortcutsReport | null): HTMLElement {
   );
 }
 
-/** Settings → General → Weekly recap. The prefs live with the history in Rust. */
-function recapRows(): HTMLElement[] {
-  const T = {
-    label: t("Weekly recap"),
-    keep: t("Keep a history of my coding sessions"),
-    clear: t("Clear history"),
-    cleared: t("History cleared."),
-    about: t("Counts and project names only — never commands, files or prompts. Kept on this computer for 12 weeks."),
-  };
-  const feedback = h("span", { class: "hint" });
-  const sw = toggle(true, (v) => { void Bridge.recapSetEnabled(v); });
-  void Bridge.recapPrefs().then((prefs) => {
-    if (prefs) sw.classList.toggle("on", prefs.enabled);
-  });
-  const clearBtn = h("button", {
-    class: "danger",
-    text: T.clear,
-    onclick: async () => {
-      clearBtn.disabled = true;
-      await Bridge.recapClear();
-      feedback.textContent = T.cleared;
-      window.setTimeout(() => {
-        clearBtn.disabled = false;
-        feedback.textContent = "";
-      }, 2400);
-    },
-  }) as HTMLButtonElement;
-  return [
-    h("div", { class: "row" },
-      h("label", { text: T.label }),
-      sw,
-      h("span", { class: "hint", text: T.keep }),
-    ),
-    h("div", { class: "row" },
-      h("label", {}),
-      clearBtn,
-      feedback,
-    ),
-    h("div", { class: "row" },
-      h("label", {}),
-      h("span", { class: "hint", style: "flex:1 1 0;min-width:0", text: T.about }),
-    ),
-  ];
-}
-
 // ── Language ──────────────────────────────────────────────────────────────────
 
 /** The shortcuts section on screen, told about the events listened to once in main. */
@@ -1509,10 +1328,7 @@ async function render() {
   const hasKey = (await Bridge.secretPresent("anthropic-api-key")) ?? false;
   const shortcutReport = await Bridge.shortcutsStatus();
 
-  const keys = [
-    "stripe-api-key", "github-token", "vercel-token",
-    "n8n-url", "n8n-api-key", "resend-api-key", "notion-api-key", "calcom-api-key", "calendar-ics-url",
-  ];
+  const keys = ["calendar-ics-url"];
   const present: Record<string, boolean> = {};
   for (const k of keys) present[k] = (await Bridge.secretPresent(k)) ?? false;
 
@@ -1523,18 +1339,6 @@ async function render() {
     if (def.connect.kind === "key") {
       connected[def.id] = present[def.connect.key] ?? (await Bridge.secretPresent(def.connect.key)) ?? false;
     }
-  }
-  /** A chat provider's key was saved or removed: its pill's row says so at once. */
-  const keyChanged = (key: string, on: boolean) => {
-    for (const def of availablePills()) {
-      if (def.connect.kind === "key" && def.connect.key === key) connected[def.id] = on;
-    }
-    for (const redraw of declaredViews) redraw();
-  };
-  const chatKeys: Record<string, boolean> = {};
-  for (const def of CLOUD) {
-    const key = providerDef(def.id).key!;
-    chatKeys[key] = (await Bridge.secretPresent(key)) ?? false;
   }
   const customKey = (await Bridge.secretPresent(CUSTOM_SERVER_KEY)) ?? false;
 
@@ -1548,7 +1352,6 @@ async function render() {
     agentsSection(agents),
     planSection(status),
     apiSection(hasKey),
-    chatProvidersSection(chatKeys, keyChanged),
     localSection(customKey),
     activePillsSection(connected),
     integrationsSection(present),

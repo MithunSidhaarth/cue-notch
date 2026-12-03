@@ -353,17 +353,6 @@
    "ru": "Не удаётся прочитать {path}: {error}",
    "id": "Tidak dapat membaca {path}: {error}"
   },
-  "Canceled": {
-   "zh-Hans": "已取消",
-   "hi": "रद्द",
-   "es": "Cancelado",
-   "ar": "أُلغي",
-   "fr": "Annulé",
-   "bn": "বাতিল",
-   "pt-BR": "Cancelado",
-   "ru": "Отменено",
-   "id": "Dibatalkan"
-  },
   "Cannot copy: {error}": {
    "zh-Hans": "无法复制：{error}",
    "hi": "कॉपी नहीं हो सका: {error}",
@@ -440,17 +429,6 @@
    "pt-BR": "Escolha um modelo",
    "ru": "Выберите модель",
    "id": "Pilih model"
-  },
-  "Classic token with the repo scope, or fine-grained with read access to Pull requests, Commit statuses and Actions.": {
-   "zh-Hans": "带 repo 权限范围的经典令牌，或对 Pull requests、Commit statuses 和 Actions 具有读取权限的细粒度令牌。",
-   "hi": "repo स्कोप वाला क्लासिक टोकन, या Pull requests, Commit statuses और Actions पर पढ़ने की अनुमति वाला fine-grained टोकन।",
-   "es": "Token clásico con el alcance repo, o detallado (fine-grained) con acceso de lectura a Pull requests, Commit statuses y Actions.",
-   "ar": "رمز كلاسيكي بنطاق repo، أو رمز دقيق الصلاحيات مع إذن قراءة لـ Pull requests وCommit statuses وActions.",
-   "fr": "Jeton classique avec la portée repo, ou à granularité fine avec un accès en lecture aux Pull requests, Commit statuses et Actions.",
-   "bn": "repo স্কোপসহ ক্লাসিক টোকেন, অথবা Pull requests, Commit statuses ও Actions-এ পড়ার অনুমতিসহ fine-grained টোকেন।",
-   "pt-BR": "Token clássico com o escopo repo, ou refinado (fine-grained) com acesso de leitura a Pull requests, Commit statuses e Actions.",
-   "ru": "Классический токен с областью repo или детализированный (fine-grained) с доступом на чтение к Pull requests, Commit statuses и Actions.",
-   "id": "Token klasik dengan cakupan repo, atau fine-grained dengan akses baca ke Pull requests, Commit statuses, dan Actions."
   },
   "Claude declined this one.": {
    "zh-Hans": "Claude 拒绝了这个请求。",
@@ -562,28 +540,6 @@
    "ru": "Скопировано",
    "id": "Disalin"
   },
-  "Copied — paste it anywhere.": {
-   "zh-Hans": "已复制 — 可以粘贴到任何地方。",
-   "hi": "कॉपी हो गया — कहीं भी पेस्ट करें।",
-   "es": "Copiada — pégala donde quieras.",
-   "ar": "تم النسخ — الصقها في أي مكان.",
-   "fr": "Copiée — colle-la où tu veux.",
-   "bn": "কপি হয়েছে — যেকোনো জায়গায় পেস্ট করুন।",
-   "pt-BR": "Copiada — cole onde quiser.",
-   "ru": "Скопировано — вставьте куда угодно.",
-   "id": "Disalin — tempel di mana saja."
-  },
-  "Copying images isn't available here — use Save image.": {
-   "zh-Hans": "此处无法复制图片 — 请使用“保存图片”。",
-   "hi": "यहाँ छवियाँ कॉपी नहीं हो सकतीं — “छवि सहेजें” का उपयोग करें।",
-   "es": "Aquí no se pueden copiar imágenes — usa Guardar imagen.",
-   "ar": "نسخ الصور غير متاح هنا — استخدم «حفظ الصورة».",
-   "fr": "Copier des images n'est pas possible ici — utilise Enregistrer l'image.",
-   "bn": "এখানে ছবি কপি করা যায় না — “ছবি সংরক্ষণ করুন” ব্যবহার করুন।",
-   "pt-BR": "Não é possível copiar imagens aqui — use Salvar imagem.",
-   "ru": "Копировать изображения здесь нельзя — используйте «Сохранить изображение».",
-   "id": "Menyalin gambar tidak tersedia di sini — gunakan Simpan gambar."
-  },
   "Cue could not list the agents.": {
    "zh-Hans": "Cue 无法列出代理。",
    "hi": "Cue एजेंटों की सूची नहीं बना सका।",
@@ -594,17 +550,6 @@
    "pt-BR": "O Cue não conseguiu listar os agentes.",
    "ru": "Cue не удалось получить список агентов.",
    "id": "Cue tidak dapat menampilkan daftar agen."
-  },
-  "Cue counts your agent sessions as they happen — check back next Monday.": {
-   "zh-Hans": "Cue 会实时统计你的代理会话 — 下周一再来看看吧。",
-   "hi": "Cue आपके एजेंट सत्रों को होते-होते गिनता है — अगले सोमवार फिर देखें।",
-   "es": "Cue cuenta tus sesiones de agentes a medida que ocurren — vuelve el próximo lunes.",
-   "ar": "يحسب Cue جلسات وكلائك أثناء حدوثها — عُد يوم الاثنين القادم.",
-   "fr": "Cue compte tes sessions d'agents au fil de l'eau — reviens lundi prochain.",
-   "bn": "Cue আপনার এজেন্ট সেশন ঘটার সঙ্গে সঙ্গে গোনে — পরের সোমবার আবার দেখুন।",
-   "pt-BR": "O Cue conta suas sessões de agentes conforme acontecem — volte na próxima segunda-feira.",
-   "ru": "Cue считает ваши сессии агентов по ходу дела — загляните в следующий понедельник.",
-   "id": "Cue menghitung sesi agen Anda saat berlangsung — cek lagi Senin depan."
   },
   "Cue is hooked into your Claude Code sessions. Tool calls, questions and permission requests show up in the island, and you can answer them there.": {
    "zh-Hans": "Cue 已接入你的 Claude Code 会话。工具调用、问题和权限请求都会显示在岛中，你可以直接在那里回应。",
@@ -639,17 +584,6 @@
    "ru": "Не удалось удалить: {error}",
    "id": "Tidak dapat menghapus: {error}"
   },
-  "Could not save the image: {error}": {
-   "zh-Hans": "无法保存图片：{error}",
-   "hi": "छवि सहेजी नहीं जा सकी: {error}",
-   "es": "No se pudo guardar la imagen: {error}",
-   "ar": "تعذّر حفظ الصورة: {error}",
-   "fr": "Impossible d'enregistrer l'image : {error}",
-   "bn": "ছবিটি সংরক্ষণ করা যায়নি: {error}",
-   "pt-BR": "Não foi possível salvar a imagem: {error}",
-   "ru": "Не удалось сохранить изображение: {error}",
-   "id": "Tidak dapat menyimpan gambar: {error}"
-  },
   "Could not save your current status line next to the relay; nothing was changed.": {
    "zh-Hans": "无法将你当前的状态栏保存到中继旁边；未做任何更改。",
    "hi": "आपकी मौजूदा स्टेटस लाइन रिले के पास सहेजी नहीं जा सकी; कुछ नहीं बदला गया।",
@@ -683,17 +617,6 @@
    "ru": "Не удалось записать: {error}",
    "id": "Tidak dapat menulis: {error}"
   },
-  "Counts and project names only — never commands, files or prompts. Kept on this computer for 12 weeks.": {
-   "zh-Hans": "仅保存计数和项目名称 — 绝不保存命令、文件或提示词。在这台电脑上保留 12 周。",
-   "hi": "केवल गिनती और प्रोजेक्ट के नाम — कभी कमांड, फ़ाइलें या प्रॉम्प्ट नहीं। इस कंप्यूटर पर 12 सप्ताह तक रखा जाता है।",
-   "es": "Solo recuentos y nombres de proyecto — nunca comandos, archivos ni prompts. Se guarda en este equipo durante 12 semanas.",
-   "ar": "أعداد وأسماء مشاريع فقط — لا أوامر ولا ملفات ولا مطالبات أبدًا. يُحتفظ بها على هذا الحاسوب لمدة 12 أسبوعًا.",
-   "fr": "Uniquement des compteurs et des noms de projet — jamais de commandes, de fichiers ni de prompts. Conservé sur cet ordinateur pendant 12 semaines.",
-   "bn": "শুধু গণনা আর প্রজেক্টের নাম — কখনো কমান্ড, ফাইল বা প্রম্পট নয়। এই কম্পিউটারে ১২ সপ্তাহ রাখা হয়।",
-   "pt-BR": "Somente contagens e nomes de projeto — nunca comandos, arquivos ou prompts. Mantido neste computador por 12 semanas.",
-   "ru": "Только счётчики и названия проектов — никогда команды, файлы или промпты. Хранится на этом компьютере 12 недель.",
-   "id": "Hanya hitungan dan nama proyek — tidak pernah perintah, file, atau prompt. Disimpan di komputer ini selama 12 minggu."
-  },
   "Custom server": {
    "zh-Hans": "自定义服务器",
    "hi": "कस्टम सर्वर",
@@ -704,39 +627,6 @@
    "pt-BR": "Servidor personalizado",
    "ru": "Свой сервер",
    "id": "Server kustom"
-  },
-  "Default branch CI": {
-   "zh-Hans": "默认分支 CI",
-   "hi": "डिफ़ॉल्ट ब्रांच CI",
-   "es": "CI de la rama principal",
-   "ar": "CI للفرع الافتراضي",
-   "fr": "CI de la branche par défaut",
-   "bn": "ডিফল্ট ব্রাঞ্চ CI",
-   "pt-BR": "CI do branch padrão",
-   "ru": "CI основной ветки",
-   "id": "CI cabang utama"
-  },
-  "Deployment": {
-   "zh-Hans": "部署",
-   "hi": "डिप्लॉयमेंट",
-   "es": "Despliegue",
-   "ar": "نشر",
-   "fr": "Déploiement",
-   "bn": "ডিপ্লয়মেন্ট",
-   "pt-BR": "Implantação",
-   "ru": "Развёртывание",
-   "id": "Deployment"
-  },
-  "Details": {
-   "zh-Hans": "详情",
-   "hi": "विवरण",
-   "es": "Detalles",
-   "ar": "التفاصيل",
-   "fr": "Détails",
-   "bn": "বিস্তারিত",
-   "pt-BR": "Detalhes",
-   "ru": "Подробности",
-   "id": "Detail"
   },
   "Display under the cursor": {
    "zh-Hans": "光标所在的显示器",
@@ -859,17 +749,6 @@
    "ru": "Сначала введите адрес сервера.",
    "id": "Masukkan alamat server terlebih dahulu."
   },
-  "Error": {
-   "zh-Hans": "错误",
-   "hi": "त्रुटि",
-   "es": "Error",
-   "ar": "خطأ",
-   "fr": "Erreur",
-   "bn": "ত্রুটি",
-   "pt-BR": "Erro",
-   "ru": "Ошибка",
-   "id": "Galat"
-  },
   "File": {
    "zh-Hans": "文件",
    "hi": "फ़ाइल",
@@ -891,17 +770,6 @@
    "pt-BR": "Ainda não é possível soltar pastas.",
    "ru": "Папки пока перетаскивать нельзя.",
    "id": "Folder belum bisa diletakkan."
-  },
-  "Friday": {
-   "zh-Hans": "星期五",
-   "hi": "शुक्रवार",
-   "es": "Viernes",
-   "ar": "الجمعة",
-   "fr": "Vendredi",
-   "bn": "শুক্রবার",
-   "pt-BR": "Sexta-feira",
-   "ru": "Пятница",
-   "id": "Jumat"
   },
   "From anywhere": {
    "zh-Hans": "全局",
@@ -935,28 +803,6 @@
    "pt-BR": "Ir para a permissão ou pergunta pendente",
    "ru": "Перейти к ожидающему разрешению или вопросу",
    "id": "Buka izin atau pertanyaan yang menunggu"
-  },
-  "Hide project names": {
-   "zh-Hans": "隐藏项目名称",
-   "hi": "प्रोजेक्ट के नाम छिपाएँ",
-   "es": "Ocultar nombres de proyecto",
-   "ar": "إخفاء أسماء المشاريع",
-   "fr": "Masquer les noms de projet",
-   "bn": "প্রজেক্টের নাম লুকান",
-   "pt-BR": "Ocultar nomes de projeto",
-   "ru": "Скрыть названия проектов",
-   "id": "Sembunyikan nama proyek"
-  },
-  "History cleared.": {
-   "zh-Hans": "历史记录已清除。",
-   "hi": "इतिहास साफ़ कर दिया गया।",
-   "es": "Historial borrado.",
-   "ar": "مُسح السجل.",
-   "fr": "Historique effacé.",
-   "bn": "ইতিহাস মুছে ফেলা হয়েছে।",
-   "pt-BR": "Histórico apagado.",
-   "ru": "История очищена.",
-   "id": "Riwayat dihapus."
   },
   "Hold Ctrl, Alt or the Windows key with it.": {
    "zh-Hans": "同时按住 Ctrl、Alt 或 Windows 键。",
@@ -1057,17 +903,6 @@
    "ru": "Установить…",
    "id": "Pasang…"
   },
-  "Instance URL": {
-   "zh-Hans": "实例地址",
-   "hi": "इंस्टेंस URL",
-   "es": "URL de la instancia",
-   "ar": "عنوان المثيل",
-   "fr": "URL de l'instance",
-   "bn": "ইনস্ট্যান্স URL",
-   "pt-BR": "URL da instância",
-   "ru": "URL экземпляра",
-   "id": "URL instans"
-  },
   "Integration": {
    "zh-Hans": "集成",
    "hi": "एकीकरण",
@@ -1078,28 +913,6 @@
    "pt-BR": "Integração",
    "ru": "Интеграция",
    "id": "Integrasi"
-  },
-  "Integration lacks access": {
-   "zh-Hans": "集成没有访问权限",
-   "hi": "इंटीग्रेशन के पास पहुँच नहीं है",
-   "es": "La integración no tiene acceso",
-   "ar": "التكامل لا يملك صلاحية الوصول",
-   "fr": "L'intégration n'a pas l'accès",
-   "bn": "ইন্টিগ্রেশনের অ্যাক্সেস নেই",
-   "pt-BR": "A integração não tem acesso",
-   "ru": "У интеграции нет доступа",
-   "id": "Integrasi tidak punya akses"
-  },
-  "Integration token": {
-   "zh-Hans": "集成令牌",
-   "hi": "इंटीग्रेशन टोकन",
-   "es": "Token de integración",
-   "ar": "رمز التكامل",
-   "fr": "Jeton d'intégration",
-   "bn": "ইন্টিগ্রেশন টোকেন",
-   "pt-BR": "Token de integração",
-   "ru": "Токен интеграции",
-   "id": "Token integrasi"
   },
   "Invalid API key (401)": {
    "zh-Hans": "API 密钥无效（401）",
@@ -1144,17 +957,6 @@
    "pt-BR": "Chave configurada",
    "ru": "Ключ настроен",
    "id": "Kunci sudah diatur"
-  },
-  "Key from {site}": {
-   "zh-Hans": "密钥来自 {site}",
-   "hi": "कुंजी {site} से",
-   "es": "Clave de {site}",
-   "ar": "المفتاح من {site}",
-   "fr": "Clé sur {site}",
-   "bn": "কী পাবেন {site}-এ",
-   "pt-BR": "Chave em {site}",
-   "ru": "Ключ на {site}",
-   "id": "Kunci dari {site}"
   },
   "Key lacks access": {
    "zh-Hans": "密钥没有访问权限",
@@ -1244,28 +1046,6 @@
    "ru": "Основной инструмент",
    "id": "Alat utama"
   },
-  "Meeting": {
-   "zh-Hans": "会议",
-   "hi": "मीटिंग",
-   "es": "Reunión",
-   "ar": "اجتماع",
-   "fr": "Réunion",
-   "bn": "মিটিং",
-   "pt-BR": "Reunião",
-   "ru": "Встреча",
-   "id": "Rapat"
-  },
-  "Monday": {
-   "zh-Hans": "星期一",
-   "hi": "सोमवार",
-   "es": "Lunes",
-   "ar": "الاثنين",
-   "fr": "Lundi",
-   "bn": "সোমবার",
-   "pt-BR": "Segunda-feira",
-   "ru": "Понедельник",
-   "id": "Senin"
-  },
   "Mute": {
    "zh-Hans": "静音",
    "hi": "म्यूट",
@@ -1332,17 +1112,6 @@
    "ru": "Нет API-ключа — добавьте его в настройках.",
    "id": "Tidak ada kunci API — tambahkan di Pengaturan."
   },
-  "No Pictures or Downloads folder to save into.": {
-   "zh-Hans": "没有可保存的“图片”或“下载”文件夹。",
-   "hi": "सहेजने के लिए कोई Pictures या Downloads फ़ोल्डर नहीं है।",
-   "es": "No hay una carpeta Imágenes o Descargas donde guardar.",
-   "ar": "لا يوجد مجلد «الصور» أو «التنزيلات» للحفظ فيه.",
-   "fr": "Aucun dossier Images ou Téléchargements où enregistrer.",
-   "bn": "সংরক্ষণের জন্য কোনো Pictures বা Downloads ফোল্ডার নেই।",
-   "pt-BR": "Não há uma pasta Imagens ou Downloads para salvar.",
-   "ru": "Нет папки «Изображения» или «Загрузки» для сохранения.",
-   "id": "Tidak ada folder Gambar atau Unduhan untuk menyimpan."
-  },
   "No change.": {
    "zh-Hans": "没有改动。",
    "hi": "कोई बदलाव नहीं।",
@@ -1353,17 +1122,6 @@
    "pt-BR": "Nenhuma alteração.",
    "ru": "Без изменений.",
    "id": "Tidak ada perubahan."
-  },
-  "No connection: {error}": {
-   "zh-Hans": "无连接：{error}",
-   "hi": "कोई कनेक्शन नहीं: {error}",
-   "es": "Sin conexión: {error}",
-   "ar": "لا يوجد اتصال: {error}",
-   "fr": "Pas de connexion : {error}",
-   "bn": "সংযোগ নেই: {error}",
-   "pt-BR": "Sem conexão: {error}",
-   "ru": "Нет соединения: {error}",
-   "id": "Tidak ada koneksi: {error}"
   },
   "No detail available.": {
    "zh-Hans": "没有可用的详情。",
@@ -1629,28 +1387,6 @@
    "ru": "PDF",
    "id": "PDF"
   },
-  "Payment": {
-   "zh-Hans": "付款",
-   "hi": "भुगतान",
-   "es": "Pago",
-   "ar": "دفعة",
-   "fr": "Paiement",
-   "bn": "পেমেন্ট",
-   "pt-BR": "Pagamento",
-   "ru": "Платёж",
-   "id": "Pembayaran"
-  },
-  "Permissions": {
-   "zh-Hans": "权限",
-   "hi": "अनुमतियाँ",
-   "es": "Permisos",
-   "ar": "الأذونات",
-   "fr": "Permissions",
-   "bn": "অনুমতি",
-   "pt-BR": "Permissões",
-   "ru": "Разрешения",
-   "id": "Izin"
-  },
   "Pick a model above the chat box first.": {
    "zh-Hans": "请先在聊天框上方选择一个模型。",
    "hi": "पहले चैट बॉक्स के ऊपर एक मॉडल चुनें।",
@@ -1661,17 +1397,6 @@
    "pt-BR": "Escolha primeiro um modelo acima da caixa de chat.",
    "ru": "Сначала выберите модель над полем чата.",
    "id": "Pilih model di atas kotak obrolan terlebih dahulu."
-  },
-  "Pick a {name} model above the chat box.": {
-   "zh-Hans": "请在聊天框上方选择一个 {name} 模型。",
-   "hi": "चैट बॉक्स के ऊपर {name} का एक मॉडल चुनें।",
-   "es": "Elige un modelo de {name} encima del cuadro de chat.",
-   "ar": "اختر نموذجًا من {name} فوق مربع الدردشة.",
-   "fr": "Choisis un modèle {name} au-dessus de la zone de chat.",
-   "bn": "চ্যাট বক্সের উপরে {name}-এর একটি মডেল বেছে নিন।",
-   "pt-BR": "Escolha um modelo do {name} acima da caixa de chat.",
-   "ru": "Выберите модель {name} над полем чата.",
-   "id": "Pilih model {name} di atas kotak obrolan."
   },
   "Pick up to {max} pills to show next to Cue — {used}/{max} in use. Keys are stored in the {store}, never on disk.": {
    "zh-Hans": "最多选择 {max} 个标签显示在 Cue 旁边 — 已用 {used}/{max}。密钥保存在 {store} 中，绝不写入磁盘。",
@@ -1705,28 +1430,6 @@
    "pt-BR": "Aba anterior",
    "ru": "Предыдущая вкладка",
    "id": "Tab sebelumnya"
-  },
-  "Questions": {
-   "zh-Hans": "问题",
-   "hi": "प्रश्न",
-   "es": "Preguntas",
-   "ar": "الأسئلة",
-   "fr": "Questions",
-   "bn": "প্রশ্ন",
-   "pt-BR": "Perguntas",
-   "ru": "Вопросы",
-   "id": "Pertanyaan"
-  },
-  "Ready": {
-   "zh-Hans": "就绪",
-   "hi": "तैयार",
-   "es": "Listo",
-   "ar": "جاهز",
-   "fr": "Prêt",
-   "bn": "প্রস্তুত",
-   "pt-BR": "Pronto",
-   "ru": "Готово",
-   "id": "Siap"
   },
   "Ready · no setup needed": {
    "zh-Hans": "就绪 · 无需设置",
@@ -1782,17 +1485,6 @@
    "pt-BR": "Remover",
    "ru": "Удалить",
    "id": "Hapus"
-  },
-  "Repositories": {
-   "zh-Hans": "仓库",
-   "hi": "रिपॉज़िटरी",
-   "es": "Repositorios",
-   "ar": "المستودعات",
-   "fr": "Dépôts",
-   "bn": "রিপোজিটরি",
-   "pt-BR": "Repositórios",
-   "ru": "Репозитории",
-   "id": "Repositori"
   },
   "Reset to defaults": {
    "zh-Hans": "恢复默认",
@@ -1860,28 +1552,6 @@
    "ru": "Результат",
    "id": "Hasil"
   },
-  "Saturday": {
-   "zh-Hans": "星期六",
-   "hi": "शनिवार",
-   "es": "Sábado",
-   "ar": "السبت",
-   "fr": "Samedi",
-   "bn": "শনিবার",
-   "pt-BR": "Sábado",
-   "ru": "Суббота",
-   "id": "Sabtu"
-  },
-  "Save image": {
-   "zh-Hans": "保存图片",
-   "hi": "छवि सहेजें",
-   "es": "Guardar imagen",
-   "ar": "حفظ الصورة",
-   "fr": "Enregistrer l'image",
-   "bn": "ছবি সংরক্ষণ করুন",
-   "pt-BR": "Salvar imagem",
-   "ru": "Сохранить изображение",
-   "id": "Simpan gambar"
-  },
   "Save key": {
    "zh-Hans": "保存密钥",
    "hi": "कुंजी सहेजें",
@@ -1893,17 +1563,6 @@
    "ru": "Сохранить ключ",
    "id": "Simpan kunci"
   },
-  "Saved as {name}": {
-   "zh-Hans": "已保存为 {name}",
-   "hi": "{name} के रूप में सहेजा गया",
-   "es": "Guardada como {name}",
-   "ar": "حُفظت باسم {name}",
-   "fr": "Enregistrée sous {name}",
-   "bn": "{name} নামে সংরক্ষিত",
-   "pt-BR": "Salva como {name}",
-   "ru": "Сохранено как {name}",
-   "id": "Disimpan sebagai {name}"
-  },
   "Saved. It never touches disk.": {
    "zh-Hans": "已保存。它从不写入磁盘。",
    "hi": "सहेजी गई। यह कभी डिस्क पर नहीं जाती।",
@@ -1914,28 +1573,6 @@
    "pt-BR": "Salva. Ela nunca vai para o disco.",
    "ru": "Сохранено. Ключ никогда не попадает на диск.",
    "id": "Tersimpan. Kunci tidak pernah ditulis ke disk."
-  },
-  "Saving…": {
-   "zh-Hans": "正在保存…",
-   "hi": "सहेजा जा रहा है…",
-   "es": "Guardando…",
-   "ar": "جارٍ الحفظ…",
-   "fr": "Enregistrement…",
-   "bn": "সংরক্ষণ হচ্ছে…",
-   "pt-BR": "Salvando…",
-   "ru": "Сохранение…",
-   "id": "Menyimpan…"
-  },
-  "Secret key": {
-   "zh-Hans": "私密密钥",
-   "hi": "सीक्रेट कुंजी",
-   "es": "Clave secreta",
-   "ar": "المفتاح السري",
-   "fr": "Clé secrète",
-   "bn": "সিক্রেট কী",
-   "pt-BR": "Chave secreta",
-   "ru": "Секретный ключ",
-   "id": "Kunci rahasia"
   },
   "Send the message": {
    "zh-Hans": "发送消息",
@@ -2014,17 +1651,6 @@
    "ru": "Настройки",
    "id": "Pengaturan"
   },
-  "Share your week": {
-   "zh-Hans": "分享你的一周",
-   "hi": "अपना हफ़्ता शेयर करें",
-   "es": "Comparte tu semana",
-   "ar": "شارك أسبوعك",
-   "fr": "Partage ta semaine",
-   "bn": "আপনার সপ্তাহ শেয়ার করুন",
-   "pt-BR": "Compartilhe sua semana",
-   "ru": "Поделитесь своей неделей",
-   "id": "Bagikan minggu Anda"
-  },
   "Show Codex plan in the notch": {
    "zh-Hans": "在刘海中显示 Codex 套餐",
    "hi": "नॉच में Codex प्लान दिखाएं",
@@ -2035,17 +1661,6 @@
    "pt-BR": "Mostrar o plano Codex no notch",
    "ru": "Показывать тариф Codex в нотче",
    "id": "Tampilkan paket Codex di notch"
-  },
-  "Show in folder": {
-   "zh-Hans": "在文件夹中显示",
-   "hi": "फ़ोल्डर में दिखाएँ",
-   "es": "Mostrar en la carpeta",
-   "ar": "إظهار في المجلد",
-   "fr": "Afficher dans le dossier",
-   "bn": "ফোল্ডারে দেখান",
-   "pt-BR": "Mostrar na pasta",
-   "ru": "Показать в папке",
-   "id": "Tampilkan di folder"
   },
   "Show other coding agents in the island. Cue adds its entries to each agent's own config: you see the exact change and where the backup goes before anything is written, and uninstalling removes only what Cue added.": {
    "zh-Hans": "在岛中显示其他编程代理。Cue 会把自己的条目添加到各代理的配置中：写入之前，你会看到确切的改动和备份位置；卸载只会移除 Cue 添加的内容。",
@@ -2135,17 +1750,6 @@
    "ru": "Начать новый чат",
    "id": "Mulai obrolan baru"
   },
-  "Sunday": {
-   "zh-Hans": "星期日",
-   "hi": "रविवार",
-   "es": "Domingo",
-   "ar": "الأحد",
-   "fr": "Dimanche",
-   "bn": "রবিবার",
-   "pt-BR": "Domingo",
-   "ru": "Воскресенье",
-   "id": "Minggu"
-  },
   "Switch provider or model": {
    "zh-Hans": "切换服务商或模型",
    "hi": "प्रदाता या मॉडल बदलें",
@@ -2189,28 +1793,6 @@
    "pt-BR": "O arquivo é removido.",
    "ru": "Файл удаляется.",
    "id": "File dihapus."
-  },
-  "The image could not be read.": {
-   "zh-Hans": "无法读取图片。",
-   "hi": "छवि पढ़ी नहीं जा सकी।",
-   "es": "No se pudo leer la imagen.",
-   "ar": "تعذّرت قراءة الصورة.",
-   "fr": "L'image n'a pas pu être lue.",
-   "bn": "ছবিটি পড়া যায়নি।",
-   "pt-BR": "Não foi possível ler a imagem.",
-   "ru": "Не удалось прочитать изображение.",
-   "id": "Gambar tidak dapat dibaca."
-  },
-  "The image is too large.": {
-   "zh-Hans": "图片过大。",
-   "hi": "छवि बहुत बड़ी है।",
-   "es": "La imagen es demasiado grande.",
-   "ar": "الصورة كبيرة جدًا.",
-   "fr": "L'image est trop volumineuse.",
-   "bn": "ছবিটি অনেক বড়।",
-   "pt-BR": "A imagem é grande demais.",
-   "ru": "Изображение слишком большое.",
-   "id": "Gambar terlalu besar."
   },
   "The preview is out of date. Nothing was written — review the new diff.": {
    "zh-Hans": "预览已过期。未写入任何内容 — 请查看新的差异。",
@@ -2366,72 +1948,6 @@
    "ru": "Удаляются только записи Cue. Ваши собственные хуки не затрагиваются.",
    "id": "Ini hanya menghapus entri Cue. Hooks milik Anda tidak disentuh."
   },
-  "Thursday": {
-   "zh-Hans": "星期四",
-   "hi": "गुरुवार",
-   "es": "Jueves",
-   "ar": "الخميس",
-   "fr": "Jeudi",
-   "bn": "বৃহস্পতিবার",
-   "pt-BR": "Quinta-feira",
-   "ru": "Четверг",
-   "id": "Kamis"
-  },
-  "Token": {
-   "zh-Hans": "令牌",
-   "hi": "टोकन",
-   "es": "Token",
-   "ar": "الرمز المميز",
-   "fr": "Jeton",
-   "bn": "টোকেন",
-   "pt-BR": "Token",
-   "ru": "Токен",
-   "id": "Token"
-  },
-  "Token lacks access": {
-   "zh-Hans": "令牌没有访问权限",
-   "hi": "टोकन के पास पहुँच नहीं है",
-   "es": "El token no tiene acceso",
-   "ar": "الرمز لا يملك صلاحية الوصول",
-   "fr": "Le jeton n'a pas l'accès",
-   "bn": "টোকেনের অ্যাক্সেস নেই",
-   "pt-BR": "O token não tem acesso",
-   "ru": "У токена нет доступа",
-   "id": "Token tidak punya akses"
-  },
-  "Token lacks the needed scope": {
-   "zh-Hans": "令牌缺少所需的权限范围",
-   "hi": "टोकन में ज़रूरी स्कोप नहीं है",
-   "es": "Al token le falta el alcance necesario",
-   "ar": "يفتقر الرمز إلى النطاق المطلوب",
-   "fr": "Il manque au jeton la portée nécessaire",
-   "bn": "টোকেনে প্রয়োজনীয় স্কোপ নেই",
-   "pt-BR": "Falta ao token o escopo necessário",
-   "ru": "У токена нет нужной области доступа",
-   "id": "Token tidak memiliki cakupan yang diperlukan"
-  },
-  "Total stars": {
-   "zh-Hans": "星标总数",
-   "hi": "कुल स्टार",
-   "es": "Estrellas totales",
-   "ar": "إجمالي النجوم",
-   "fr": "Étoiles au total",
-   "bn": "মোট স্টার",
-   "pt-BR": "Total de estrelas",
-   "ru": "Всего звёзд",
-   "id": "Total bintang"
-  },
-  "Tuesday": {
-   "zh-Hans": "星期二",
-   "hi": "मंगलवार",
-   "es": "Martes",
-   "ar": "الثلاثاء",
-   "fr": "Mardi",
-   "bn": "মঙ্গলবার",
-   "pt-BR": "Terça-feira",
-   "ru": "Вторник",
-   "id": "Selasa"
-  },
   "Turn it on once with `hermes plugins enable cue`, then start a new Hermes session.": {
    "zh-Hans": "先用 `hermes plugins enable cue` 启用一次，然后开启新的 Hermes 会话。",
    "hi": "इसे एक बार `hermes plugins enable cue` से चालू करें, फिर Hermes का नया सत्र शुरू करें।",
@@ -2509,28 +2025,6 @@
    "ru": "Неизвестный агент «{id}».",
    "id": "Agen tidak dikenal “{id}”."
   },
-  "Untitled": {
-   "zh-Hans": "无标题",
-   "hi": "बिना शीर्षक",
-   "es": "Sin título",
-   "ar": "بلا عنوان",
-   "fr": "Sans titre",
-   "bn": "শিরোনামহীন",
-   "pt-BR": "Sem título",
-   "ru": "Без названия",
-   "id": "Tanpa judul"
-  },
-  "Use a secret key (sk_live_… not pk_live_…)": {
-   "zh-Hans": "请使用私密密钥（sk_live_…，而不是 pk_live_…）",
-   "hi": "सीक्रेट कुंजी का उपयोग करें (sk_live_…, pk_live_… नहीं)",
-   "es": "Usa una clave secreta (sk_live_…, no pk_live_…)",
-   "ar": "استخدم مفتاحًا سريًا (sk_live_… وليس pk_live_…)",
-   "fr": "Utilise une clé secrète (sk_live_…, pas pk_live_…)",
-   "bn": "সিক্রেট কী ব্যবহার করুন (sk_live_…, pk_live_… নয়)",
-   "pt-BR": "Use uma chave secreta (sk_live_…, não pk_live_…)",
-   "ru": "Используйте секретный ключ (sk_live_…, а не pk_live_…)",
-   "id": "Gunakan kunci rahasia (sk_live_…, bukan pk_live_…)"
-  },
   "Use in chat": {
    "zh-Hans": "在聊天中使用",
    "hi": "चैट में उपयोग करें",
@@ -2564,17 +2058,6 @@
    "ru": "Внимание: ключ будет отправлен без шифрования (http://) на другой компьютер. Используйте https:// или сервер на этом компьютере.",
    "id": "Peringatan: kunci akan dikirim tanpa enkripsi (http://) ke mesin lain. Gunakan https://, atau server di komputer ini."
   },
-  "Wednesday": {
-   "zh-Hans": "星期三",
-   "hi": "बुधवार",
-   "es": "Miércoles",
-   "ar": "الأربعاء",
-   "fr": "Mercredi",
-   "bn": "বুধবার",
-   "pt-BR": "Quarta-feira",
-   "ru": "Среда",
-   "id": "Rabu"
-  },
   "Where you code": {
    "zh-Hans": "编程环境",
    "hi": "जहाँ आप कोड करते हैं",
@@ -2596,17 +2079,6 @@
    "pt-BR": "Funcionam em qualquer app. Clique num atalho para alterá-lo e pressione as novas teclas — Esc cancela, Backspace remove.",
    "ru": "Работают из любого приложения. Нажмите на сочетание, чтобы изменить его, затем нажмите новые клавиши — Esc отменяет, Backspace удаляет.",
    "id": "Berfungsi dari aplikasi apa pun. Klik pintasan untuk mengubahnya, lalu tekan tombol baru — Esc membatalkan, Backspace menghapusnya."
-  },
-  "Workflow": {
-   "zh-Hans": "工作流",
-   "hi": "वर्कफ़्लो",
-   "es": "Flujo de trabajo",
-   "ar": "سير العمل",
-   "fr": "Workflow",
-   "bn": "ওয়ার্কফ্লো",
-   "pt-BR": "Fluxo de trabalho",
-   "ru": "Сценарий",
-   "id": "Alur kerja"
   },
   "Write to {path} failed: {error}": {
    "zh-Hans": "写入 {path} 失败：{error}",
@@ -2685,17 +2157,6 @@
    "ru": "Если какое-то не работает, его можно добавить и в настройках клавиатуры системы с такими командами:",
    "id": "Jika salah satunya tidak berfungsi, Anda juga bisa menambahkannya di pengaturan keyboard sistem dengan perintah berikut:"
   },
-  "all green": {
-   "zh-Hans": "全部通过",
-   "hi": "सब हरा",
-   "es": "todo en verde",
-   "ar": "كلها خضراء",
-   "fr": "tout est vert",
-   "bn": "সব সবুজ",
-   "pt-BR": "tudo verde",
-   "ru": "всё зелёное",
-   "id": "semua hijau"
-  },
   "cue-hook.exe is not in place yet. Restart Cue; if it still fails, build it with `cargo build -p cue-hook`.": {
    "zh-Hans": "cue-hook.exe 尚未就位。请重启 Cue；如果仍然失败，请用 `cargo build -p cue-hook` 构建它。",
    "hi": "cue-hook.exe अभी अपनी जगह पर नहीं है। Cue फिर से शुरू करें; अगर फिर भी न हो, तो इसे `cargo build -p cue-hook` से बनाएँ।",
@@ -2706,17 +2167,6 @@
    "pt-BR": "O cue-hook.exe ainda não está no lugar. Reinicie o Cue; se continuar falhando, compile-o com `cargo build -p cue-hook`.",
    "ru": "cue-hook.exe ещё не на месте. Перезапустите Cue; если не поможет, соберите его командой `cargo build -p cue-hook`.",
    "id": "cue-hook.exe belum ada di tempatnya. Mulai ulang Cue; jika masih gagal, build dengan `cargo build -p cue-hook`."
-  },
-  "failing": {
-   "zh-Hans": "失败",
-   "hi": "विफल",
-   "es": "con fallos",
-   "ar": "فاشل",
-   "fr": "en échec",
-   "bn": "ব্যর্থ",
-   "pt-BR": "falhando",
-   "ru": "с ошибками",
-   "id": "gagal"
   },
   "finished": {
    "zh-Hans": "已完成",
@@ -2784,17 +2234,6 @@
    "ru": "строк",
    "id": "baris"
   },
-  "no repos": {
-   "zh-Hans": "没有仓库",
-   "hi": "कोई रिपॉज़िटरी नहीं",
-   "es": "sin repositorios",
-   "ar": "لا مستودعات",
-   "fr": "aucun dépôt",
-   "bn": "কোনো রিপোজিটরি নেই",
-   "pt-BR": "nenhum repositório",
-   "ru": "нет репозиториев",
-   "id": "tidak ada repositori"
-  },
   "not installed": {
    "zh-Hans": "未安装",
    "hi": "इंस्टॉल नहीं है",
@@ -2805,28 +2244,6 @@
    "pt-BR": "não instalado",
    "ru": "не установлен",
    "id": "belum terpasang"
-  },
-  "passing": {
-   "zh-Hans": "通过",
-   "hi": "सफल",
-   "es": "correcto",
-   "ar": "ناجح",
-   "fr": "réussi",
-   "bn": "সফল",
-   "pt-BR": "passando",
-   "ru": "успешно",
-   "id": "lulus"
-  },
-  "running": {
-   "zh-Hans": "运行中",
-   "hi": "चल रहा है",
-   "es": "en curso",
-   "ar": "قيد التشغيل",
-   "fr": "en cours",
-   "bn": "চলছে",
-   "pt-BR": "em execução",
-   "ru": "выполняется",
-   "id": "berjalan"
   },
   "seconds after you leave the island": {
    "zh-Hans": "鼠标离开岛后的秒数",
@@ -2849,70 +2266,6 @@
    "pt-BR": "settings.json: {what} tem um tipo inesperado — o Cue não mexeu nele.",
    "ru": "settings.json: у {what} неожиданный тип — Cue его не трогал.",
    "id": "settings.json: {what} bertipe tak terduga — Cue tidak menyentuhnya."
-  },
-  "unknown": {
-   "zh-Hans": "未知",
-   "hi": "अज्ञात",
-   "es": "desconocido",
-   "ar": "غير معروف",
-   "fr": "inconnu",
-   "bn": "অজানা",
-   "pt-BR": "desconhecido",
-   "ru": "неизвестно",
-   "id": "tidak diketahui"
-  },
-  "{allowed} allowed, {denied} denied": {
-   "zh-Hans": "允许 {allowed} 次，拒绝 {denied} 次",
-   "hi": "{allowed} अनुमत, {denied} अस्वीकृत",
-   "es": "{allowed} permitidos, {denied} denegados",
-   "ar": "{allowed} مسموح، {denied} مرفوض",
-   "fr": "{allowed} autorisées, {denied} refusées",
-   "bn": "{allowed}টি অনুমোদিত, {denied}টি প্রত্যাখ্যাত",
-   "pt-BR": "{allowed} permitidas, {denied} negadas",
-   "ru": "разрешено: {allowed}, отклонено: {denied}",
-   "id": "{allowed} diizinkan, {denied} ditolak"
-  },
-  "{count} contributions": {
-   "zh-Hans": {
-    "other": "{count} 次贡献"
-   },
-   "hi": {
-    "one": "{count} योगदान",
-    "other": "{count} योगदान"
-   },
-   "es": {
-    "one": "{count} contribución",
-    "other": "{count} contribuciones"
-   },
-   "ar": {
-    "zero": "{count} مساهمة",
-    "one": "مساهمة واحدة",
-    "two": "مساهمتان",
-    "few": "{count} مساهمات",
-    "many": "{count} مساهمة",
-    "other": "{count} مساهمة"
-   },
-   "fr": {
-    "one": "{count} contribution",
-    "other": "{count} contributions"
-   },
-   "bn": {
-    "one": "{count}টি অবদান",
-    "other": "{count}টি অবদান"
-   },
-   "pt-BR": {
-    "one": "{count} contribuição",
-    "other": "{count} contribuições"
-   },
-   "ru": {
-    "one": "{count} вклад",
-    "few": "{count} вклада",
-    "many": "{count} вкладов",
-    "other": "{count} вклада"
-   },
-   "id": {
-    "other": "{count} kontribusi"
-   }
   },
   "{count} models": {
    "zh-Hans": {
@@ -2956,48 +2309,6 @@
     "other": "{count} model"
    }
   },
-  "{count} repos": {
-   "zh-Hans": {
-    "other": "{count} 个仓库"
-   },
-   "hi": {
-    "one": "{count} रिपॉज़िटरी",
-    "other": "{count} रिपॉज़िटरी"
-   },
-   "es": {
-    "one": "{count} repositorio",
-    "other": "{count} repositorios"
-   },
-   "ar": {
-    "zero": "{count} مستودع",
-    "one": "مستودع واحد",
-    "two": "مستودعان",
-    "few": "{count} مستودعات",
-    "many": "{count} مستودعًا",
-    "other": "{count} مستودع"
-   },
-   "fr": {
-    "one": "{count} dépôt",
-    "other": "{count} dépôts"
-   },
-   "bn": {
-    "one": "{count}টি রিপোজিটরি",
-    "other": "{count}টি রিপোজিটরি"
-   },
-   "pt-BR": {
-    "one": "{count} repositório",
-    "other": "{count} repositórios"
-   },
-   "ru": {
-    "one": "{count} репозиторий",
-    "few": "{count} репозитория",
-    "many": "{count} репозиториев",
-    "other": "{count} репозитория"
-   },
-   "id": {
-    "other": "{count} repositori"
-   }
-  },
   "{file} isn't UTF-8 text — Cue won't touch it.": {
    "zh-Hans": "{file} 不是 UTF-8 文本 — Cue 不会修改它。",
    "hi": "{file} UTF-8 टेक्स्ट नहीं है — Cue इसे नहीं छुएगा।",
@@ -3031,17 +2342,6 @@
    "ru": "{file} — некорректный JSON ({error}). Исправьте или переместите его и попробуйте снова — Cue не будет его перезаписывать.",
    "id": "{file} bukan JSON yang valid ({error}). Perbaiki atau pindahkan, lalu coba lagi — Cue tidak akan menimpanya."
   },
-  "{h}h {m}m": {
-   "zh-Hans": "{h} 小时 {m} 分钟",
-   "hi": "{h} घं. {m} मि.",
-   "es": "{h} h {m} min",
-   "ar": "{h} س {m} د",
-   "fr": "{h} h {m} min",
-   "bn": "{h} ঘ. {m} মি.",
-   "pt-BR": "{h} h {m} min",
-   "ru": "{h} ч {m} мин",
-   "id": "{h} j {m} mnt"
-  },
   "{keys} types “{char}” on your keyboard, so it can't be a shortcut. Pick another key.": {
    "zh-Hans": "{keys} 在你的键盘上会输入“{char}”，所以不能用作快捷键。请换一个键。",
    "hi": "{keys} आपके कीबोर्ड पर “{char}” टाइप करता है, इसलिए यह शॉर्टकट नहीं हो सकता। कोई दूसरी कुंजी चुनें।",
@@ -3064,39 +2364,6 @@
    "ru": "{model} не установлена. Выберите другую модель над полем чата.",
    "id": "{model} belum terpasang. Pilih model lain di atas kotak obrolan."
   },
-  "{name} API key missing. Add it in Settings.": {
-   "zh-Hans": "缺少 {name} 的 API 密钥。请在设置中添加。",
-   "hi": "{name} API कुंजी नहीं है। इसे सेटिंग्स में जोड़ें।",
-   "es": "Falta la clave de API de {name}. Añádela en Configuración.",
-   "ar": "مفتاح API الخاص بـ {name} مفقود. أضفه من الإعدادات.",
-   "fr": "Clé d'API {name} manquante. Ajoute-la dans les Réglages.",
-   "bn": "{name} API কী নেই। সেটিংসে যোগ করুন।",
-   "pt-BR": "Falta a chave de API do {name}. Adicione nas Configurações.",
-   "ru": "Нет API-ключа {name}. Добавьте его в настройках.",
-   "id": "Kunci API {name} tidak ada. Tambahkan di Pengaturan."
-  },
-  "{name} rate limit reached (429): {detail}": {
-   "zh-Hans": "{name} 已达到速率限制（429）：{detail}",
-   "hi": "{name} की दर सीमा पूरी हो गई (429): {detail}",
-   "es": "{name}: se alcanzó el límite de solicitudes (429): {detail}",
-   "ar": "بلغ {name} حدّ المعدّل (429): {detail}",
-   "fr": "{name} : limite de débit atteinte (429) : {detail}",
-   "bn": "{name}-এর রেট লিমিটে পৌঁছেছে (429): {detail}",
-   "pt-BR": "{name}: limite de requisições atingido (429): {detail}",
-   "ru": "{name}: достигнут лимит запросов (429): {detail}",
-   "id": "Batas laju {name} tercapai (429): {detail}"
-  },
-  "{name} rejected the API key ({status}). Check it in Settings.": {
-   "zh-Hans": "{name} 拒绝了 API 密钥（{status}）。请在设置中检查。",
-   "hi": "{name} ने API कुंजी अस्वीकार कर दी ({status})। इसे सेटिंग्स में जाँचें।",
-   "es": "{name} rechazó la clave de API ({status}). Revísala en Configuración.",
-   "ar": "رفض {name} مفتاح API ({status}). تحقّق منه في الإعدادات.",
-   "fr": "{name} a refusé la clé d'API ({status}). Vérifie-la dans les Réglages.",
-   "bn": "{name} API কী প্রত্যাখ্যান করেছে ({status})। সেটিংসে যাচাই করুন।",
-   "pt-BR": "{name} recusou a chave de API ({status}). Verifique-a nas Configurações.",
-   "ru": "{name} отклонил API-ключ ({status}). Проверьте его в настройках.",
-   "id": "{name} menolak kunci API ({status}). Periksa di Pengaturan."
-  },
   "{name} wasn't written by Cue — Cue has not touched it.": {
    "zh-Hans": "{name} 不是由 Cue 写入的 — Cue 没有修改它。",
    "hi": "{name} Cue ने नहीं लिखा था — Cue ने इसे नहीं छुआ।",
@@ -3118,28 +2385,6 @@
    "pt-BR": "{name} — {width}×{height} em {x},{y}",
    "ru": "{name} — {width}×{height} в точке {x},{y}",
    "id": "{name} — {width}×{height} di {x},{y}"
-  },
-  "{name}: model not found (404). Pick another one above the chat box. {detail}": {
-   "zh-Hans": "{name}：未找到模型（404）。请在聊天框上方选择其他模型。{detail}",
-   "hi": "{name}: मॉडल नहीं मिला (404)। चैट बॉक्स के ऊपर कोई दूसरा चुनें। {detail}",
-   "es": "{name}: modelo no encontrado (404). Elige otro encima del cuadro de chat. {detail}",
-   "ar": "{name}: لم يُعثر على النموذج (404). اختر غيره فوق مربع الدردشة. {detail}",
-   "fr": "{name} : modèle introuvable (404). Choisis-en un autre au-dessus de la zone de chat. {detail}",
-   "bn": "{name}: মডেল পাওয়া যায়নি (404)। চ্যাট বক্সের উপরে অন্য একটি বেছে নিন। {detail}",
-   "pt-BR": "{name}: modelo não encontrado (404). Escolha outro acima da caixa de chat. {detail}",
-   "ru": "{name}: модель не найдена (404). Выберите другую над полем чата. {detail}",
-   "id": "{name}: model tidak ditemukan (404). Pilih yang lain di atas kotak obrolan. {detail}"
-  },
-  "{name}: not enough credits (402). {detail}": {
-   "zh-Hans": "{name}：额度不足（402）。{detail}",
-   "hi": "{name}: पर्याप्त क्रेडिट नहीं (402)। {detail}",
-   "es": "{name}: no hay créditos suficientes (402). {detail}",
-   "ar": "{name}: الرصيد غير كافٍ (402). {detail}",
-   "fr": "{name} : crédits insuffisants (402). {detail}",
-   "bn": "{name}: যথেষ্ট ক্রেডিট নেই (402)। {detail}",
-   "pt-BR": "{name}: créditos insuficientes (402). {detail}",
-   "ru": "{name}: недостаточно кредитов (402). {detail}",
-   "id": "{name}: kredit tidak cukup (402). {detail}"
   },
   "{n} available": {
    "zh-Hans": "可用 {n} 次",
@@ -3195,28 +2440,6 @@
    "pt-BR": "{path} mudou desde a prévia. Nada foi gravado — revise o novo diff.",
    "ru": "{path} изменился после предпросмотра. Ничего не записано — проверьте новый diff.",
    "id": "{path} berubah sejak pratinjau. Tidak ada yang ditulis — tinjau diff yang baru."
-  },
-  "{time} ago": {
-   "zh-Hans": "{time}前",
-   "hi": "{time} पहले",
-   "es": "hace {time}",
-   "ar": "منذ {time}",
-   "fr": "il y a {time}",
-   "bn": "{time} আগে",
-   "pt-BR": "há {time}",
-   "ru": "{time} назад",
-   "id": "{time} yang lalu"
-  },
-  "{total} past year": {
-   "zh-Hans": "过去一年 {total}",
-   "hi": "पिछले वर्ष {total}",
-   "es": "{total} el último año",
-   "ar": "{total} في العام الماضي",
-   "fr": "{total} sur un an",
-   "bn": "গত বছরে {total}",
-   "pt-BR": "{total} no último ano",
-   "ru": "{total} за год",
-   "id": "{total} setahun terakhir"
   },
   "{used}/{max} slots in use — the main tool doesn't take one.": {
    "zh-Hans": "已用 {used}/{max} 个位置 — 主要工具不占位置。",
@@ -3690,17 +2913,6 @@
    "pt-BR": "No outro sentido, um segundo atalho: “Obter Arquivo” de iCloud Drive/Cue/to-iphone.txt e depois “Copiar para Área de Transferência” (ou “Abrir URLs”).",
    "ru": "В обратную сторону — вторая команда: «Получить файл» из iCloud Drive/Cue/to-iphone.txt, затем «Скопировать в буфер» (или «Открыть URL»).",
    "id": "Untuk arah sebaliknya, pintasan kedua: “Ambil File” dari iCloud Drive/Cue/to-iphone.txt, lalu “Salin ke Papan Klip” (atau “Buka URL”)."
-  },
-  "ntfy topic, e.g. mithun-cue-7x9q2": {
-   "zh-Hans": "ntfy 主题，例如 mithun-cue-7x9q2",
-   "hi": "ntfy टॉपिक, जैसे mithun-cue-7x9q2",
-   "es": "tema de ntfy, p. ej. mithun-cue-7x9q2",
-   "ar": "موضوع ntfy، مثل mithun-cue-7x9q2",
-   "fr": "sujet ntfy, ex. mithun-cue-7x9q2",
-   "bn": "ntfy টপিক, যেমন mithun-cue-7x9q2",
-   "pt-BR": "tópico do ntfy, ex. mithun-cue-7x9q2",
-   "ru": "тема ntfy, напр. mithun-cue-7x9q2",
-   "id": "topik ntfy, mis. mithun-cue-7x9q2"
   },
   "Send a test": {
    "zh-Hans": "发送测试",
@@ -4604,160 +3816,6 @@
    "ru": "Извините, не расслышал. Попробуйте «Hey Cue, pause the music» или «Hey Cue, what time is it».",
    "id": "Maaf, aku tidak menangkapnya. Coba “Hey Cue, pause the music” atau “Hey Cue, what time is it”."
   },
-  "ElevenLabs API key": {
-   "zh-Hans": "ElevenLabs API 密钥",
-   "hi": "ElevenLabs API कुंजी",
-   "es": "Clave de API de ElevenLabs",
-   "ar": "مفتاح ElevenLabs API",
-   "fr": "Clé API ElevenLabs",
-   "bn": "ElevenLabs API কী",
-   "pt-BR": "Chave de API da ElevenLabs",
-   "ru": "API-ключ ElevenLabs",
-   "id": "Kunci API ElevenLabs"
-  },
-  "ElevenLabs agent": {
-   "zh-Hans": "ElevenLabs 代理",
-   "hi": "ElevenLabs एजेंट",
-   "es": "Agente de ElevenLabs",
-   "ar": "وكيل ElevenLabs",
-   "fr": "Agent ElevenLabs",
-   "bn": "ElevenLabs এজেন্ট",
-   "pt-BR": "Agente da ElevenLabs",
-   "ru": "Агент ElevenLabs",
-   "id": "Agen ElevenLabs"
-  },
-  "After the wake word, talk freely with your ElevenLabs agent: it answers out loud, runs Cue's actions and hands real work to Hermes on this PC. Your voice goes to ElevenLabs once Cue is awake; uses your ElevenLabs credits.": {
-   "zh-Hans": "唤醒词之后，与你的 ElevenLabs 代理自由交谈：它会出声回答、执行 Cue 的操作，并把实际工作交给这台电脑上的 Hermes。Cue 被唤醒后，你的声音会发送到 ElevenLabs；会消耗你的 ElevenLabs 额度。",
-   "hi": "वेक वर्ड के बाद अपने ElevenLabs एजेंट से खुलकर बात करें: यह बोलकर जवाब देता है, Cue के काम करता है और असली काम इस PC पर Hermes को देता है। Cue जागने के बाद आपकी आवाज़ ElevenLabs को जाती है; आपके ElevenLabs क्रेडिट इस्तेमाल होते हैं।",
-   "es": "Tras la palabra de activación, habla libremente con tu agente de ElevenLabs: responde en voz alta, ejecuta acciones de Cue y pasa el trabajo real a Hermes en este PC. Tu voz va a ElevenLabs cuando Cue despierta; usa tus créditos de ElevenLabs.",
-   "ar": "بعد كلمة التنبيه، تحدّث بحرية مع وكيل ElevenLabs: يجيب بصوت عالٍ وينفّذ إجراءات Cue ويُسلّم العمل الفعلي إلى Hermes على هذا الحاسوب. يذهب صوتك إلى ElevenLabs بعد أن يستيقظ Cue؛ ويستهلك رصيد ElevenLabs.",
-   "fr": "Après le mot de réveil, parlez librement à votre agent ElevenLabs : il répond à voix haute, lance les actions de Cue et confie le vrai travail à Hermes sur ce PC. Votre voix part chez ElevenLabs une fois Cue réveillé ; utilise vos crédits ElevenLabs.",
-   "bn": "ওয়েক ওয়ার্ডের পর আপনার ElevenLabs এজেন্টের সাথে খোলাখুলি কথা বলুন: এটি জোরে উত্তর দেয়, Cue-র কাজ চালায় এবং আসল কাজ এই PC-র Hermes-কে দেয়। Cue জেগে উঠলে আপনার কণ্ঠ ElevenLabs-এ যায়; আপনার ElevenLabs ক্রেডিট খরচ হয়।",
-   "pt-BR": "Depois da palavra de ativação, converse à vontade com seu agente da ElevenLabs: ele responde em voz alta, executa ações do Cue e passa o trabalho de verdade ao Hermes neste PC. Sua voz vai para a ElevenLabs quando a Cue desperta; usa seus créditos da ElevenLabs.",
-   "ru": "После слова активации говорите свободно со своим агентом ElevenLabs: он отвечает вслух, выполняет действия Cue и передаёт настоящую работу Hermes на этом ПК. После пробуждения Cue ваш голос уходит в ElevenLabs; расходуются кредиты ElevenLabs.",
-   "id": "Setelah kata pemicu, bicaralah bebas dengan agen ElevenLabs-mu: ia menjawab dengan suara, menjalankan aksi Cue dan menyerahkan pekerjaan nyata ke Hermes di PC ini. Suaramu dikirim ke ElevenLabs setelah Cue bangun; memakai kredit ElevenLabs-mu."
-  },
-  "Hermes is working…": {
-   "zh-Hans": "Hermes 正在处理…",
-   "hi": "Hermes काम कर रहा है…",
-   "es": "Hermes está trabajando…",
-   "ar": "Hermes يعمل…",
-   "fr": "Hermes travaille…",
-   "bn": "Hermes কাজ করছে…",
-   "pt-BR": "O Hermes está trabalhando…",
-   "ru": "Hermes работает…",
-   "id": "Hermes sedang bekerja…"
-  },
-  "Asking Hermes…": {
-   "zh-Hans": "正在询问 Hermes…",
-   "hi": "Hermes से पूछ रहा है…",
-   "es": "Preguntando a Hermes…",
-   "ar": "أسأل Hermes…",
-   "fr": "Je demande à Hermes…",
-   "bn": "Hermes-কে জিজ্ঞেস করছি…",
-   "pt-BR": "Perguntando ao Hermes…",
-   "ru": "Спрашиваю Hermes…",
-   "id": "Bertanya ke Hermes…"
-  },
-  "Cue can't use the microphone.": {
-   "zh-Hans": "Cue 无法使用麦克风。",
-   "hi": "Cue माइक्रोफ़ोन इस्तेमाल नहीं कर पा रहा।",
-   "es": "Cue no puede usar el micrófono.",
-   "ar": "لا يستطيع Cue استخدام الميكروفون.",
-   "fr": "Cue ne peut pas utiliser le micro.",
-   "bn": "Cue মাইক্রোফোন ব্যবহার করতে পারছে না।",
-   "pt-BR": "O Cue não consegue usar o microfone.",
-   "ru": "Cue не может использовать микрофон.",
-   "id": "Cue tidak bisa memakai mikrofon."
-  },
-  "You": {
-   "zh-Hans": "你",
-   "hi": "आप",
-   "es": "Tú",
-   "ar": "أنت",
-   "fr": "Vous",
-   "bn": "আপনি",
-   "pt-BR": "Você",
-   "ru": "Вы",
-   "id": "Kamu"
-  },
-  "No ElevenLabs API key — add it in Settings → Voice.": {
-   "zh-Hans": "没有 ElevenLabs API 密钥 — 请在“设置 → 语音”中添加。",
-   "hi": "ElevenLabs API कुंजी नहीं है — सेटिंग्स → आवाज़ में जोड़ें।",
-   "es": "No hay clave de API de ElevenLabs: añádela en Ajustes → Voz.",
-   "ar": "لا يوجد مفتاح ElevenLabs API — أضفه في الإعدادات ← الصوت.",
-   "fr": "Pas de clé API ElevenLabs — ajoutez-la dans Réglages → Voix.",
-   "bn": "ElevenLabs API কী নেই — সেটিংস → ভয়েস-এ যোগ করুন।",
-   "pt-BR": "Sem chave de API da ElevenLabs — adicione em Ajustes → Voz.",
-   "ru": "Нет API-ключа ElevenLabs — добавьте его в Настройки → Голос.",
-   "id": "Tidak ada kunci API ElevenLabs — tambahkan di Setelan → Suara."
-  },
-  "No ElevenLabs agent — add its id in Settings → Voice.": {
-   "zh-Hans": "没有 ElevenLabs 代理 — 请在“设置 → 语音”中添加其 ID。",
-   "hi": "ElevenLabs एजेंट नहीं है — सेटिंग्स → आवाज़ में उसकी ID जोड़ें।",
-   "es": "No hay agente de ElevenLabs: añade su ID en Ajustes → Voz.",
-   "ar": "لا يوجد وكيل ElevenLabs — أضف معرّفه في الإعدادات ← الصوت.",
-   "fr": "Pas d'agent ElevenLabs — ajoutez son identifiant dans Réglages → Voix.",
-   "bn": "ElevenLabs এজেন্ট নেই — সেটিংস → ভয়েস-এ এর ID যোগ করুন।",
-   "pt-BR": "Sem agente da ElevenLabs — adicione o ID em Ajustes → Voz.",
-   "ru": "Нет агента ElevenLabs — добавьте его ID в Настройки → Голос.",
-   "id": "Tidak ada agen ElevenLabs — tambahkan ID-nya di Setelan → Suara."
-  },
-  "Can't reach ElevenLabs.": {
-   "zh-Hans": "无法连接 ElevenLabs。",
-   "hi": "ElevenLabs तक नहीं पहुँच पा रहे।",
-   "es": "No se puede conectar con ElevenLabs.",
-   "ar": "تعذّر الوصول إلى ElevenLabs.",
-   "fr": "Impossible de joindre ElevenLabs.",
-   "bn": "ElevenLabs-এ পৌঁছানো যাচ্ছে না।",
-   "pt-BR": "Não foi possível conectar à ElevenLabs.",
-   "ru": "Не удаётся связаться с ElevenLabs.",
-   "id": "Tidak bisa menjangkau ElevenLabs."
-  },
-  "ElevenLabs refused the key or the agent.": {
-   "zh-Hans": "ElevenLabs 拒绝了密钥或代理。",
-   "hi": "ElevenLabs ने कुंजी या एजेंट को अस्वीकार कर दिया।",
-   "es": "ElevenLabs rechazó la clave o el agente.",
-   "ar": "رفض ElevenLabs المفتاح أو الوكيل.",
-   "fr": "ElevenLabs a refusé la clé ou l'agent.",
-   "bn": "ElevenLabs কী বা এজেন্ট প্রত্যাখ্যান করেছে।",
-   "pt-BR": "A ElevenLabs recusou a chave ou o agente.",
-   "ru": "ElevenLabs отклонил ключ или агента.",
-   "id": "ElevenLabs menolak kunci atau agennya."
-  },
-  "Hermes isn't installed on this PC.": {
-   "zh-Hans": "这台电脑上没有安装 Hermes。",
-   "hi": "इस PC पर Hermes इंस्टॉल नहीं है।",
-   "es": "Hermes no está instalado en este PC.",
-   "ar": "Hermes غير مثبّت على هذا الحاسوب.",
-   "fr": "Hermes n'est pas installé sur ce PC.",
-   "bn": "এই PC-তে Hermes ইনস্টল করা নেই।",
-   "pt-BR": "O Hermes não está instalado neste PC.",
-   "ru": "Hermes не установлен на этом ПК.",
-   "id": "Hermes belum terpasang di PC ini."
-  },
-  "Hermes took too long.": {
-   "zh-Hans": "Hermes 用时太久。",
-   "hi": "Hermes ने बहुत देर लगा दी।",
-   "es": "Hermes tardó demasiado.",
-   "ar": "استغرق Hermes وقتًا طويلًا.",
-   "fr": "Hermes a mis trop de temps.",
-   "bn": "Hermes খুব দেরি করেছে।",
-   "pt-BR": "O Hermes demorou demais.",
-   "ru": "Hermes слишком долго отвечал.",
-   "id": "Hermes terlalu lama."
-  },
-  "Hermes gave no answer.": {
-   "zh-Hans": "Hermes 没有给出回答。",
-   "hi": "Hermes ने कोई जवाब नहीं दिया।",
-   "es": "Hermes no respondió.",
-   "ar": "لم يُجب Hermes.",
-   "fr": "Hermes n'a pas répondu.",
-   "bn": "Hermes কোনো উত্তর দেয়নি।",
-   "pt-BR": "O Hermes não respondeu.",
-   "ru": "Hermes не ответил.",
-   "id": "Hermes tidak memberi jawaban."
-  },
   "Paused": {
    "zh-Hans": "已暂停",
    "hi": "रुका हुआ",
@@ -5594,17 +4652,6 @@
    "ru": "Открыть пул-реквесты ↗",
    "id": "Buka daftar pull request ↗"
   },
-  "Open LyricGlow": {
-   "zh-Hans": "打开 LyricGlow",
-   "hi": "LyricGlow खोलें",
-   "es": "Abrir LyricGlow",
-   "ar": "افتح LyricGlow",
-   "fr": "Ouvrir LyricGlow",
-   "bn": "LyricGlow খুলুন",
-   "pt-BR": "Abrir o LyricGlow",
-   "ru": "Открыть LyricGlow",
-   "id": "Buka LyricGlow"
-  },
   "Save this song": {
    "zh-Hans": "保存这首歌",
    "hi": "यह गाना सहेजें",
@@ -5616,28 +4663,6 @@
    "ru": "Сохранить эту песню",
    "id": "Simpan lagu ini"
   },
-  "Minimise": {
-   "zh-Hans": "最小化",
-   "hi": "छोटा करें",
-   "es": "Minimizar",
-   "ar": "تصغير",
-   "fr": "Réduire",
-   "bn": "ছোট করুন",
-   "pt-BR": "Minimizar",
-   "ru": "Свернуть",
-   "id": "Perkecil"
-  },
-  "Show lyrics": {
-   "zh-Hans": "显示歌词",
-   "hi": "बोल दिखाएँ",
-   "es": "Mostrar la letra",
-   "ar": "إظهار الكلمات",
-   "fr": "Afficher les paroles",
-   "bn": "গানের কথা দেখান",
-   "pt-BR": "Mostrar a letra",
-   "ru": "Показать текст",
-   "id": "Tampilkan lirik"
-  },
   "Lyrics": {
    "zh-Hans": "歌词",
    "hi": "बोल",
@@ -5648,17 +4673,6 @@
    "pt-BR": "Letra",
    "ru": "Текст песни",
    "id": "Lirik"
-  },
-  "Agent id": {
-   "zh-Hans": "代理 ID",
-   "hi": "एजेंट आईडी",
-   "es": "ID del agente",
-   "ar": "معرّف الوكيل",
-   "fr": "Identifiant de l'agent",
-   "bn": "এজেন্ট আইডি",
-   "pt-BR": "ID do agente",
-   "ru": "ID агента",
-   "id": "ID agen"
   },
   "{count} files": {
    "zh-Hans": {

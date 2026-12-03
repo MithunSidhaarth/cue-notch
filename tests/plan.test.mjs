@@ -276,6 +276,9 @@ Current week (all models): 66% used · resets Oct 15, 4:29am (Asia/Kolkata)
   const late = parseUsageText("Current session: 90% used · resets 9am", now);
   assert.equal(late.fiveHour.resetsAt, new Date(2026, 9, 11, 9, 0).getTime());
   assert.equal(parseUsageText("nothing here", now), null);
+  // An unreadable reset time keeps the real percentage instead of showing 0 %.
+  const odd = parseUsageText("Current session: 42% used · resets someday", now);
+  assert.equal(effectivePct(odd.fiveHour, now), 42);
 });
 
 // ── Usage alerts (src/core/extras.ts) ─────────────────────────────────────────

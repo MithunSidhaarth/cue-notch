@@ -230,11 +230,12 @@ pub fn idle_secs() -> u64 {
 pub fn ntfy_url(topic: &str) -> Option<String> {
     let t = topic.trim().trim_end_matches('/');
     // Pasted as "ntfy.sh/topic" or "https://ntfy.sh/topic": the topic is what's after the host.
-    let t = t.strip_prefix("ntfy.sh/").unwrap_or(t);
+    let t = t.strip_prefix("https://ntfy.sh/").or_else(|| t.strip_prefix("ntfy.sh/")).unwrap_or(t);
     if t.starts_with("https://") {
         return Some(t.to_string());
     }
-    let ok = !t.is_empty() && t.len() <= 64 && t.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
+    // Public ntfy.sh topics are readable by anyone who guesses them: 20+ characters.
+    let ok = t.len() >= 20 && t.len() <= 64 && t.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
     ok.then(|| format!("{NTFY_SERVER}/{t}"))
 }
 
@@ -322,12 +323,15 @@ mod tests {
 
     #[test]
     fn topics_go_to_ntfy_sh_and_urls_must_be_https() {
-        assert_eq!(ntfy_url("mithun-cue-8f3k2").as_deref(), Some("https://ntfy.sh/mithun-cue-8f3k2"));
+        assert_eq!(ntfy_url("cue-8f3k2q9x7m4w1z6p").as_deref(), Some("https://ntfy.sh/cue-8f3k2q9x7m4w1z6p"));
         assert_eq!(ntfy_url("https://ntfy.example.com/alerts").as_deref(), Some("https://ntfy.example.com/alerts"));
         assert_eq!(ntfy_url("http://ntfy.example.com/x"), None);
         assert_eq!(ntfy_url("a/../b"), None);
         assert_eq!(ntfy_url(""), None);
-        assert_eq!(ntfy_url(" ntfy.sh/my-topic/ ").as_deref(), Some("https://ntfy.sh/my-topic"));
+        assert_eq!(ntfy_url(" ntfy.sh/my-long-private-topic-42/ ").as_deref(), Some("https://ntfy.sh/my-long-private-topic-42"));
+        // Short public topics are guessable.
+        assert_eq!(ntfy_url("cue"), None);
+        assert_eq!(ntfy_url("https://ntfy.sh/cue"), None);
         assert_eq!(header_text("VS Code finished"), "VS Code finished");
         assert!(header_text("Café ☕").starts_with("=?UTF-8?B?"));
     }

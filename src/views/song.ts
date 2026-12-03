@@ -1,23 +1,16 @@
 // What sits on a player beside its controls: the heart that saves the song,
 // the Lyrics switch, and the line being sung. Used by the Home tile and the
 // Media page; the logic is in core/moments.ts.
-//
-// When LyricGlow (the full-screen lyrics app) is running, the line comes from
-// it instead (core/glow.ts): word-synced, lit word by word in the album's
-// colour on every animation frame, with no request leaving the PC. The ring
-// button opens LyricGlow.
 
 import { h, svg } from "./dom";
 import { State, DEFAULT_PLUS } from "../core/state";
 import { Bridge } from "../core/bridge";
 import { Spotify, isAd, playerName, spotifyPosition } from "../core/spotify";
-import { Saved, glowLineAt, lyricAt, parseLrc, wordProgress, type GlowNow, type LyricLine } from "../core/moments";
-import { Glow } from "../core/glow";
+import { Saved, lyricAt, parseLrc, type LyricLine } from "../core/moments";
 import { tl } from "../i18n/i18n";
 
 const HEART = "M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z";
 const LINES = "M5 7h14M5 12h10M5 17h12";
-const RING = "M12 4.5a7.5 7.5 0 1 1 0 15a7.5 7.5 0 1 1 0-15zM12 10.6a1.4 1.4 0 1 1 0 2.8a1.4 1.4 0 1 1 0-2.8z";
 
 /** The lyrics of the track that is playing, shared by every player on screen. */
 const sheet = { key: "", lines: [] as LyricLine[] };
@@ -66,111 +59,21 @@ export function buildSongExtras(blip: () => void): SongExtras {
     void Bridge.saveSettings(State.settings);
     State.notify();
   } }, svg(LINES, 15, { stroke: 2 }));
-  const glowBtn = h("button", { class: "hm-heart hm-glow-btn", title: tl("Open LyricGlow"), onclick: () => {
-    blip();
-    void Bridge.lyricglowOpen();
-  } }, svg(RING, 15, { stroke: 2, evenOdd: true }));
-  glowBtn.style.display = "none";
   const line = h("div", { class: "hm-lyric hm-ell" });
   let shown = "";
-  let words: HTMLElement[] = [];
-  let painted: number[] = [];
-  let glowMode = false;
-  Glow.start();
-
-  /** LyricGlow's line, a span per word, so each one can light up as it is sung. */
-  function showGlow(now: GlowNow) {
-    const lines = Glow.lines;
-    const pos = Glow.position(performance.now());
-    const i = glowLineAt(lines, pos);
-    const l = i >= 0 ? lines[i] : null;
-    // Between lines for a while (a solo, a long breath): the dots, as in an interlude.
-    const next = lines[i + 1];
-    const resting = !!l && !l.interlude && pos > l.end + 1.5 && (!next || next.start - pos > 3);
-    const waiting = now.state === "loading" || !!l?.interlude || resting;
-    const key = waiting ? "wait" : now.state === "ok" && l ? `${i}|${l.start}|${l.text}` : `state:${now.state}`;
-    line.style.setProperty("--lg-a", now.primary ?? "#ff2d95");
-    line.style.setProperty("--lg-b", now.secondary ?? now.primary ?? "#7b5cff");
-    if (key !== shown) {
-      shown = key;
-      line.replaceChildren();
-      words = [];
-      line.classList.toggle("wait", waiting);
-      if (waiting) {
-        line.append(...[0, 1, 2].map((n) => h("span", { class: "hm-lg-dot", style: `animation-delay:${n * 140}ms` }, "•")));
-      } else if (now.state === "ok" && l && l.text) {
-        words = l.words.length
-          ? l.words.map((w) => h("span", { class: "hm-lg-w" }, w.text))
-          : [h("span", { class: "hm-lg-w" }, l.text)];
-        line.append(...words);
-      }
-      line.classList.remove("in");
-      void line.offsetWidth;
-      line.classList.add("in");
-      painted = [];
-    }
-    if (!words.length || !l) return;
-    const timed = l.words.length ? l.words : [{ text: l.text, start: l.start, end: l.end }];
-    const progress = wordProgress(timed, pos);
-    words.forEach((el, n) => {
-      // Only what changed is written: a style write per word per frame is wasted work.
-      const p = Math.round(progress[n] * 1000) / 1000;
-      if (painted[n] === p) return;
-      painted[n] = p;
-      el.style.setProperty("--p", String(p));
-    });
-  }
-
-  /** While LyricGlow's line is on screen it is drawn every frame, not only when the island ticks. */
-  let frameOn = false;
-  const frame = () => {
-    const live = glowMode ? Glow.live() : null;
-    if (!live || !line.isConnected || line.offsetParent === null) {
-      frameOn = false;
-      return;
-    }
-    showGlow(live);
-    requestAnimationFrame(frame);
-  };
 
   return {
-    buttons: h("div", { class: "hm-song-btns" }, glowBtn, lyricsBtn, heart),
+    buttons: h("div", { class: "hm-song-btns" }, lyricsBtn, heart),
     line,
     sync() {
       const track = Spotify.state.track;
       heart.classList.toggle("on", !!track && Saved.has(track));
       heart.style.display = track && !isAd(track) ? "" : "none";
-      const live = Glow.live();
-      glowBtn.style.display = live ? "" : "none";
-      lyricsBtn.style.display = live ? "none" : "";
       lyricsBtn.classList.toggle("on", lyricsOn());
-      line.style.display = live || lyricsOn() ? "" : "none";
-      if (!live) ensureLyrics();
+      line.style.display = lyricsOn() ? "" : "none";
+      ensureLyrics();
     },
     tick() {
-      const live = Glow.live();
-      line.classList.toggle("hm-lg", !!live);
-      glowBtn.style.display = live ? "" : "none";
-      lyricsBtn.style.display = live ? "none" : "";
-      if (live) {
-        glowMode = true;
-        line.style.display = "";
-        if (!frameOn) {
-          frameOn = true;
-          requestAnimationFrame(frame);
-        }
-        return;
-      }
-      if (glowMode) {
-        // LyricGlow went away: back to Cue's own line.
-        glowMode = false;
-        words = [];
-        shown = "";
-        line.replaceChildren();
-        line.classList.remove("wait");
-        line.style.display = lyricsOn() ? "" : "none";
-        ensureLyrics();
-      }
       if (!lyricsOn()) return;
       const s = Spotify.state;
       // A touch early: the line should be up as it is sung, not after.
