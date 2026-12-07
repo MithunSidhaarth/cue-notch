@@ -11,7 +11,7 @@ Approve what your coding agents ask for, watch them build, control whatever is p
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D4?logo=windows)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-FFC131?logo=tauri&logoColor=black)
 ![Rust](https://img.shields.io/badge/Rust-backend-000?logo=rust)
-![Licence: PolyForm Strict](https://img.shields.io/badge/licence-PolyForm%20Strict-black)
+![Licence: MIT](https://img.shields.io/badge/licence-MIT-black)
 
 </div>
 
@@ -169,4 +169,4 @@ docs/                licence notes
 
 ## Licence and credits
 
-Cue is © Mithun Sidhaarth AM and source-available under the [PolyForm Strict License 1.0.0](LICENSE): you can read the code and use the app for noncommercial purposes, but you may not change it, build on it or redistribute it. Third-party notices are in [NOTICE](NOTICE).
+Cue is © Mithun Sidhaarth AM and open source under the [MIT License](LICENSE): you can use, change, build on and redistribute it, as long as the licence notice stays with it. Third-party notices are in [NOTICE](NOTICE).
