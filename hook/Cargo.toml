@@ -3,7 +3,7 @@ name = "cue-hook"
 description = "Relays Claude Code hook events to Cue over a named pipe (Windows) or a Unix socket (Linux)"
 version.workspace = true
 edition.workspace = true
-license-file = "../LICENSE"
+license = "MIT"
 
 [[bin]]
 name = "cue-hook"
@@ -21,4 +21,3 @@ windows = { version = "0.61", features = [
   "Win32_System_Pipes",
   "Win32_System_Threading",
 ] }
-
