@@ -30,7 +30,7 @@ import type { ViewCommand } from "./shortcuts";
 import { LIVE_W, Live, buildLive } from "./live";
 import { buildMiniPlayer } from "./miniplayer";
 import { NotchPlace } from "./place";
-import { barIsSplit, barLine, barLyrics, buildCueBar } from "../views/home";
+import { barIsSplit, barLine, barLyrics, barSung, buildCueBar } from "../views/home";
 import { Work, moodFor } from "../core/work";
 import { takeover } from "../core/hello";
 import { agentTasks } from "../views/home-pages";
@@ -717,6 +717,8 @@ export class Island {
     }
     // An agent's status line needs more room than a song title does.
     if (State.mode === "compact" && !Live.current && barLine() && !barIsSplit()) w = AGENT_LINE_W;
+    // A lyric line: as wide as the words being sung.
+    if (State.mode === "compact" && !Live.current && !barLine() && !barIsSplit() && barSung()) w = barSung();
     const cinema = this.cinemaOn();
     if (cinema) {
       w = CINEMA_W;
@@ -1265,7 +1267,7 @@ export class Island {
     const showMini = false;
     this.mini.sync(showMini);
     // Lyrics being sung: the closed notch stays out while the song plays.
-    this.fsm.keepOpen = barLyrics() && Spotify.state.playing && !CinemaPref.mini;
+    this.fsm.keepOpen = Spotify.state.playing && ((barLyrics() && !CinemaPref.mini) || barSung() > 0);
     if (State.mode === "compact") {
       const { w, h } = this.targetSize();
       if (w + h * 10000 !== this.compactW) {

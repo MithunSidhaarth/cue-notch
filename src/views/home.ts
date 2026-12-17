@@ -18,7 +18,7 @@ import { Spotify, currentArtwork, formatTime, isAd, spotifyPosition } from "../c
 import { TockEngine, createMiniBot, pruneMiniBots } from "../avatar/tock";
 import { BIG_DOWN, BIG_UP, Missed, Receipts, formatRate } from "../core/moments";
 import { Work, statusLine } from "../core/work";
-import { buildSongExtras } from "./song";
+import { buildSongExtras, closedLine } from "./song";
 import { Glow } from "../core/glow";
 import { N_, language, t, tl, tn } from "../i18n/i18n";
 import type { ViewActions, ViewHost } from "./views";
@@ -111,6 +111,21 @@ export function barLyrics(): boolean {
   return lyrics;
 }
 
+let sungWidth = 0;
+/** How wide the closed notch wants to be for the lyric line in it; 0 when it shows none. */
+export function barSung(): number {
+  return sungWidth;
+}
+
+let ruler: CanvasRenderingContext2D | null = null;
+function widthFor(text: string): number {
+  ruler ??= document.createElement("canvas").getContext("2d");
+  if (!ruler) return 480;
+  ruler.font = `600 13.5px ${getComputedStyle(document.body).fontFamily}`;
+  // Tock, the cover, the level bars, the clock and the gaps take about 210px.
+  return Math.round(Math.min(640, Math.max(340, ruler.measureText(text).width + 220)));
+}
+
 /** Eye colours for the two halves of a split capsule. */
 const SPLIT_EYES = ["#16120a", "#0b3a8f"];
 
@@ -128,7 +143,24 @@ export function buildCueBar(): { el: HTMLElement; sync(): void } {
   // Two sessions at once: one half each, in place of the track.
   const halves = h("div", { class: "hm-halves" });
   const doing = h("b", { class: "hm-ell hm-doing" });
-  const live = h("div", { class: "hm-live" }, art, title, artist, doing);
+  const sing = h("b", { class: "hm-ell hm-sing" });
+  const live = h("div", { class: "hm-live" }, art, title, artist, doing, sing);
+  // Music with lyrics and the notch closed: the line being sung, in place of the artist.
+  const syncSung = () => {
+    const free = State.mode === "compact" && !lyrics && !agentLine && !split;
+    const line = free ? closedLine() : null;
+    const text = line === null ? "" : line || Spotify.state.track?.title || "";
+    const width = text ? widthFor(text) : 0;
+    if (text === sing.textContent && width === sungWidth) return;
+    sungWidth = width;
+    sing.textContent = text;
+    el.classList.toggle("singing", !!text);
+    sing.classList.remove("in");
+    void sing.offsetWidth;
+    sing.classList.add("in");
+    State.notify();
+  };
+  window.setInterval(syncSung, 250);
   // The elapsed time moves without any event to redraw it.
   const syncLine = () => {
     const text = State.mode === "compact" && !lyrics ? lineFor(agentTasks(), Date.now()) : "";

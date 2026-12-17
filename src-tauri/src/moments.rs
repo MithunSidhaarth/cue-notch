@@ -96,15 +96,16 @@ pub async fn lyrics(title: String, artist: String, album: String, duration: f64)
     if duration > 0.0 {
         query.push(("duration", format!("{}", duration.round() as u64)));
     }
-    let response = client.get(LRCLIB).query(&query).send().await.ok()?;
-    if response.status().is_success() {
-        let body = crate::net::read_capped(response, LYRICS_LIMIT).await.ok()?;
-        let json: serde_json::Value = serde_json::from_slice(&body).ok()?;
-        if let Some(lrc) = json["syncedLyrics"].as_str().filter(|s| !s.trim().is_empty()) {
-            return Some(lrc.to_string());
+    // The exact lookup is slow or down now and then; the search below still works.
+    if let Ok(response) = client.get(LRCLIB).query(&query).send().await {
+        if response.status().is_success() {
+            if let Ok(body) = crate::net::read_capped(response, LYRICS_LIMIT).await {
+                let json: serde_json::Value = serde_json::from_slice(&body).unwrap_or_default();
+                if let Some(lrc) = json["syncedLyrics"].as_str().filter(|s| !s.trim().is_empty()) {
+                    return Some(lrc.to_string());
+                }
+            }
         }
-    } else if response.status().as_u16() != 404 {
-        return None;
     }
     // Not under that exact album or length: the closest version of the song.
     if duration <= 0.0 {
@@ -115,12 +116,14 @@ pub async fn lyrics(title: String, artist: String, album: String, duration: f64)
         if !by.is_empty() {
             query.push(("artist_name", by));
         }
-        let response = client.get(LRCLIB_SEARCH).query(&query).send().await.ok()?;
+        let Ok(response) = client.get(LRCLIB_SEARCH).query(&query).send().await else { continue };
         if !response.status().is_success() {
-            return None;
+            continue;
         }
-        let body = crate::net::read_capped(response, 4 * LYRICS_LIMIT).await.ok()?;
-        if let Some(lrc) = closest(&serde_json::from_slice(&body).ok()?, duration) {
+        // A well-known song has hundreds of versions there: the answer runs past a megabyte.
+        let Ok(body) = crate::net::read_capped(response, 16 * LYRICS_LIMIT).await else { continue };
+        let Ok(hits) = serde_json::from_slice(&body) else { continue };
+        if let Some(lrc) = closest(&hits, duration) {
             return Some(lrc);
         }
     }

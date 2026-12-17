@@ -58,6 +58,20 @@ function ensureLyrics() {
   });
 }
 
+/**
+ * For the closed notch: null when there are no lyrics to sing along to (nothing
+ * playing, switched off, none found, or LyricGlow has the song), else the line
+ * being sung ("" before the first line and in the breaks). Asks for the lyrics
+ * itself: the closed notch may be all that has been on screen since the song began.
+ */
+export function closedLine(): string | null {
+  const s = Spotify.state;
+  if (!s.track || isAd(s.track) || !s.playing || Glow.live()) return null;
+  ensureLyrics();
+  if (!lyricsOn() || !sheet.lines.length) return null;
+  return lyricAt(sheet.lines, spotifyPosition(s, Date.now()) + 0.3);
+}
+
 export interface SongExtras {
   /** The heart and the Lyrics switch, to lay over the cover. */
   buttons: HTMLElement;
