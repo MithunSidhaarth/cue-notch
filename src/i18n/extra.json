@@ -7162,6 +7162,17 @@
    "pt-BR": "Fones ou uma caixa conectarem",
    "ru": "Подключились наушники или колонка",
    "id": "Earbud atau speaker tersambung"
+  },
+  "No lyrics for this song": {
+   "zh-Hans": "这首歌没有歌词",
+   "hi": "इस गाने के बोल नहीं मिले",
+   "es": "No hay letra para esta canción",
+   "ar": "لا توجد كلمات لهذه الأغنية",
+   "fr": "Pas de paroles pour ce titre",
+   "bn": "এই গানের লিরিক্স নেই",
+   "pt-BR": "Sem letra para esta música",
+   "ru": "У этой песни нет текста",
+   "id": "Tidak ada lirik untuk lagu ini"
   }
  }
 }

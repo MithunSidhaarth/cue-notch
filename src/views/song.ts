@@ -20,7 +20,7 @@ const LINES = "M5 7h14M5 12h10M5 17h12";
 const RING = "M12 4.5a7.5 7.5 0 1 1 0 15a7.5 7.5 0 1 1 0-15zM12 10.6a1.4 1.4 0 1 1 0 2.8a1.4 1.4 0 1 1 0-2.8z";
 
 /** The lyrics of the track that is playing, shared by every player on screen. */
-const sheet = { key: "", lines: [] as LyricLine[], retryAt: 0, tries: 0 };
+const sheet = { key: "", lines: [] as LyricLine[], retryAt: 0, tries: 0, loading: false };
 
 /** The playing song's timed lines, from whichever source has them. */
 export async function songLines(): Promise<LyricLine[]> {
@@ -33,7 +33,7 @@ export async function songLines(): Promise<LyricLine[]> {
 }
 
 function lyricsOn(): boolean {
-  return State.settings.plus?.lyrics === true;
+  return State.settings.plus?.lyricsHidden !== true;
 }
 
 /** Asks for the track's lyrics once, when the switch is on. */
@@ -45,11 +45,13 @@ function ensureLyrics() {
   sheet.key = key;
   sheet.lines = [];
   sheet.retryAt = 0;
+  sheet.loading = !!key;
   if (!key || !track) return;
   void Bridge.lyrics(track.title, track.artist, track.album, track.duration).then((lrc) => {
     // Another song may have started while this one's lyrics were on their way.
     if (sheet.key !== key) return;
     sheet.lines = lrc ? parseLrc(lrc) : [];
+    sheet.loading = false;
     // No answer may only mean no network for a moment: twice more, then leave it.
     if (!lrc && ++sheet.tries < 3) sheet.retryAt = Date.now() + 15_000;
     State.notify();
@@ -59,8 +61,10 @@ function ensureLyrics() {
 export interface SongExtras {
   /** The heart and the Lyrics switch, to lay over the cover. */
   buttons: HTMLElement;
-  /** The line being sung. */
-  line: HTMLElement;
+  /** The lyrics: the line before, the line being sung, the line after. */
+  lyrics: HTMLElement;
+  /** `host` is the player's tile: it gets `with-lyrics` while there are lines to show. */
+  attach(host: HTMLElement): void;
   sync(): void;
   /** Called a few times a second while the player is on screen. */
   tick(): void;
@@ -76,7 +80,7 @@ export function buildSongExtras(blip: () => void): SongExtras {
   } }, svg(HEART, 15, { stroke: 1.9 }));
   const lyricsBtn = h("button", { class: "hm-heart", title: tl("Lyrics"), onclick: () => {
     blip();
-    State.settings.plus = { ...DEFAULT_PLUS, ...State.settings.plus, lyrics: !lyricsOn() };
+    State.settings.plus = { ...DEFAULT_PLUS, ...State.settings.plus, lyricsHidden: lyricsOn() };
     void Bridge.saveSettings(State.settings);
     State.notify();
   } }, svg(LINES, 15, { stroke: 2 }));
@@ -85,7 +89,24 @@ export function buildSongExtras(blip: () => void): SongExtras {
     void Bridge.lyricglowOpen();
   } }, svg(RING, 15, { stroke: 2, evenOdd: true }));
   glowBtn.style.display = "none";
-  const line = h("div", { class: "hm-lyric hm-ell" });
+  const line = h("div", { class: "hm-lyric" });
+  const before = h("div", { class: "hm-lyric-side" });
+  const after = h("div", { class: "hm-lyric-side" });
+  const box = h("div", { class: "hm-lyrics" }, before, line, after);
+  const none = h("div", { class: "hm-lyric-none", text: tl("No lyrics for this song") });
+  let host: HTMLElement | null = null;
+  /** The tile changes shape only when there is something to read. */
+  function shape() {
+    const track = Spotify.state.track;
+    const song = !!track && !isAd(track);
+    const glow = Glow.live();
+    const live = glow?.state === "ok" || glow?.state === "loading";
+    const has = song && (live || (lyricsOn() && sheet.lines.length > 0));
+    host?.classList.toggle("with-lyrics", has);
+    host?.classList.toggle("glow-lyrics", live);
+    box.style.display = has ? "" : "none";
+    none.style.display = song && (glow ? glow.state === "none" : lyricsOn() && !sheet.lines.length && !sheet.loading) ? "" : "none";
+  }
   let shown = "";
   let words: HTMLElement[] = [];
   let painted: number[] = [];
@@ -109,6 +130,8 @@ export function buildSongExtras(blip: () => void): SongExtras {
       shown = key;
       line.replaceChildren();
       words = [];
+      before.textContent = l && i > 0 ? lines[i - 1].text : "";
+      after.textContent = next?.text ?? "";
       line.classList.toggle("wait", waiting);
       if (waiting) {
         line.append(...[0, 1, 2].map((n) => h("span", { class: "hm-lg-dot", style: `animation-delay:${n * 140}ms` }, "•")));
@@ -149,7 +172,12 @@ export function buildSongExtras(blip: () => void): SongExtras {
 
   return {
     buttons: h("div", { class: "hm-song-btns" }, glowBtn, lyricsBtn, heart),
-    line,
+    lyrics: box,
+    attach(el: HTMLElement) {
+      host = el;
+      el.querySelector(".hm-song-head .hm-song-meta")?.append(none);
+      shape();
+    },
     sync() {
       const track = Spotify.state.track;
       heart.classList.toggle("on", !!track && Saved.has(track));
@@ -158,17 +186,17 @@ export function buildSongExtras(blip: () => void): SongExtras {
       glowBtn.style.display = live ? "" : "none";
       lyricsBtn.style.display = live ? "none" : "";
       lyricsBtn.classList.toggle("on", lyricsOn());
-      line.style.display = live || lyricsOn() ? "" : "none";
       if (!live) ensureLyrics();
+      shape();
     },
     tick() {
       const live = Glow.live();
       line.classList.toggle("hm-lg", !!live);
       glowBtn.style.display = live ? "" : "none";
       lyricsBtn.style.display = live ? "none" : "";
+      shape();
       if (live) {
         glowMode = true;
-        line.style.display = "";
         if (!frameOn) {
           frameOn = true;
           requestAnimationFrame(frame);
@@ -180,18 +208,27 @@ export function buildSongExtras(blip: () => void): SongExtras {
         glowMode = false;
         words = [];
         shown = "";
+        before.textContent = after.textContent = "";
         line.replaceChildren();
         line.classList.remove("wait");
-        line.style.display = lyricsOn() ? "" : "none";
         ensureLyrics();
       }
       if (!lyricsOn()) return;
       const s = Spotify.state;
       // A touch early: the line should be up as it is sung, not after.
-      const text = s.track && sheet.lines.length ? lyricAt(sheet.lines, spotifyPosition(s, Date.now()) + 0.3) : "";
-      if (text === shown) return;
-      shown = text;
+      const lines = s.track ? sheet.lines.filter((l) => l.text) : [];
+      const at = spotifyPosition(s, Date.now()) + 0.3;
+      let i = -1;
+      while (i + 1 < lines.length && lines[i + 1].at <= at) i++;
+      // An empty timed line is a break in the singing: the note, not the last words.
+      const singing = sheet.lines.length ? lyricAt(sheet.lines, at) : "";
+      const text = lines.length ? singing || "♪" : "";
+      const key = `${sheet.key}|${i}|${text}`;
+      if (key === shown) return;
+      shown = key;
       line.textContent = text;
+      before.textContent = (singing ? lines[i - 1]?.text : lines[i]?.text) ?? "";
+      after.textContent = lines[i + 1]?.text ?? "";
       // A new line slides in (style.css; stands still under reduced motion).
       line.classList.remove("in");
       void line.offsetWidth;

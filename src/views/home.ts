@@ -298,17 +298,15 @@ export function buildHome(actions: ViewActions): ViewHost {
   const dur = h("span");
   const ppBtn = h("button", { class: "hm-pp", title: tl("Play"), onclick: () => (Spotify.state.running ? togglePlay() : void Bridge.spotifyOpen()) });
   const song = buildSongExtras(() => actions.blip());
-  cover.append(song.buttons);
   const media = h(
     "section",
     { class: "hm-tile hm-media" },
-    cover,
+    h("div", { class: "hm-song-head" }, cover, h("div", { class: "hm-song-meta" }, trk, trkSub)),
+    song.lyrics,
+    song.buttons,
     h(
       "div",
-      {},
-      trk,
-      trkSub,
-      song.line,
+      { class: "hm-song-foot" },
       h("div", { class: "hm-prog" }, prog),
       h("div", { class: "hm-times" }, pos, dur),
       h(
@@ -320,6 +318,8 @@ export function buildHome(actions: ViewActions): ViewHost {
       ),
     ),
   );
+
+  song.attach(media);
 
   // ── Cue ───────────────────────────────────────────────────────────────────
   const face = new TockEngine();

@@ -61,18 +61,16 @@ export function buildMediaPage(actions: ViewActions, openClip: () => void): Home
   const prog = h("i");
   const pp = h("button", { class: "hm-pp", title: tl("Play"), onclick: () => (Spotify.state.running ? togglePlay() : void Bridge.spotifyOpen()) });
   const song = buildSongExtras(() => actions.blip());
-  cover.append(song.buttons);
   const player = h(
     "section",
     { class: "hm-tile hm-player" },
     h("div", { class: "hm-th" }, h("span", { text: tl("Now playing") }), app, clipBtn),
-    cover,
+    h("div", { class: "hm-song-head" }, cover, h("div", { class: "hm-song-meta" }, trk, sub)),
+    song.lyrics,
+    song.buttons,
     h(
       "div",
-      {},
-      trk,
-      sub,
-      song.line,
+      { class: "hm-song-foot" },
       h("div", { class: "hm-prog" }, prog),
       h(
         "div",
@@ -83,6 +81,7 @@ export function buildMediaPage(actions: ViewActions, openClip: () => void): Home
       ),
     ),
   );
+  song.attach(player);
 
   // Every app playing or paused on this PC; a click shows it in the player.
   const list = h("div", { class: "hm-rows" });

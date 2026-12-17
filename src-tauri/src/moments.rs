@@ -22,6 +22,56 @@ fn closest(hits: &serde_json::Value, duration: f64) -> Option<String> {
         .min_by(|a, b| a.0.total_cmp(&b.0))
         .map(|(_, lrc)| lrc)
 }
+/// A video title without its brackets, "| channel" tail and featured artists:
+/// "Artist - Song (Official Video) | Label" → "Artist - Song".
+fn tidy(text: &str) -> String {
+    let mut out = String::new();
+    let mut depth = 0usize;
+    for c in text.chars() {
+        match c {
+            '(' | '[' | '【' => depth += 1,
+            ')' | ']' | '】' => depth = depth.saturating_sub(1),
+            '|' if depth == 0 => break,
+            _ if depth == 0 => out.push(c),
+            _ => {}
+        }
+    }
+    let mut words: Vec<&str> = out.split_whitespace().collect();
+    if let Some(at) = words
+        .iter()
+        .position(|w| ["feat", "feat.", "ft", "ft.", "featuring"].contains(&w.to_lowercase().as_str()))
+    {
+        // Up to the dash, if the featured name sits on the artist's side of one.
+        let dash = words[at..].iter().position(|w| ["-", "–", "—"].contains(w)).map(|n| at + n);
+        words.drain(at..dash.unwrap_or(words.len()));
+    }
+    words.join(" ")
+}
+
+/// Other ways to read what a player reported, for when the plain title and
+/// artist find nothing: browsers and YouTube put "Artist - Song" in the title
+/// and a channel name ("… - Topic", "…VEVO") in the artist.
+fn readings(title: &str, artist: &str) -> Vec<(String, String)> {
+    let clean = tidy(title);
+    let channel = artist.trim().trim_end_matches(" - Topic").trim_end_matches("VEVO").trim();
+    let mut out: Vec<(String, String)> = Vec::new();
+    let mut add = |song: &str, by: &str| {
+        let pair = (song.trim().to_string(), by.trim().to_string());
+        if !pair.0.is_empty() && pair != (title.to_string(), artist.to_string()) && !out.contains(&pair) {
+            out.push(pair);
+        }
+    };
+    for dash in [" - ", " – ", " — "] {
+        if let Some((left, right)) = clean.split_once(dash) {
+            add(right, left);
+            add(left, right);
+            break;
+        }
+    }
+    add(&clean, &tidy(channel));
+    out
+}
+
 /// A lyric sheet is a few kilobytes; nothing bigger is read.
 const LYRICS_LIMIT: usize = 256 * 1024;
 
@@ -38,7 +88,7 @@ pub async fn lyrics(title: String, artist: String, album: String, duration: f64)
         .user_agent(concat!("Cue/", env!("CARGO_PKG_VERSION")))
         .build()
         .ok()?;
-    let search = [("track_name", title.clone()), ("artist_name", artist.clone())];
+    let search = (title.clone(), artist.clone());
     let mut query = vec![("track_name", title), ("artist_name", artist)];
     if !album.trim().is_empty() {
         query.push(("album_name", album));
@@ -60,12 +110,21 @@ pub async fn lyrics(title: String, artist: String, album: String, duration: f64)
     if duration <= 0.0 {
         return None;
     }
-    let response = client.get(LRCLIB_SEARCH).query(&search).send().await.ok()?;
-    if !response.status().is_success() {
-        return None;
+    for (song, by) in std::iter::once(search.clone()).chain(readings(&search.0, &search.1)) {
+        let mut query = vec![("track_name", song)];
+        if !by.is_empty() {
+            query.push(("artist_name", by));
+        }
+        let response = client.get(LRCLIB_SEARCH).query(&query).send().await.ok()?;
+        if !response.status().is_success() {
+            return None;
+        }
+        let body = crate::net::read_capped(response, 4 * LYRICS_LIMIT).await.ok()?;
+        if let Some(lrc) = closest(&serde_json::from_slice(&body).ok()?, duration) {
+            return Some(lrc);
+        }
     }
-    let body = crate::net::read_capped(response, 4 * LYRICS_LIMIT).await.ok()?;
-    closest(&serde_json::from_slice(&body).ok()?, duration)
+    None
 }
 
 // ── LyricGlow ────────────────────────────────────────────────────────────────
@@ -157,5 +216,39 @@ pub async fn net_totals() -> Option<NetTotals> {
         }
         FreeMibTable(table as *const _);
         Some(totals)
+    }
+}
+
+#[cfg(test)]
+mod reading_tests {
+    use super::{readings, tidy};
+
+    fn pair(a: &str, b: &str) -> (String, String) {
+        (a.into(), b.into())
+    }
+
+    #[test]
+    fn a_video_title_loses_its_decorations() {
+        assert_eq!(tidy("Coldplay - Yellow (Official Video) [4K]"), "Coldplay - Yellow");
+        assert_eq!(tidy("Kesariya | Brahmastra | Arijit Singh"), "Kesariya");
+        assert_eq!(tidy("Starboy ft. Daft Punk"), "Starboy");
+        assert_eq!(tidy("The Weeknd ft. Daft Punk - Starboy"), "The Weeknd - Starboy");
+    }
+
+    #[test]
+    fn artist_dash_song_is_read_both_ways() {
+        let out = readings("Coldplay - Yellow (Official Video)", "ColdplayVEVO");
+        assert_eq!(out[0], pair("Yellow", "Coldplay"));
+        assert_eq!(out[1], pair("Coldplay", "Yellow"));
+    }
+
+    #[test]
+    fn a_topic_channel_is_the_artist() {
+        assert_eq!(readings("Yellow", "Coldplay - Topic"), vec![pair("Yellow", "Coldplay")]);
+    }
+
+    #[test]
+    fn nothing_new_to_try_for_a_clean_song() {
+        assert!(readings("Yellow", "Coldplay").is_empty());
     }
 }
