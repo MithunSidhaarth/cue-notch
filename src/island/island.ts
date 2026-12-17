@@ -1,6 +1,7 @@
 // The island: DOM shell, sizing animation, Cue placement, mouse handling.
 // Mirrors IslandRootView.swift + IslandWindowController.swift.
 
+import { Yours } from "../core/yours";
 import { Ease, Tracked, Spring, clamp } from "../core/anim";
 import { Bridge, IS_TAURI, onDragDrop } from "../core/bridge";
 import {
@@ -1141,8 +1142,8 @@ export class Island {
     const ctx = this.botCanvas.getContext("2d");
     if (!ctx) return;
 
-    // Tock is amber: there are no pills left to take a colour from.
-    this.engine.bodyColor = null;
+    // Tock is amber, or the colour picked in Make it yours.
+    this.engine.bodyColor = Yours.rgb;
     this.engine.particleOverhang = BOT_OVERHANG;
     this.engine.lookX = this.lookX();
     this.engine.lookY = this.lookY();

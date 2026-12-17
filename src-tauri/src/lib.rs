@@ -45,6 +45,7 @@ mod voice;
 #[cfg(windows)]
 mod eleven;
 mod tray;
+mod v1;
 #[cfg(windows)]
 mod webview_drop;
 
@@ -706,6 +707,11 @@ pub fn run() {
             focus_window,
             reposition,
             set_notch_offset,
+            v1::ocr_snip,
+            v1::calendar_ics,
+            v1::downloads_watch,
+            v1::download_open,
+            v1::save_made_file,
             list_monitors,
             open_url,
             open_in_vscode,
@@ -850,6 +856,8 @@ pub fn run() {
             hooks::ensure_hook_exe(&handle);
             pipe::start(handle.clone());
             integrations::start(handle.clone());
+            v1::remember(&handle);
+            v1::start(handle.clone());
             spotify::sync(&handle, &loaded.active_integrations);
             #[cfg(windows)]
             sysevents::start(&handle, &loaded.plus);

@@ -2,7 +2,7 @@
 // being authorised, and the two answers. Tock's first-run "can I say hi?"
 // (core/hello.ts) is shown on the same card, on its own code path.
 
-import { h } from "./dom";
+import { h, visibleText } from "./dom";
 import { State } from "../core/state";
 import { Hello, takeover } from "../core/hello";
 import { elapsed, isRisky, classify } from "../core/work";
@@ -79,6 +79,8 @@ export function buildTakeover(
   window.addEventListener("keydown", (e) => {
     if (State.view !== "home" || State.mode !== "expanded" || !takeover()) return;
     if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+    // A "y" being typed into a field is a letter, not an answer.
+    if (e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable]")) return;
     const key = e.key.toLowerCase();
     if (key === "y") answer("allow");
     else if (key === "n") answer("deny");
@@ -115,7 +117,7 @@ export function buildTakeover(
         const prefix = `${req.tool} · `;
         const target = req.command.startsWith(prefix) ? req.command.slice(prefix.length) : req.command;
         title.textContent = ask(req.tool, target);
-        what.textContent = target || req.tool;
+        what.textContent = visibleText(target || req.tool);
         note.textContent = req.note ? `“${req.note}”` : "";
         warn.style.display = isRisky(target) ? "" : "none";
       } else {

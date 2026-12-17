@@ -20,7 +20,17 @@ const LINES = "M5 7h14M5 12h10M5 17h12";
 const RING = "M12 4.5a7.5 7.5 0 1 1 0 15a7.5 7.5 0 1 1 0-15zM12 10.6a1.4 1.4 0 1 1 0 2.8a1.4 1.4 0 1 1 0-2.8z";
 
 /** The lyrics of the track that is playing, shared by every player on screen. */
-const sheet = { key: "", lines: [] as LyricLine[] };
+const sheet = { key: "", lines: [] as LyricLine[], retryAt: 0, tries: 0 };
+
+/** The playing song's timed lines, from whichever source has them. */
+export async function songLines(): Promise<LyricLine[]> {
+  if (Glow.live() && Glow.lines.length) return Glow.lines.filter((l) => l.text && !l.interlude).map((l) => ({ at: l.start, text: l.text }));
+  const track = Spotify.state.track;
+  if (!track || isAd(track)) return [];
+  if (sheet.lines.length && sheet.key === `${track.title}|${track.artist}`) return sheet.lines;
+  const lrc = await Bridge.lyrics(track.title, track.artist, track.album, track.duration);
+  return lrc ? parseLrc(lrc) : [];
+}
 
 function lyricsOn(): boolean {
   return State.settings.plus?.lyrics === true;
@@ -30,14 +40,18 @@ function lyricsOn(): boolean {
 function ensureLyrics() {
   const track = Spotify.state.track;
   const key = track && !isAd(track) && lyricsOn() ? `${track.title}|${track.artist}` : "";
-  if (key === sheet.key) return;
+  if (key === sheet.key && !(sheet.retryAt && Date.now() >= sheet.retryAt)) return;
+  if (key !== sheet.key) sheet.tries = 0;
   sheet.key = key;
   sheet.lines = [];
+  sheet.retryAt = 0;
   if (!key || !track) return;
   void Bridge.lyrics(track.title, track.artist, track.album, track.duration).then((lrc) => {
     // Another song may have started while this one's lyrics were on their way.
     if (sheet.key !== key) return;
     sheet.lines = lrc ? parseLrc(lrc) : [];
+    // No answer may only mean no network for a moment: twice more, then leave it.
+    if (!lrc && ++sheet.tries < 3) sheet.retryAt = Date.now() + 15_000;
     State.notify();
   });
 }

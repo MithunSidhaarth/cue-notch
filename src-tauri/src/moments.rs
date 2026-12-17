@@ -7,6 +7,21 @@ use std::time::Duration;
 // ── Lyrics ───────────────────────────────────────────────────────────────────
 
 const LRCLIB: &str = "https://lrclib.net/api/get";
+const LRCLIB_SEARCH: &str = "https://lrclib.net/api/search";
+
+/// The synced lyrics of the search hit whose length is closest to the track's,
+/// if one is within a few seconds: a different cut would run off the music.
+fn closest(hits: &serde_json::Value, duration: f64) -> Option<String> {
+    hits.as_array()?
+        .iter()
+        .filter_map(|hit| {
+            let lrc = hit["syncedLyrics"].as_str().filter(|s| !s.trim().is_empty())?;
+            let off = (hit["duration"].as_f64()? - duration).abs();
+            (off <= 4.0).then_some((off, lrc.to_string()))
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, lrc)| lrc)
+}
 /// A lyric sheet is a few kilobytes; nothing bigger is read.
 const LYRICS_LIMIT: usize = 256 * 1024;
 
@@ -23,6 +38,7 @@ pub async fn lyrics(title: String, artist: String, album: String, duration: f64)
         .user_agent(concat!("Cue/", env!("CARGO_PKG_VERSION")))
         .build()
         .ok()?;
+    let search = [("track_name", title.clone()), ("artist_name", artist.clone())];
     let mut query = vec![("track_name", title), ("artist_name", artist)];
     if !album.trim().is_empty() {
         query.push(("album_name", album));
@@ -31,12 +47,25 @@ pub async fn lyrics(title: String, artist: String, album: String, duration: f64)
         query.push(("duration", format!("{}", duration.round() as u64)));
     }
     let response = client.get(LRCLIB).query(&query).send().await.ok()?;
+    if response.status().is_success() {
+        let body = crate::net::read_capped(response, LYRICS_LIMIT).await.ok()?;
+        let json: serde_json::Value = serde_json::from_slice(&body).ok()?;
+        if let Some(lrc) = json["syncedLyrics"].as_str().filter(|s| !s.trim().is_empty()) {
+            return Some(lrc.to_string());
+        }
+    } else if response.status().as_u16() != 404 {
+        return None;
+    }
+    // Not under that exact album or length: the closest version of the song.
+    if duration <= 0.0 {
+        return None;
+    }
+    let response = client.get(LRCLIB_SEARCH).query(&search).send().await.ok()?;
     if !response.status().is_success() {
         return None;
     }
-    let body = crate::net::read_capped(response, LYRICS_LIMIT).await.ok()?;
-    let json: serde_json::Value = serde_json::from_slice(&body).ok()?;
-    json["syncedLyrics"].as_str().filter(|s| !s.trim().is_empty()).map(str::to_string)
+    let body = crate::net::read_capped(response, 4 * LYRICS_LIMIT).await.ok()?;
+    closest(&serde_json::from_slice(&body).ok()?, duration)
 }
 
 // ── LyricGlow ────────────────────────────────────────────────────────────────

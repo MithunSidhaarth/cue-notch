@@ -2,7 +2,7 @@
 // A top bar (Tock is the island's own, the track, agent dots, the clock), the
 // page tabs, and seven tiles that read the same State the other views do.
 
-import { h, svg, clear } from "./dom";
+import { h, svg, clear, visibleText } from "./dom";
 import { ICONS } from "./icons";
 import { State, type AgentTask } from "../core/state";
 import type { IslandViewName } from "../core/layout";
@@ -22,6 +22,16 @@ import { buildSongExtras } from "./song";
 import { Glow } from "../core/glow";
 import { N_, language, t, tl, tn } from "../i18n/i18n";
 import type { ViewActions, ViewHost } from "./views";
+import { Day } from "../core/day";
+import { Yours } from "../core/yours";
+import { reminder } from "../core/bar";
+import { copyFromScreen } from "../island/v1";
+import { buildBar } from "./bar";
+import { buildDayPage } from "./day";
+import { buildYoursPage } from "./yours";
+import { buildFitPage } from "./fit";
+import { buildClipPage } from "./clip";
+import { typingIn } from "./typing";
 import { agentTasks, buildAgentsPage, buildSettingsPage, buildFilesPage, buildMediaPage, buildPhonePage, type HomePage } from "./home-pages";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -33,6 +43,8 @@ export const LINE = {
   vol: "M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6",
   sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5",
   cam: "M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM8 7l2-3h4l2 3",
+  text: "M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9h8M12 9v7",
+  brush: "M19 3l2 2-9 9-3 1 1-3zM7 15c-3 0-2 4-5 5 3 2 8 1 8-2",
   mic: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3",
 };
 export const line = (d: string, size = 15) => svg(d, size, { stroke: 1.8 });
@@ -246,9 +258,9 @@ export function buildHome(actions: ViewActions): ViewHost {
   const agents = agentTasks;
 
   // ── Tabs ──────────────────────────────────────────────────────────────────
-  const TABS = ["home", "media", "files", "phone", "agents"] as const;
-  /** The tabs, then Settings, which the gear opens. */
-  const PAGES = [...TABS, "settings"] as const;
+  const TABS = ["home", "day", "media", "files", "phone", "agents"] as const;
+  /** The tabs, then the pages that open from a button or the bar. */
+  const PAGES = [...TABS, "settings", "yours", "fit", "clip"] as const;
   type Page = (typeof PAGES)[number];
   let page: Page = "home";
   const tabs = new Map<Page, HTMLElement>();
@@ -258,17 +270,20 @@ export function buildHome(actions: ViewActions): ViewHost {
     return b;
   };
   const pinBtn = h("button", { class: "hm-icb", title: tl("Keep open"), onclick: () => { State.isPinned = !State.isPinned; actions.blip(); State.notify(); } }, line(LINE.pin));
+  const yoursBtn = h("button", { class: "hm-icb", title: tl("Make it yours"), onclick: () => { actions.blip(); show(page === "yours" ? "home" : "yours"); } }, line(LINE.brush));
   const gearBtn = h("button", { class: "hm-icb", title: tl("Settings"), onclick: () => { actions.blip(); show(page === "settings" ? "home" : "settings"); } }, svg(ICONS.gear, 15));
   const nav = h(
     "div",
     { class: "hm-nav" },
     tab("home", N_("Home")),
+    tab("day", N_("Day")),
     tab("media", N_("Media")),
     tab("files", N_("Files")),
     tab("phone", N_("Phone")),
     tab("agents", N_("Agents")),
     h("span", { class: "hm-sp" }),
     pinBtn,
+    yoursBtn,
     gearBtn,
   );
 
@@ -313,27 +328,42 @@ export function buildHome(actions: ViewActions): ViewHost {
   faceCanvas.width = Math.round(96 * dpr);
   faceCanvas.height = Math.round(72 * dpr);
   const cueQ = h("div", { class: "hm-q hm-ell" });
-  const cueA = h("div", { class: "hm-a" });
-  const talkBtn = h("button", { class: "hm-btn acc", onclick: () => {
+  const cueA = h("div", { class: "hm-a hm-ell" });
+  const talkBtn = h("button", { class: "hm-btn acc", onclick: (e: Event) => {
+    e.stopPropagation();
     actions.blip();
     if (State.settings.plus?.voice) void Bridge.voiceListenNow();
     else actions.setView("prompt");
   } });
   const cueHint = h("span", { class: "hm-r" });
+  // The one bar (views/bar.ts) opens from here; the last answer stays readable.
   const cue = h(
     "section",
-    { class: "hm-tile hm-cue" },
-    h("div", { class: "hm-th" }, "Cue", cueHint),
-    h("div", { class: "hm-tb" }, faceCanvas, h("div", { class: "hm-txt" }, cueQ, cueA, h("div", { class: "hm-row" }, h("span", { class: "hm-sp" }), talkBtn))),
+    { class: "hm-tile hm-cue", onclick: () => { actions.blip(); bar.open(); } },
+    faceCanvas,
+    h("div", { class: "hm-txt" }, cueQ, cueA),
+    cueHint,
+    talkBtn,
   );
 
   // ── Today ─────────────────────────────────────────────────────────────────
+  const greeting = h("span");
   const bigClock = h("div", { class: "hm-big" });
   const date = h("div", { class: "hm-sub" });
-  const evTitle = h("b");
-  const evWhen = h("span", { class: "hm-sub" });
-  const ev = h("div", { class: "hm-ev" }, evTitle, evWhen);
-  const today = h("section", { class: "hm-tile hm-today" }, h("div", { class: "hm-th", text: tl("Today") }), h("div", { class: "hm-tb" }, bigClock, date, ev));
+  const evTitle = h("b", { class: "hm-ell" });
+  const evWhen = h("span", { class: "hm-sub hm-ell" });
+  let joinTo: string | null = null;
+  const joinBtn = h("button", { class: "hm-btn acc", text: tl("Join"), onclick: (e: Event) => {
+    e.stopPropagation();
+    if (joinTo) void Bridge.openUrl(joinTo);
+  } });
+  const ev = h("div", { class: "hm-ev" }, h("div", { class: "hm-ev-txt" }, evTitle, evWhen), joinBtn);
+  const today = h(
+    "section",
+    { class: "hm-tile hm-today", onclick: () => { actions.blip(); show("day"); } },
+    h("div", { class: "hm-th" }, greeting),
+    h("div", { class: "hm-tb" }, h("div", { class: "hm-now" }, bigClock, date), ev),
+  );
 
   // ── Focus ─────────────────────────────────────────────────────────────────
   const focusRing = ring();
@@ -401,12 +431,25 @@ export function buildHome(actions: ViewActions): ViewHost {
   // ── To-do ─────────────────────────────────────────────────────────────────
   const todoLeft = h("span", { class: "hm-r" });
   const todoRows = h("div", { class: "hm-rows" });
+  const todoIn = h("input", { class: "hm-todo-in", placeholder: tl("Add something…"), maxlength: "200" });
+  todoIn.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
+    if (e.key === "Escape") todoIn.blur();
+    if (e.key !== "Enter" || !todoIn.value.trim()) return;
+    actions.blip();
+    const rem = reminder(todoIn.value, Date.now());
+    if (rem) Todos.add(rem.text, rem.due);
+    else Todos.add(todoIn.value);
+    todoIn.value = "";
+    syncTodos();
+  });
   const todo = h(
     "section",
     { class: "hm-tile hm-todo" },
     h("div", { class: "hm-th", onclick: () => go("todo") }, h("span", { text: tl("To-do") }), todoLeft),
-    h("div", { class: "hm-tb" }, todoRows),
+    h("div", { class: "hm-tb" }, todoRows, todoIn),
   );
+  typingIn(todo);
   let todoKey = "";
 
   // ── System ────────────────────────────────────────────────────────────────
@@ -457,6 +500,7 @@ export function buildHome(actions: ViewActions): ViewHost {
         "div",
         { class: "hm-qa" },
         moonBtn,
+        h("button", { title: tl("Copy text from screen"), onclick: () => { actions.collapse(); window.setTimeout(() => void copyFromScreen(), 350); } }, line(LINE.text)),
         h("button", { title: tl("Screenshot"), onclick: () => { actions.collapse(); void Bridge.screenSnip(); } }, line(LINE.cam)),
         h("button", { title: tl("Lock the PC"), onclick: () => void Bridge.lockScreen().catch(() => {}) }, line(LINE.lock)),
         h("button", { title: tl("Talk"), onclick: () => { actions.blip(); void Bridge.voiceListenNow(); } }, line(LINE.mic)),
@@ -490,10 +534,35 @@ export function buildHome(actions: ViewActions): ViewHost {
     });
   }
 
+  const rowA = h("div", { class: "hm-hrow" }, today, todo);
+  const rowB = h("div", { class: "hm-hrow" }, focus, agentsTile, sys);
+  const tilesRight = h("div", { class: "hm-hcol" }, rowA, rowB);
+  const tiles = h("div", { class: "hm-tiles" }, media, tilesRight);
+  let layoutKey = "-";
+  /** Widgets switched off in Make it yours leave, and the rest take their room. */
+  function syncLayout() {
+    const key = Yours.hidden.join("|");
+    if (key === layoutKey) return;
+    layoutKey = key;
+    const show = (el: HTMLElement, on: boolean) => { el.style.display = on ? "" : "none"; };
+    show(media, Yours.shows("media"));
+    show(today, Yours.shows("today"));
+    show(todo, Yours.shows("todo"));
+    show(focus, Yours.shows("focus"));
+    show(agentsTile, Yours.shows("agents"));
+    show(sys, Yours.shows("system"));
+    show(rowA, Yours.shows("today") || Yours.shows("todo"));
+    show(rowB, Yours.shows("focus") || Yours.shows("agents") || Yours.shows("system"));
+    show(tilesRight, rowA.style.display !== "none" || rowB.style.display !== "none");
+  }
   const pages: Record<Page, HomePage> = {
-    home: { el: h("div", { class: "hm-pg hm-grid" }, media, cue, today, focus, agentsTile, todo, sys), sync() {} },
-    media: buildMediaPage(actions),
-    files: buildFilesPage(actions),
+    home: { el: h("div", { class: "hm-pg hm-home" }, tiles, cue), sync() {} },
+    day: buildDayPage(actions, () => show("settings")),
+    yours: buildYoursPage(actions),
+    fit: buildFitPage(actions),
+    clip: buildClipPage(actions),
+    media: buildMediaPage(actions, () => show("clip")),
+    files: buildFilesPage(actions, () => show("fit")),
     phone: buildPhonePage(actions),
     agents: buildAgentsPage(actions),
     settings: buildSettingsPage(),
@@ -507,6 +576,7 @@ export function buildHome(actions: ViewActions): ViewHost {
       pages[p].el.classList.toggle("on", p === page);
       tabs.get(p as (typeof TABS)[number])?.classList.toggle("on", p === page);
     }
+    yoursBtn.classList.toggle("on", page === "yours");
     // Settings take the tall panel and the keyboard (the island never has it otherwise).
     const tall = page === "settings";
     gearBtn.classList.toggle("on", tall);
@@ -520,8 +590,9 @@ export function buildHome(actions: ViewActions): ViewHost {
     pages[page].sync();
   }
 
+  const bar = buildBar(actions, (p) => show(p));
   const take = buildTakeover(actions);
-  const el = h("div", { class: "view hm" }, h("div", { class: "hm-frame" }, nav, pagesEl), take.el);
+  const el = h("div", { class: "view hm" }, h("div", { class: "hm-frame" }, nav, pagesEl), bar.el, take.el);
   show("home");
   readSystem(true);
   readDay(true);
@@ -529,8 +600,8 @@ export function buildHome(actions: ViewActions): ViewHost {
   window.addEventListener("keydown", (e) => {
     if (State.view !== "home" || State.mode !== "expanded" || !e.ctrlKey || e.altKey) return;
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!step || page === "settings" || takeover()) return;
-    show(TABS[(TABS.indexOf(page) + step + TABS.length) % TABS.length]);
+    if (!step || page === "settings" || bar.isOpen || takeover()) return;
+    show(TABS[(TABS.indexOf(page as (typeof TABS)[number]) + step + TABS.length) % TABS.length]);
   });
 
   /** What each session last showed, to know a new line from one already there. */
@@ -596,7 +667,7 @@ export function buildHome(actions: ViewActions): ViewHost {
     ask.style.display = req?.questions ? "" : "none";
     dayRow.style.display = day && !list.length && !req ? "" : "none";
     if (req) {
-      apprText.textContent = req.command || req.tool;
+      apprText.textContent = visibleText(req.command || req.tool);
       (ask.firstElementChild as HTMLElement).textContent = req.tool;
     }
   }
@@ -640,7 +711,9 @@ export function buildHome(actions: ViewActions): ViewHost {
     const answer = said.find((m) => m.role !== "user");
     const question = said.find((m) => m.role === "user");
     cueQ.textContent = question ? `“${question.content}”` : "";
-    cueA.textContent = answer?.content || t("Ask me anything");
+    cueA.textContent = answer?.content || t("Search, ask anything, or say what you need");
+    cueQ.style.display = question ? "" : "none";
+    face.bodyColor = Yours.rgb;
     face.setState(State.effectiveState);
   }
 
@@ -651,6 +724,7 @@ export function buildHome(actions: ViewActions): ViewHost {
     if (State.mode !== "expanded" || State.view !== "home") {
       // Closed with Settings open: next time it opens on Home, at the usual size.
       if (page === "settings") show("home", false);
+      bar.close();
       return;
     }
     slow();
@@ -668,12 +742,18 @@ export function buildHome(actions: ViewActions): ViewHost {
       bigClock.textContent = hhmm;
       date.textContent = d.toLocaleDateString(language() || undefined, { weekday: "long", day: "numeric", month: "long" });
     }
-    // The next reminder, if there is one.
-    const next = Todos.items.filter((x) => !x.done && x.due != null).sort((a, b) => a.due! - b.due!)[0];
+    const hour = d.getHours();
+    put(greeting, hour < 5 ? t("Up late") : hour < 12 ? t("Good morning") : hour < 17 ? t("Good afternoon") : t("Good evening"));
+    // The next class, meeting or reminder.
+    const next = Day.next();
     ev.style.display = next ? "" : "none";
+    joinTo = next?.join ?? null;
+    joinBtn.style.display = joinTo ? "" : "none";
     if (next) {
-      evTitle.textContent = next.text;
-      evWhen.textContent = new Date(next.due!).toLocaleTimeString(language() || undefined, { hour: "numeric", minute: "2-digit" });
+      put(evTitle, next.title);
+      const mins = Math.round((next.at - Date.now()) / 60_000);
+      const when = mins < 1 ? t("now") : mins < 60 ? t("in {n} min", { n: mins }) : new Date(next.at).toLocaleTimeString(language() || undefined, { hour: "numeric", minute: "2-digit" });
+      put(evWhen, next.where ? `${when} · ${next.where}` : when);
     }
 
     const s = Spotify.state;
@@ -702,6 +782,8 @@ export function buildHome(actions: ViewActions): ViewHost {
     sync() {
       // A request takes the whole notch (views/takeover.ts).
       const taking = takeover() != null;
+      if (taking) bar.close();
+      syncLayout();
       el.classList.toggle("taking", taking);
       take.sync();
       // A request that just arrived opens on the page that shows it whole.

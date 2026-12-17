@@ -10,6 +10,7 @@ import { registerIntegrationHandlers, refreshConfigured } from "./island/integra
 import { registerShortcutHandlers } from "./island/shortcuts";
 import { applySpotify, registerSpotifyHandlers } from "./island/spotify";
 import { registerLiveHandlers } from "./island/live";
+import { registerV1 } from "./island/v1";
 import { registerExtras } from "./views/extras";
 import { registerVoice } from "./voice/voice";
 import { setCueFace } from "./voice/eleven";
@@ -104,6 +105,7 @@ async function main() {
   registerSpotifyHandlers(island);
   const liveHost = { peek: (ms: number) => island.peekLive(ms), resize: () => island.liveResized() };
   registerLiveHandlers(liveHost);
+  registerV1();
   registerExtras(liveHost);
   registerVoice({ ...liveHost, alert: (v) => island.alert(v) });
   setCueFace({
