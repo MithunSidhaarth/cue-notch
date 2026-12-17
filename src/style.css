@@ -3837,15 +3837,32 @@ html[data-dir="rtl"] #views :is(.bubble, .reply .md-p, .reply .md-h, .reply .md-
 .hm-tiles > .hm-media.with-lyrics ~ .hm-hcol .hm-sys { padding-left: 9px; padding-right: 9px; }
 .hm-tiles > .hm-media.with-lyrics ~ .hm-hcol .hm-sys .hm-qa { gap: 3px; }
 
-/* The closed notch singing along: cover, the line, and the card's lit edge. */
+/* The closed notch singing along: the cover spins, each word fills with its
+   colour as it is sung, and the edge glows in it (--sing: core/albumcolour.ts). */
+:root { --sing: 255, 176, 0; }
 .hm-sing { display: none; }
 .hm-bar.singing:not(.doing):not(.idle) .hm-live > :not(.hm-art):not(.hm-sing) { display: none !important; }
 .hm-bar.singing:not(.doing):not(.idle) .hm-sing {
-  display: block; flex: 1; font: 600 13.5px var(--font); color: #fff;
-  text-shadow: 0 0 14px rgba(255, 176, 0, 0.65);
+  display: block; flex: 1; position: relative; text-overflow: clip;
+  font: 600 13.5px var(--font); color: #fff;
 }
+.hm-sing-in { display: inline-block; white-space: pre; position: relative; transition: transform 120ms linear; }
+.hm-sing-w {
+  --p: 0;
+  background: linear-gradient(90deg, rgb(var(--sing)), color-mix(in srgb, rgb(var(--sing)) 70%, #fff)) 0 0 / calc(var(--p) * 100%) 100% no-repeat, linear-gradient(rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.36));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hm-bar.singing:not(.doing):not(.idle) .hm-art {
+  width: 24px; height: 24px; border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1), 0 0 12px rgba(var(--sing), 0.55);
+  animation: hm-disc 6s linear infinite;
+}
+@keyframes hm-disc { to { transform: rotate(360deg); } }
+.hm-bar.singing:not(.doing):not(.idle) .hm-eq i { background: rgb(var(--sing)); }
 .hm-sing.in { animation: hm-lyric-in 260ms ease-out; }
-:root[data-rm] .hm-sing.in { animation: none; }
+:root[data-rm] .hm-sing.in, :root[data-rm] .hm-bar.singing .hm-art { animation: none !important; }
+:root[data-rm] .hm-sing-in { transition: none; }
 #island:has(.hm-bar.singing:not(.doing):not(.idle)) {
-  box-shadow: inset 0 0 0 1.5px rgba(255, 140, 60, 0.55), 0 0 22px rgba(255, 140, 60, 0.28), 0 0 46px rgba(122, 60, 255, 0.22);
+  box-shadow: inset 0 0 0 1.5px rgba(var(--sing), 0.5), 0 0 22px rgba(var(--sing), 0.34), 0 0 48px rgba(var(--sing), 0.16);
 }
+.hm-sing.slid { -webkit-mask-image: linear-gradient(90deg, transparent, #000 26px); mask-image: linear-gradient(90deg, transparent, #000 26px); }

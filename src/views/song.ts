@@ -11,7 +11,7 @@ import { h, svg } from "./dom";
 import { State, DEFAULT_PLUS } from "../core/state";
 import { Bridge } from "../core/bridge";
 import { Spotify, isAd, playerName, spotifyPosition } from "../core/spotify";
-import { Saved, glowLineAt, lyricAt, parseLrc, wordProgress, type GlowNow, type LyricLine } from "../core/moments";
+import { Saved, glowLineAt, lyricAt, parseLrc, sungLine, wordProgress, type GlowNow, type LyricLine } from "../core/moments";
 import { Glow } from "../core/glow";
 import { tl } from "../i18n/i18n";
 
@@ -60,16 +60,16 @@ function ensureLyrics() {
 
 /**
  * For the closed notch: null when there are no lyrics to sing along to (nothing
- * playing, switched off, none found, or LyricGlow has the song), else the line
- * being sung ("" before the first line and in the breaks). Asks for the lyrics
- * itself: the closed notch may be all that has been on screen since the song began.
+ * playing, switched off, none found, or LyricGlow has the song). `line` is null
+ * before the first line and in the breaks. Asks for the lyrics itself: the
+ * closed notch may be all that has been on screen since the song began.
  */
-export function closedLine(): string | null {
+export function closedLine(): { line: { text: string; start: number; end: number } | null } | null {
   const s = Spotify.state;
   if (!s.track || isAd(s.track) || !s.playing || Glow.live()) return null;
   ensureLyrics();
   if (!lyricsOn() || !sheet.lines.length) return null;
-  return lyricAt(sheet.lines, spotifyPosition(s, Date.now()) + 0.3);
+  return { line: sungLine(sheet.lines, spotifyPosition(s, Date.now()) + 0.2) };
 }
 
 export interface SongExtras {

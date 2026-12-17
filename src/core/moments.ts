@@ -55,6 +55,32 @@ export function lyricAt(lines: LyricLine[], seconds: number): string {
   return current;
 }
 
+/** The line being sung at `seconds` with when it starts and when the next one does; null before the first and in a pause. */
+export function sungLine(lines: LyricLine[], seconds: number): { text: string; start: number; end: number } | null {
+  let i = -1;
+  while (i + 1 < lines.length && lines[i + 1].at <= seconds) i++;
+  if (i < 0 || !lines[i].text) return null;
+  return { text: lines[i].text, start: lines[i].at, end: lines[i + 1]?.at ?? lines[i].at + 6 };
+}
+
+/**
+ * When each word of a line is probably sung. LRC times only the line, so the
+ * words share it by length, and a short line before a long gap is not
+ * stretched over the gap.
+ */
+export function estimateWords(text: string, start: number, end: number): { text: string; start: number; end: number }[] {
+  const words = text.match(/\S+\s*/g) ?? [];
+  const sizes = words.map((w) => [...w.trim()].length + 1.5);
+  const total = sizes.reduce((a, b) => a + b, 0);
+  const span = Math.max(0.3, Math.min((end - start) * 0.92, 0.8 + total * 0.13));
+  let t = start;
+  return words.map((w, n) => {
+    const from = t;
+    t += (span * sizes[n]) / total;
+    return { text: w, start: from, end: t };
+  });
+}
+
 // ── LyricGlow ────────────────────────────────────────────────────────────────
 
 /** One sung word, in seconds from the start of the track. */

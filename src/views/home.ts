@@ -19,6 +19,8 @@ import { TockEngine, createMiniBot, pruneMiniBots } from "../avatar/tock";
 import { BIG_DOWN, BIG_UP, Missed, Receipts, formatRate } from "../core/moments";
 import { Work, statusLine } from "../core/work";
 import { buildSongExtras, closedLine } from "./song";
+import { estimateWords } from "../core/moments";
+import { tintFrom } from "../core/albumcolour";
 import { Glow } from "../core/glow";
 import { N_, language, t, tl, tn } from "../i18n/i18n";
 import type { ViewActions, ViewHost } from "./views";
@@ -145,22 +147,65 @@ export function buildCueBar(): { el: HTMLElement; sync(): void } {
   const doing = h("b", { class: "hm-ell hm-doing" });
   const sing = h("b", { class: "hm-ell hm-sing" });
   const live = h("div", { class: "hm-live" }, art, title, artist, doing, sing);
-  // Music with lyrics and the notch closed: the line being sung, in place of the artist.
+  // Music with lyrics and the notch closed: the line being sung, in place of
+  // the artist, each word filling with the cover's colour as it is sung.
+  const singIn = h("span", { class: "hm-sing-in" });
+  sing.append(singIn);
+  let singKey = "";
+  let words: { el: HTMLElement; start: number; end: number }[] = [];
+  let painted: number[] = [];
+  let singFrame = 0;
+  const paintSung = () => {
+    singFrame = 0;
+    if (!sungWidth || State.mode !== "compact") return;
+    const at = spotifyPosition(Spotify.state, Date.now()) + 0.1;
+    let head = 0;
+    words.forEach((w, n) => {
+      const p = Math.round(Math.min(1, Math.max(0, (at - w.start) / Math.max(0.01, w.end - w.start))) * 1000) / 1000;
+      if (p > 0) head = w.el.offsetLeft + p * w.el.offsetWidth;
+      if (painted[n] === p) return;
+      painted[n] = p;
+      w.el.style.setProperty("--p", String(p));
+    });
+    // A line wider than the notch slides along, keeping the word being sung in view.
+    const over = singIn.offsetWidth - sing.clientWidth;
+    const slid = over > 0 ? Math.min(over, Math.max(0, head - sing.clientWidth * 0.6)) : 0;
+    singIn.style.transform = over > 0 ? `translateX(${-slid}px)` : "";
+    sing.classList.toggle("slid", slid > 2);
+    singFrame = requestAnimationFrame(paintSung);
+  };
   const syncSung = () => {
     const free = State.mode === "compact" && !lyrics && !agentLine && !split;
-    const line = free ? closedLine() : null;
-    const text = line === null ? "" : line || Spotify.state.track?.title || "";
+    const now = free ? closedLine() : null;
+    if (now && sungWidth && !singFrame) singFrame = requestAnimationFrame(paintSung);
+    const track = Spotify.state.track;
+    const text = !now ? "" : now.line?.text || track?.title || "";
+    const key = !now ? "" : now.line ? `${track?.title}|${now.line.start}|${text}` : `title|${text}`;
     const width = text ? widthFor(text) : 0;
-    if (text === sing.textContent && width === sungWidth) return;
+    if (now) tintFrom(currentArtwork());
+    if (key === singKey && width === sungWidth) return;
+    singKey = key;
     sungWidth = width;
-    sing.textContent = text;
+    painted = [];
+    words = [];
+    singIn.style.transform = "";
+    sing.classList.remove("slid");
+    if (now?.line) {
+      words = estimateWords(text, now.line.start, now.line.end).map((w) => ({
+        el: h("span", { class: "hm-sing-w" }, w.text), start: w.start, end: w.end,
+      }));
+      singIn.replaceChildren(...words.map((w) => w.el));
+    } else {
+      singIn.textContent = text;
+    }
     el.classList.toggle("singing", !!text);
     sing.classList.remove("in");
     void sing.offsetWidth;
     sing.classList.add("in");
+    if (text && !singFrame) singFrame = requestAnimationFrame(paintSung);
     State.notify();
   };
-  window.setInterval(syncSung, 250);
+  window.setInterval(syncSung, 100);
   // The elapsed time moves without any event to redraw it.
   const syncLine = () => {
     const text = State.mode === "compact" && !lyrics ? lineFor(agentTasks(), Date.now()) : "";
