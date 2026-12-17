@@ -47,6 +47,8 @@ export interface ApprovalInfo {
   pillId: string;
   tool: string;
   command: string;
+  /** What the agent says the call is for (Claude Code's `description`), if it says. */
+  note?: string;
   /** Set when Claude Code is asking a question rather than for a permission. */
   questions?: AskedQuestion[];
 }

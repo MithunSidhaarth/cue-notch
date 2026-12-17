@@ -3628,3 +3628,50 @@ html[data-dir="rtl"] #views :is(.bubble, .reply .md-p, .reply .md-h, .reply .md-
 .cin-word.cin-wait i { width: 14px; height: 14px; border-radius: 7px; background: var(--lg-a); animation: hm-lg-dot 900ms ease-in-out infinite; }
 .cin-wave { position: absolute; left: 0; bottom: 4px; width: 100%; height: 22px; opacity: 0.85; }
 :root[data-rm] .cin-word.pop, :root[data-rm] .cin-word.cin-wait i { animation: none; }
+
+/* The closed notch says what an agent is doing, in place of the song. */
+.hm-doing { display: none; }
+.hm-bar.doing .hm-live > :not(.hm-doing) { display: none !important; }
+.hm-bar.doing .hm-doing { display: block; min-width: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+.hm-bar.doing .hm-eq { display: none; }
+
+/* Home: the agents big, the plan and the music beside them. */
+.hm-grid { grid-template-columns: 1.75fr 1fr; grid-template-rows: 1fr auto; }
+.hm-agents { grid-column: auto; grid-row: span 2; }
+.hm-agents .hm-tb { display: flex; flex-direction: column; min-height: 0; }
+.hm-empty { font: 600 18px var(--hm-disp); margin: 8px 0 6px; }
+.hm-day { margin-top: auto; display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--hm-line); font-size: 12px; color: var(--hm-ink2); }
+.hm-day .hm-ell { flex: 1; min-width: 0; }
+.hm .hm-day .hm-btn { align-self: center; height: 26px; }
+.hm-appr + .hm-day { margin-top: 10px; }
+.hm-plan { background: linear-gradient(135deg, var(--hm-accent-soft), transparent 60%), var(--hm-tile); }
+.hm-plan .hm-tb { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.hm-plan-pct { font: 600 64px/1 var(--hm-disp); font-variant-numeric: tabular-nums; }
+.hm-plan.none .hm-plan-pct { color: var(--hm-mute); }
+.hm-plan-bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.hm-plan-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--hm-accent); transition: width 300ms ease; }
+.hm-plan.hot .hm-plan-bar i { background: var(--hm-bad); }
+.hm-grid .hm-media { grid-row: auto; grid-template-rows: none; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px; }
+.hm-grid .hm-media .hm-cover { width: 84px; height: 84px; }
+.hm-grid .hm-media .hm-trk { margin-top: 0; font-size: 13.5px; }
+.hm-grid .hm-media .hm-ctrl { margin-top: 4px; }
+.hm .hm-grid .hm-media .hm-ctrl .hm-pp { width: 32px; height: 32px; }
+.hm-focus-pg { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; }
+.hm-focus-pg .hm-cue { grid-column: span 2; }
+
+/* A request, or Tock's first hello, has the whole notch. */
+.hm-take { display: none; }
+.hm.taking .hm-frame { display: none; }
+.hm.taking .hm-take { position: absolute; top: 46px; left: 50%; width: 604px; height: 248px; transform-origin: top; margin-left: -302px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; animation: hm-in 240ms cubic-bezier(0.2, 0.85, 0.25, 1); }
+:root[data-rm] .hm.taking .hm-take { animation: none; }
+.hm-take-head { display: flex; align-items: baseline; gap: 10px; font-size: 12.5px; color: var(--hm-ink2); min-width: 0; }
+.hm-take-head b { font-weight: 600; min-width: 0; }
+.hm-take-wait { margin-left: auto; flex: none; color: var(--hm-dim); font: 11px var(--mono); }
+.hm-take-title { font: 600 24px/1.2 var(--hm-disp); }
+.hm-take-cmd { flex: 0 1 auto; min-height: 44px; overflow: auto; padding: 12px 14px; border-radius: 12px; background: var(--hm-tile); border: 1px solid var(--hm-line); border-left: 3px solid var(--hm-accent); font: 13px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.hm-take-note { font-size: 12.5px; color: var(--hm-dim); line-height: 1.4; max-height: 36px; overflow: hidden; }
+.hm-take-warn { font-size: 12.5px; color: var(--hm-bad); }
+.hm-take-keys { margin-top: auto; display: flex; align-items: center; gap: 8px; }
+.hm-take-keys .hm-sp { flex: 1; }
+.hm .hm-take-keys .hm-btn { align-self: center; height: 36px; border-radius: 18px; padding: 0 16px; font-size: 13px; }
+.hm-take-keys kbd { font: 600 10.5px var(--mono); padding: 2px 6px; border-radius: 6px; background: rgba(0, 0, 0, 0.18); }

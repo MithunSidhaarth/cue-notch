@@ -1,6 +1,7 @@
 // The Home page: the widget page the island opens on (design/cue.html).
 // A top bar (Tock is the island's own, the track, agent dots, the clock), the
-// page tabs, and seven tiles that read the same State the other views do.
+// page tabs, and on Home three things: the agents, the Claude plan, the music.
+// Focus, To-do and Cue's own tile are on the Focus tab.
 
 import { h, svg, clear } from "./dom";
 import { ICONS } from "./icons";
@@ -8,12 +9,17 @@ import { State, type AgentTask } from "../core/state";
 import type { IslandViewName } from "../core/layout";
 import { Bridge } from "../core/bridge";
 import { Focus, Todos, clock } from "../core/extras";
+import { takeover } from "../core/hello";
+import { buildTakeover } from "./takeover";
+import { pace } from "../core/work";
+import { drawReceipt, receiptLine, summarizeDay, type DaySummary } from "../recap/receipt";
+import { copyImage } from "./recap";
 import { pauseFocus, startFocus } from "./extras";
 import { togglePlay } from "./spotify";
-import { Spotify, currentArtwork, formatTime, isAd, spotifyPosition } from "../core/spotify";
+import { Spotify, currentArtwork, isAd, spotifyPosition } from "../core/spotify";
 import { TockEngine, createMiniBot, pruneMiniBots } from "../avatar/tock";
-import { BIG_DOWN, BIG_UP, Missed, formatRate } from "../core/moments";
-import { buildSongExtras } from "./song";
+import { BIG_DOWN, BIG_UP, Missed, Receipts, formatRate } from "../core/moments";
+import { Work, statusLine } from "../core/work";
 import { Glow } from "../core/glow";
 import { N_, language, t, tl, tn } from "../i18n/i18n";
 import type { ViewActions, ViewHost } from "./views";
@@ -75,6 +81,19 @@ export function barIsSplit(): boolean {
   return split;
 }
 
+let agentLine = "";
+/** The closed notch is saying what an agent is doing (island.ts widens it). */
+export function barLine(): boolean {
+  return agentLine !== "";
+}
+
+/** The session the closed notch talks about: one that needs you first, then one at work. */
+function lineFor(list: AgentTask[], now: number): string {
+  const task = list.find((x) => WAITING.has(x.state)) ?? list.find((x) => x.state !== "idle" && x.state !== "finished");
+  if (!task) return "";
+  return statusLine(task, Work.activity.get(task.id) ?? null, Receipts.started.get(task.id) ?? null, now) ?? "";
+}
+
 let lyrics = false;
 /** LyricGlow is singing along: the closed notch is the cover and the line, nothing else (island.ts widens it). */
 export function barLyrics(): boolean {
@@ -97,7 +116,21 @@ export function buildCueBar(): { el: HTMLElement; sync(): void } {
   const time = h("span", { class: "hm-clock" });
   // Two sessions at once: one half each, in place of the track.
   const halves = h("div", { class: "hm-halves" });
-  const live = h("div", { class: "hm-live" }, art, title, artist);
+  const doing = h("b", { class: "hm-ell hm-doing" });
+  const live = h("div", { class: "hm-live" }, art, title, artist, doing);
+  // The elapsed time moves without any event to redraw it.
+  const syncLine = () => {
+    const text = State.mode === "compact" && !lyrics ? lineFor(agentTasks(), Date.now()) : "";
+    if (text === agentLine) return;
+    const had = agentLine !== "";
+    agentLine = text;
+    doing.textContent = text;
+    el.classList.toggle("doing", !!text);
+    if (had !== !!text) State.notify();
+  };
+  window.setInterval(() => {
+    if (State.mode === "compact") syncLine();
+  }, 1000);
   // Cinema folded away while LyricGlow sings: this brings it back (island.ts takes the click).
   const cinBtn = h("i", { class: "hm-cin-btn", title: tl("Show lyrics") });
   const el = h("div", { class: "hm-bar" }, live, halves, eq, net, missed, dots, time, cinBtn);
@@ -155,6 +188,7 @@ export function buildCueBar(): { el: HTMLElement; sync(): void } {
       title.textContent = track?.title ?? "";
       artist.textContent = track?.artist ?? "";
       el.classList.toggle("playing", !!track && s.playing);
+      syncLine();
 
       const list = agentTasks();
       const key = list.map((a) => a.state).join("|");
@@ -213,7 +247,7 @@ export function buildHome(actions: ViewActions): ViewHost {
   const agents = agentTasks;
 
   // ── Tabs ──────────────────────────────────────────────────────────────────
-  const TABS = ["home", "media", "files", "phone", "agents"] as const;
+  const TABS = ["home", "agents", "media", "files", "phone", "focus"] as const;
   /** The tabs, then Settings, which the gear opens. */
   const PAGES = [...TABS, "settings"] as const;
   type Page = (typeof PAGES)[number];
@@ -230,27 +264,22 @@ export function buildHome(actions: ViewActions): ViewHost {
     "div",
     { class: "hm-nav" },
     tab("home", N_("Home")),
+    tab("agents", N_("Agents")),
     tab("media", N_("Media")),
     tab("files", N_("Files")),
     tab("phone", N_("Phone")),
-    tab("agents", N_("Agents")),
+    tab("focus", N_("Focus")),
     h("span", { class: "hm-sp" }),
     pinBtn,
     gearBtn,
   );
 
-  // ── Now playing ───────────────────────────────────────────────────────────
+  // ── Now playing, small ────────────────────────────────────────────────────
   const cover = h("div", { class: "hm-cover" });
-  const viz = bars(24, "hm-viz");
-  cover.append(viz);
   const trk = h("div", { class: "hm-trk hm-ell" });
   const trkSub = h("div", { class: "hm-sub hm-ell" });
   const prog = h("i");
-  const pos = h("span");
-  const dur = h("span");
   const ppBtn = h("button", { class: "hm-pp", title: tl("Play"), onclick: () => (Spotify.state.running ? togglePlay() : void Bridge.spotifyOpen()) });
-  const song = buildSongExtras(() => actions.blip());
-  cover.append(song.buttons);
   const media = h(
     "section",
     { class: "hm-tile hm-media" },
@@ -260,9 +289,7 @@ export function buildHome(actions: ViewActions): ViewHost {
       {},
       trk,
       trkSub,
-      song.line,
       h("div", { class: "hm-prog" }, prog),
-      h("div", { class: "hm-times" }, pos, dur),
       h(
         "div",
         { class: "hm-ctrl" },
@@ -294,13 +321,43 @@ export function buildHome(actions: ViewActions): ViewHost {
     h("div", { class: "hm-tb" }, faceCanvas, h("div", { class: "hm-txt" }, cueQ, cueA, h("div", { class: "hm-row" }, h("span", { class: "hm-sp" }), talkBtn))),
   );
 
-  // ── Today ─────────────────────────────────────────────────────────────────
-  const bigClock = h("div", { class: "hm-big" });
-  const date = h("div", { class: "hm-sub" });
-  const evTitle = h("b");
-  const evWhen = h("span", { class: "hm-sub" });
-  const ev = h("div", { class: "hm-ev" }, evTitle, evWhen);
-  const today = h("section", { class: "hm-tile hm-today" }, h("div", { class: "hm-th", text: tl("Today") }), h("div", { class: "hm-tb" }, bigClock, date, ev));
+  // ── Claude plan ───────────────────────────────────────────────────────────
+  const planPct = h("div", { class: "hm-plan-pct" });
+  const planBar = h("i");
+  const planLine = h("div", { class: "hm-sub" });
+  const planWeek = h("span", { class: "hm-r" });
+  const plan = h(
+    "section",
+    { class: "hm-tile hm-plan" },
+    h("div", { class: "hm-th" }, h("span", { text: tl("Claude plan") }), planWeek),
+    h("div", { class: "hm-tb" }, planPct, h("div", { class: "hm-plan-bar" }, planBar), planLine),
+  );
+  const hhmmOf = (ms: number) => new Date(ms).toLocaleTimeString(language() || undefined, { hour: "2-digit", minute: "2-digit", hour12: false });
+  function syncPlan() {
+    const now = Date.now();
+    const usage = State.planUsage;
+    let w = usage?.fiveHour;
+    // A window that has reset since the numbers arrived is empty again.
+    if (w && w.resetsAt <= now) w = undefined;
+    plan.classList.toggle("none", !w);
+    put(planWeek, usage?.sevenDay && usage.sevenDay.resetsAt > now ? t("week {pct}%", { pct: Math.round(usage.sevenDay.usedPct) }) : "");
+    if (!w) {
+      put(planPct, "—");
+      planBar.style.width = "0";
+      put(planLine, t("Shows up after Claude Code's next reply"));
+      return;
+    }
+    const pct = Math.round(w.usedPct);
+    put(planPct, `${pct}%`);
+    planBar.style.width = `${Math.min(100, pct)}%`;
+    plan.classList.toggle("hot", pct >= 80);
+    const p = pace(w, now);
+    put(planLine,
+      p.kind === "runsOut" ? t("Runs out around {time} at this pace", { time: hhmmOf(p.at) })
+        : p.kind === "empty" ? t("Used up. Back at {time}", { time: hhmmOf(p.resetsAt) })
+          : p.kind === "lasts" ? t("Lasts until it resets at {time}", { time: hhmmOf(p.resetsAt) })
+            : t("Resets at {time}", { time: hhmmOf(p.resetsAt) }));
+  }
 
   // ── Focus ─────────────────────────────────────────────────────────────────
   const focusRing = ring();
@@ -319,21 +376,42 @@ export function buildHome(actions: ViewActions): ViewHost {
   const agentsNeed = h("span", { class: "hm-r" });
   const agentRows = h("div", { class: "hm-rows" });
   const steps = h("div", { class: "hm-steps" });
-  const apprText = h("span", { class: "hm-ell" });
-  const appr = h(
-    "div",
-    { class: "hm-appr" },
-    apprText,
-    h("button", { class: "hm-btn acc", text: tl("Allow"), onclick: () => actions.decide("allow") }),
-    h("button", { class: "hm-btn", text: tl("Deny"), onclick: () => actions.decide("deny") }),
-  );
   const answerBtn = h("button", { class: "hm-btn acc", text: tl("Answer"), onclick: () => go("question") });
   const ask = h("div", { class: "hm-appr" }, h("span", { class: "hm-ell" }), answerBtn);
+  // Today, in one line, with the receipt behind it.
+  const dayText = h("span", { class: "hm-ell" });
+  const copyLabel = h("span", { text: tl("Copy receipt") });
+  let day: DaySummary | null = null;
+  let copyTimer: number | null = null;
+  const copyBtn = h("button", { class: "hm-btn", onclick: () => {
+    if (!day) return;
+    actions.blip();
+    void copyImage(drawReceipt(day)).then((ok) => {
+      copyLabel.textContent = ok ? t("Copied") : t("Couldn't copy it");
+      if (copyTimer != null) window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(() => (copyLabel.textContent = t("Copy receipt")), 2400);
+    });
+  } }, copyLabel);
+  const dayRow = h("div", { class: "hm-day" }, dayText, copyBtn);
+  dayRow.style.display = "none";
+  let dayAt = -Infinity;
+  function readDay(force = false) {
+    const now = performance.now();
+    if (!force && now - dayAt < 30_000) return;
+    dayAt = now;
+    const d = new Date();
+    const midnight = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000;
+    void Bridge.recapHistory(midnight).then((history) => {
+      day = history ? summarizeDay(history, d) : null;
+      dayRow.style.display = day ? "" : "none";
+      if (day) dayText.textContent = receiptLine(day);
+    });
+  }
   const agentsTile = h(
     "section",
     { class: "hm-tile hm-agents" },
     h("div", { class: "hm-th", onclick: () => { actions.blip(); show("agents"); } }, h("span", { text: tl("Agents") }), agentsNeed),
-    h("div", { class: "hm-tb" }, agentRows, steps, appr, ask),
+    h("div", { class: "hm-tb" }, agentRows, steps, ask, dayRow),
   );
   let agentsKey = "-";
   let stepsShown = "-";
@@ -349,89 +427,9 @@ export function buildHome(actions: ViewActions): ViewHost {
   );
   let todoKey = "";
 
-  // ── System ────────────────────────────────────────────────────────────────
-  const batt = h("span", { class: "hm-r" });
-  const vol = h("input", { class: "hm-range", type: "range", min: "0", max: "100", title: tl("Volume") });
-  const volNum = h("span", { class: "hm-num" });
-  // One call in flight at a time: a drag never queues up behind itself.
-  let volBusy = false;
-  let volNext: number | null = null;
-  const sendVolume = (v: number) => {
-    if (volBusy) { volNext = v; return; }
-    volBusy = true;
-    void Bridge.setSystemVolume(v).finally(() => {
-      volBusy = false;
-      const next = volNext;
-      volNext = null;
-      if (next != null) sendVolume(next);
-    });
-  };
-  vol.addEventListener("input", () => {
-    volNum.textContent = vol.value;
-    vol.style.setProperty("--v", `${vol.value}%`);
-    sendVolume(Number(vol.value) / 100);
-  });
-  const bri = h("input", { class: "hm-range", type: "range", min: "0", max: "100", title: tl("Brightness") });
-  const briNum = h("span", { class: "hm-num" });
-  const briRow = h("div", { class: "hm-s" }, line(LINE.sun, 14), bri, briNum);
-  bri.addEventListener("input", () => {
-    briNum.textContent = bri.value;
-    bri.style.setProperty("--v", `${bri.value}%`);
-  });
-  // One WMI call when the drag ends, not one a pixel.
-  bri.addEventListener("change", () => void Bridge.setBrightness(Number(bri.value)));
-  const battIcon = h("span", { class: "hm-batt" }, h("i"));
-  const battText = h("span");
-  batt.append(battIcon, battText);
-  const moonBtn = h("button", { title: tl("Focus"), onclick: () => { actions.blip(); if (Focus.active) pauseFocus(); else startFocus(Focus.minutes); } }, line(LINE.moon));
-  const sys = h(
-    "section",
-    { class: "hm-tile hm-sys" },
-    h("div", { class: "hm-th" }, h("span", { text: tl("System") }), batt),
-    h(
-      "div",
-      { class: "hm-tb" },
-      h("div", { class: "hm-s" }, line(LINE.vol, 14), vol, volNum),
-      briRow,
-      h(
-        "div",
-        { class: "hm-qa" },
-        moonBtn,
-        h("button", { title: tl("Screenshot"), onclick: () => { actions.collapse(); void Bridge.screenSnip(); } }, line(LINE.cam)),
-        h("button", { title: tl("Lock the PC"), onclick: () => void Bridge.lockScreen().catch(() => {}) }, line(LINE.lock)),
-        h("button", { title: tl("Talk"), onclick: () => { actions.blip(); void Bridge.voiceListenNow(); } }, line(LINE.mic)),
-      ),
-    ),
-  );
-  let statusAt = 0;
-  function readSystem(force = false) {
-    const now = performance.now();
-    if (!force && now - statusAt < 2000) return;
-    statusAt = now;
-    void Bridge.systemStatus().then((s) => {
-      if (!s) return;
-      if (s.volume != null && document.activeElement !== vol) {
-        const v = Math.round(s.volume * 100);
-        vol.value = String(v);
-        volNum.textContent = String(v);
-        vol.style.setProperty("--v", `${v}%`);
-      }
-      // No slider where Windows can't dim the display (a desktop monitor).
-      briRow.style.display = s.brightness == null ? "none" : "";
-      if (s.brightness != null && document.activeElement !== bri) {
-        bri.value = String(s.brightness);
-        briNum.textContent = String(s.brightness);
-        bri.style.setProperty("--v", `${s.brightness}%`);
-      }
-      batt.style.display = s.battery == null ? "none" : "";
-      battText.textContent = `${s.battery ?? ""}%`;
-      (battIcon.firstElementChild as HTMLElement).style.width = `${s.battery ?? 0}%`;
-      battIcon.classList.toggle("ac", !!s.charging);
-    });
-  }
-
   const pages: Record<Page, HomePage> = {
-    home: { el: h("div", { class: "hm-pg hm-grid" }, media, cue, today, focus, agentsTile, todo, sys), sync() {} },
+    home: { el: h("div", { class: "hm-pg hm-grid" }, agentsTile, plan, media), sync() {} },
+    focus: { el: h("div", { class: "hm-pg hm-focus-pg" }, cue, focus, todo), sync() {} },
     media: buildMediaPage(actions),
     files: buildFilesPage(actions),
     phone: buildPhonePage(actions),
@@ -460,14 +458,15 @@ export function buildHome(actions: ViewActions): ViewHost {
     pages[page].sync();
   }
 
-  const el = h("div", { class: "view hm" }, h("div", { class: "hm-frame" }, nav, pagesEl));
+  const take = buildTakeover(actions);
+  const el = h("div", { class: "view hm" }, h("div", { class: "hm-frame" }, nav, pagesEl), take.el);
   show("home");
-  readSystem(true);
+  readDay(true);
   // Ctrl+← / Ctrl+→ walk the pages while the notch has the keyboard.
   window.addEventListener("keydown", (e) => {
     if (State.view !== "home" || State.mode !== "expanded" || !e.ctrlKey || e.altKey) return;
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!step || page === "settings") return;
+    if (!step || page === "settings" || takeover()) return;
     show(TABS[(TABS.indexOf(page) + step + TABS.length) % TABS.length]);
   });
 
@@ -484,8 +483,11 @@ export function buildHome(actions: ViewActions): ViewHost {
     if (key !== agentsKey) {
       agentsKey = key;
       clear(agentRows);
-      if (!list.length) agentRows.append(h("div", { class: "hm-sub", text: tl("No agents running") }));
-      for (const a of list.slice(0, 2)) {
+      if (!list.length) agentRows.append(
+        h("div", { class: "hm-empty", text: tl("No agents running") }),
+        h("div", { class: "hm-sub", text: tl("Start Claude Code in a terminal and it shows up here.") }),
+      );
+      for (const a of list.slice(0, 4)) {
         agentRows.append(h(
           "div",
           { class: WAITING.has(a.state) ? "hm-a-row w" : "hm-a-row", onclick: () => { actions.blip(); show("agents"); } },
@@ -499,7 +501,7 @@ export function buildHome(actions: ViewActions): ViewHost {
     // Its build, live: the last steps, then what it said when it finished. A
     // line that was not there a moment ago pops in.
     const req = State.pendingApproval;
-    const room = req ? 1 : 3;
+    const room = req ? 1 : list.length > 2 ? 3 : 5;
     const lines: { text: string; kind: string }[] = [];
     if (front) {
       for (const s of front.steps.slice(-room)) lines.push({ text: s, kind: "" });
@@ -530,12 +532,8 @@ export function buildHome(actions: ViewActions): ViewHost {
       }
     }
 
-    appr.style.display = req && !req.questions ? "" : "none";
     ask.style.display = req?.questions ? "" : "none";
-    if (req) {
-      apprText.textContent = req.command || req.tool;
-      (ask.firstElementChild as HTMLElement).textContent = req.tool;
-    }
+    if (req?.questions) (ask.firstElementChild as HTMLElement).textContent = req.tool;
   }
 
   function syncTodos() {
@@ -562,11 +560,9 @@ export function buildHome(actions: ViewActions): ViewHost {
     cover.style.backgroundImage = image;
     trk.textContent = track ? track.title : t("Nothing playing");
     trkSub.textContent = track ? [track.artist, s.app].filter(Boolean).join(" · ") : "";
-    dur.textContent = track && !isAd(track) ? formatTime(track.duration) : "";
     clear(ppBtn);
     ppBtn.append(svg(s.playing ? ICONS.pause : ICONS.play, 16));
     el.classList.toggle("playing", !!track && s.playing);
-    song.sync();
   }
 
   function syncCue() {
@@ -582,7 +578,6 @@ export function buildHome(actions: ViewActions): ViewHost {
   }
 
   let lastTick = 0;
-  let shownRequest: string | null = null;
   // Everything that reads a clock: four times a second, and only on screen.
   window.setInterval(() => {
     if (State.mode !== "expanded" || State.view !== "home") {
@@ -594,36 +589,18 @@ export function buildHome(actions: ViewActions): ViewHost {
     if (page !== "home") pages[page].tick?.(performance.now());
   }, 250);
   let faceDrawn = false;
-  let clockText = "";
   /** Writes only what changed: an identical text still costs a layout. */
   const put = (node: HTMLElement, text: string) => { if (node.textContent !== text) node.textContent = text; };
   function slow() {
-    const d = new Date();
-    const hhmm = `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
-    if (clockText !== hhmm) {
-      clockText = hhmm;
-      bigClock.textContent = hhmm;
-      date.textContent = d.toLocaleDateString(language() || undefined, { weekday: "long", day: "numeric", month: "long" });
-    }
-    // The next reminder, if there is one.
-    const next = Todos.items.filter((x) => !x.done && x.due != null).sort((a, b) => a.due! - b.due!)[0];
-    ev.style.display = next ? "" : "none";
-    if (next) {
-      evTitle.textContent = next.text;
-      evWhen.textContent = new Date(next.due!).toLocaleTimeString(language() || undefined, { hour: "numeric", minute: "2-digit" });
-    }
-
+    syncPlan();
+    readDay();
     const s = Spotify.state;
     if (s.track && !isAd(s.track)) {
       const p = spotifyPosition(s, Date.now());
-      put(pos, formatTime(p));
       prog.style.width = `${Math.min(100, (p / Math.max(1, s.track.duration)) * 100)}%`;
     } else {
-      pos.textContent = "";
       prog.style.width = "0";
     }
-
-    song.tick();
 
     const left = Focus.left();
     put(focusTime, clock(Focus.active ? left : Focus.minutes * 60_000));
@@ -631,16 +608,15 @@ export function buildHome(actions: ViewActions): ViewHost {
     put(focusSub, Focus.running ? t("Alerts held") : "");
     put(focusBtn, Focus.running ? t("Pause") : Focus.active ? t("Resume") : t("Start"));
     put(focusMin, `${Focus.minutes} min`);
-    moonBtn.classList.toggle("on", Focus.running);
-    readSystem();
   }
   return {
     el,
     sync() {
-      // A request that just arrived opens on the page that shows it whole.
-      const waitingId = State.pendingApproval && !State.pendingApproval.questions ? State.pendingApproval.requestId : null;
-      if (waitingId && waitingId !== shownRequest) show("agents");
-      shownRequest = waitingId;
+      // A request takes the whole notch (views/takeover.ts).
+      const taking = takeover() != null;
+      if (taking && page === "settings") show("home");
+      el.classList.toggle("taking", taking);
+      take.sync();
       pinBtn.classList.toggle("on", State.isPinned);
       syncMedia();
       syncCue();
@@ -650,12 +626,12 @@ export function buildHome(actions: ViewActions): ViewHost {
       if (page !== "home") pages[page].sync();
     },
     tick(now) {
-      // Back on screen after a while: the sliders are fresh at once.
-      if (now - lastTick > 500) readSystem(true);
+      // Back on screen after a while: today's numbers are fresh at once.
+      if (now - lastTick > 500) readDay(true);
       const dt = Math.min(0.05, lastTick ? (now - lastTick) / 1000 : 0.016);
       lastTick = now;
       // Tock in the Cue tile: drawn only while it moves.
-      if (page === "home") {
+      if (page === "focus") {
         // Its eyes follow the pointer, as the bar's Tock does.
         const r = faceCanvas.getBoundingClientRect();
         face.lookX = Math.tanh((State.mouse.x - (r.left + r.width / 2)) / 260);

@@ -4835,17 +4835,6 @@
    "ru": "Телефон",
    "id": "Ponsel"
   },
-  "Today": {
-   "zh-Hans": "今天",
-   "hi": "आज",
-   "es": "Hoy",
-   "ar": "اليوم",
-   "fr": "Aujourd'hui",
-   "bn": "আজ",
-   "pt-BR": "Hoje",
-   "ru": "Сегодня",
-   "id": "Hari ini"
-  },
   "Keep open": {
    "zh-Hans": "保持打开",
    "hi": "खुला रखें",
@@ -4856,17 +4845,6 @@
    "pt-BR": "Manter aberto",
    "ru": "Не закрывать",
    "id": "Biarkan terbuka"
-  },
-  "Lock the PC": {
-   "zh-Hans": "锁定电脑",
-   "hi": "पीसी लॉक करें",
-   "es": "Bloquear el PC",
-   "ar": "قفل الكمبيوتر",
-   "fr": "Verrouiller le PC",
-   "bn": "পিসি লক করুন",
-   "pt-BR": "Bloquear o PC",
-   "ru": "Заблокировать ПК",
-   "id": "Kunci PC"
   },
   "Talk": {
    "zh-Hans": "说话",
@@ -4999,17 +4977,6 @@
    "pt-BR": "Pergunte ao Cue",
    "ru": "Спросите Cue",
    "id": "Tanya Cue"
-  },
-  "Say “play something calm” or “skip this song” without touching anything.": {
-   "zh-Hans": "说“放点舒缓的音乐”或“跳过这首歌”，无需动手。",
-   "hi": "बिना कुछ छुए कहें “कुछ शांत बजाओ” या “यह गाना छोड़ो”।",
-   "es": "Di «pon algo tranquilo» o «salta esta canción» sin tocar nada.",
-   "ar": "قل «شغّل شيئًا هادئًا» أو «تخطَّ هذه الأغنية» دون أن تلمس شيئًا.",
-   "fr": "Dites « mets quelque chose de calme » ou « passe cette chanson » sans rien toucher.",
-   "bn": "কিছু না ছুঁয়ে বলুন “শান্ত কিছু বাজাও” বা “এই গানটি বাদ দাও”।",
-   "pt-BR": "Diga “toque algo calmo” ou “pule esta música” sem tocar em nada.",
-   "ru": "Скажите «включи что-нибудь спокойное» или «пропусти эту песню», ничего не трогая.",
-   "id": "Ucapkan “putar sesuatu yang tenang” atau “lewati lagu ini” tanpa menyentuh apa pun."
   },
   "Drop files here to keep them handy": {
    "zh-Hans": "把文件拖到这里，随手可用",
@@ -5307,17 +5274,6 @@
    "pt-BR": "{count} em execução",
    "ru": "Запущено: {count}",
    "id": "{count} berjalan"
-  },
-  "Screenshot": {
-   "zh-Hans": "截图",
-   "hi": "स्क्रीनशॉट",
-   "es": "Captura de pantalla",
-   "ar": "لقطة شاشة",
-   "fr": "Capture d'écran",
-   "bn": "স্ক্রিনশট",
-   "pt-BR": "Captura de tela",
-   "ru": "Снимок экрана",
-   "id": "Tangkapan layar"
   },
   "AI": {
    "zh-Hans": "AI",
@@ -5743,6 +5699,534 @@
    "id": {
     "other": "{count} kali tes"
    }
+  },
+  "{name} is running tests": {
+   "zh-Hans": "{name} 正在跑测试",
+   "hi": "{name} टेस्ट चला रहा है",
+   "es": "{name} está ejecutando pruebas",
+   "ar": "{name} يشغّل الاختبارات",
+   "fr": "{name} lance les tests",
+   "bn": "{name} টেস্ট চালাচ্ছে",
+   "pt-BR": "{name} está rodando os testes",
+   "ru": "{name}: идут тесты",
+   "id": "{name} sedang menjalankan tes"
+  },
+  "{name} is running a command": {
+   "zh-Hans": "{name} 正在执行命令",
+   "hi": "{name} कमांड चला रहा है",
+   "es": "{name} está ejecutando un comando",
+   "ar": "{name} ينفّذ أمرًا",
+   "fr": "{name} exécute une commande",
+   "bn": "{name} একটি কমান্ড চালাচ্ছে",
+   "pt-BR": "{name} está executando um comando",
+   "ru": "{name}: выполняется команда",
+   "id": "{name} sedang menjalankan perintah"
+  },
+  "{name} is editing files": {
+   "zh-Hans": "{name} 正在修改文件",
+   "hi": "{name} फ़ाइलें बदल रहा है",
+   "es": "{name} está editando archivos",
+   "ar": "{name} يعدّل ملفات",
+   "fr": "{name} modifie des fichiers",
+   "bn": "{name} ফাইল বদলাচ্ছে",
+   "pt-BR": "{name} está editando arquivos",
+   "ru": "{name}: правит файлы",
+   "id": "{name} sedang mengedit berkas"
+  },
+  "{name} is reading code": {
+   "zh-Hans": "{name} 正在读代码",
+   "hi": "{name} कोड पढ़ रहा है",
+   "es": "{name} está leyendo código",
+   "ar": "{name} يقرأ الشيفرة",
+   "fr": "{name} lit le code",
+   "bn": "{name} কোড পড়ছে",
+   "pt-BR": "{name} está lendo o código",
+   "ru": "{name}: читает код",
+   "id": "{name} sedang membaca kode"
+  },
+  "{name} is searching the code": {
+   "zh-Hans": "{name} 正在搜索代码",
+   "hi": "{name} कोड में खोज रहा है",
+   "es": "{name} está buscando en el código",
+   "ar": "{name} يبحث في الشيفرة",
+   "fr": "{name} cherche dans le code",
+   "bn": "{name} কোডে খুঁজছে",
+   "pt-BR": "{name} está buscando no código",
+   "ru": "{name}: ищет по коду",
+   "id": "{name} sedang mencari di kode"
+  },
+  "{name} is looking things up": {
+   "zh-Hans": "{name} 正在查资料",
+   "hi": "{name} जानकारी खोज रहा है",
+   "es": "{name} está consultando información",
+   "ar": "{name} يبحث عن معلومات",
+   "fr": "{name} fait des recherches",
+   "bn": "{name} তথ্য খুঁজছে",
+   "pt-BR": "{name} está pesquisando",
+   "ru": "{name}: ищет информацию",
+   "id": "{name} sedang mencari informasi"
+  },
+  "{name} is working": {
+   "zh-Hans": "{name} 正在工作",
+   "hi": "{name} काम कर रहा है",
+   "es": "{name} está trabajando",
+   "ar": "{name} يعمل",
+   "fr": "{name} travaille",
+   "bn": "{name} কাজ করছে",
+   "pt-BR": "{name} está trabalhando",
+   "ru": "{name}: работает",
+   "id": "{name} sedang bekerja"
+  },
+  "{name} needs your OK": {
+   "zh-Hans": "{name} 等你批准",
+   "hi": "{name} को आपकी हाँ चाहिए",
+   "es": "{name} necesita tu OK",
+   "ar": "{name} ينتظر موافقتك",
+   "fr": "{name} attend ton OK",
+   "bn": "{name} আপনার অনুমতি চায়",
+   "pt-BR": "{name} precisa do seu OK",
+   "ru": "{name}: нужно ваше согласие",
+   "id": "{name} butuh izin Anda"
+  },
+  "{name} has a question": {
+   "zh-Hans": "{name} 有个问题",
+   "hi": "{name} का एक सवाल है",
+   "es": "{name} tiene una pregunta",
+   "ar": "{name} لديه سؤال",
+   "fr": "{name} a une question",
+   "bn": "{name} একটি প্রশ্ন আছে",
+   "pt-BR": "{name} tem uma pergunta",
+   "ru": "{name}: есть вопрос",
+   "id": "{name} punya pertanyaan"
+  },
+  "{name} hit the rate limit": {
+   "zh-Hans": "{name} 触发了速率限制",
+   "hi": "{name} रेट लिमिट पर पहुँच गया",
+   "es": "{name} llegó al límite de uso",
+   "ar": "{name} بلغ حد الاستخدام",
+   "fr": "{name} a atteint la limite",
+   "bn": "{name} রেট লিমিটে পৌঁছেছে",
+   "pt-BR": "{name} atingiu o limite de uso",
+   "ru": "{name}: достигнут лимит",
+   "id": "{name} kena batas pemakaian"
+  },
+  "{name} hit an error": {
+   "zh-Hans": "{name} 出错了",
+   "hi": "{name} में गड़बड़ हुई",
+   "es": "{name} tuvo un error",
+   "ar": "{name} واجه خطأ",
+   "fr": "{name} a rencontré une erreur",
+   "bn": "{name} ত্রুটিতে পড়েছে",
+   "pt-BR": "{name} teve um erro",
+   "ru": "{name}: ошибка",
+   "id": "{name} mengalami galat"
+  },
+  "{name} is thinking": {
+   "zh-Hans": "{name} 正在思考",
+   "hi": "{name} सोच रहा है",
+   "es": "{name} está pensando",
+   "ar": "{name} يفكر",
+   "fr": "{name} réfléchit",
+   "bn": "{name} ভাবছে",
+   "pt-BR": "{name} está pensando",
+   "ru": "{name}: думает",
+   "id": "{name} sedang berpikir"
+  },
+  "Tock barely woke up.": {
+   "zh-Hans": "Tock 才刚睡醒。",
+   "hi": "Tock तो बस जागा ही था।",
+   "es": "Tock apenas se despertó.",
+   "ar": "Tock بالكاد استيقظ.",
+   "fr": "Tock s'est à peine réveillé.",
+   "bn": "Tock সবে ঘুম থেকে উঠেছে।",
+   "pt-BR": "Tock mal acordou.",
+   "ru": "Tock едва проснулся.",
+   "id": "Tock baru saja bangun."
+  },
+  "Tock is warmed up.": {
+   "zh-Hans": "Tock 热身完毕。",
+   "hi": "Tock अब रंग में है।",
+   "es": "Tock ya entró en calor.",
+   "ar": "Tock أنهى الإحماء.",
+   "fr": "Tock est échauffé.",
+   "bn": "Tock গা গরম করে ফেলেছে।",
+   "pt-BR": "Tock está aquecido.",
+   "ru": "Tock размялся.",
+   "id": "Tock sudah pemanasan."
+  },
+  "Tock is tired.": {
+   "zh-Hans": "Tock 累了。",
+   "hi": "Tock थक गया है।",
+   "es": "Tock está cansado.",
+   "ar": "Tock متعب.",
+   "fr": "Tock est fatigué.",
+   "bn": "Tock ক্লান্ত।",
+   "pt-BR": "Tock está cansado.",
+   "ru": "Tock устал.",
+   "id": "Tock lelah."
+  },
+  "Tock wants overtime pay.": {
+   "zh-Hans": "Tock 要加班费。",
+   "hi": "Tock को ओवरटाइम चाहिए।",
+   "es": "Tock quiere horas extra.",
+   "ar": "Tock يريد أجر عمل إضافي.",
+   "fr": "Tock veut ses heures sup.",
+   "bn": "Tock ওভারটাইম চায়।",
+   "pt-BR": "Tock quer hora extra.",
+   "ru": "Tock требует сверхурочные.",
+   "id": "Tock minta uang lembur."
+  },
+  "{time} of agents": {
+   "zh-Hans": "代理工作 {time}",
+   "hi": "एजेंट {time}",
+   "es": "{time} de agentes",
+   "ar": "{time} من عمل الوكلاء",
+   "fr": "{time} d'agents",
+   "bn": "এজেন্ট {time}",
+   "pt-BR": "{time} de agentes",
+   "ru": "Агенты: {time}",
+   "id": "{time} kerja agen"
+  },
+  "of agents working for me": {
+   "zh-Hans": "代理替我工作",
+   "hi": "एजेंट मेरे लिए काम करते रहे",
+   "es": "de agentes trabajando para mí",
+   "ar": "من عمل الوكلاء لأجلي",
+   "fr": "d'agents qui bossent pour moi",
+   "bn": "এজেন্টরা আমার জন্য কাজ করেছে",
+   "pt-BR": "de agentes trabalhando para mim",
+   "ru": "агенты работали на меня",
+   "id": "agen bekerja untuk saya"
+  },
+  "approvals": {
+   "zh-Hans": "批准",
+   "hi": "मंज़ूरियाँ",
+   "es": "aprobaciones",
+   "ar": "موافقات",
+   "fr": "approbations",
+   "bn": "অনুমোদন",
+   "pt-BR": "aprovações",
+   "ru": "разрешений",
+   "id": "persetujuan"
+  },
+  "{count} approvals": {
+   "zh-Hans": "{count} 次批准",
+   "hi": "{count} मंज़ूरी",
+   "es": "Aprobaciones: {count}",
+   "ar": "الموافقات: {count}",
+   "fr": "Approbations : {count}",
+   "bn": "{count}টি অনুমোদন",
+   "pt-BR": "Aprovações: {count}",
+   "ru": "Разрешений: {count}",
+   "id": "{count} persetujuan"
+  },
+  "{count} files changed": {
+   "zh-Hans": "改动 {count} 个文件",
+   "hi": "{count} फ़ाइलें बदलीं",
+   "es": "Archivos cambiados: {count}",
+   "ar": "الملفات المعدّلة: {count}",
+   "fr": "Fichiers modifiés : {count}",
+   "bn": "{count}টি ফাইল বদলেছে",
+   "pt-BR": "Arquivos alterados: {count}",
+   "ru": "Изменено файлов: {count}",
+   "id": "{count} berkas berubah"
+  },
+  "Say “next song” or “pause” without touching anything.": {
+   "zh-Hans": "说“next song”或“pause”，无需动手。",
+   "hi": "बिना कुछ छुए कहें “next song” या “pause”।",
+   "es": "Di «next song» o «pause» sin tocar nada.",
+   "ar": "قل «next song» أو «pause» دون أن تلمس شيئًا.",
+   "fr": "Dites « next song » ou « pause » sans rien toucher.",
+   "bn": "কিছু না ছুঁয়ে বলুন “next song” বা “pause”।",
+   "pt-BR": "Diga “next song” ou “pause” sem tocar em nada.",
+   "ru": "Скажите «next song» или «pause», ничего не трогая.",
+   "id": "Ucapkan “next song” atau “pause” tanpa menyentuh apa pun."
+  },
+  "week {pct}%": {
+   "zh-Hans": "本周 {pct}%",
+   "hi": "हफ़्ता {pct}%",
+   "es": "semana {pct}%",
+   "ar": "الأسبوع {pct}%",
+   "fr": "semaine {pct}%",
+   "bn": "সপ্তাহ {pct}%",
+   "pt-BR": "semana {pct}%",
+   "ru": "неделя {pct}%",
+   "id": "minggu {pct}%"
+  },
+  "Shows up after Claude Code's next reply": {
+   "zh-Hans": "Claude Code 下次回复后显示",
+   "hi": "Claude Code के अगले जवाब के बाद दिखेगा",
+   "es": "Aparece tras la próxima respuesta de Claude Code",
+   "ar": "يظهر بعد رد Claude Code التالي",
+   "fr": "S'affiche après la prochaine réponse de Claude Code",
+   "bn": "Claude Code-এর পরের উত্তরের পর দেখা যাবে",
+   "pt-BR": "Aparece após a próxima resposta do Claude Code",
+   "ru": "Появится после следующего ответа Claude Code",
+   "id": "Muncul setelah balasan Claude Code berikutnya"
+  },
+  "Runs out around {time} at this pace": {
+   "zh-Hans": "按这个速度约 {time} 用完",
+   "hi": "इस रफ़्तार से लगभग {time} पर ख़त्म",
+   "es": "A este ritmo se acaba sobre las {time}",
+   "ar": "بهذا المعدل ينفد قرابة {time}",
+   "fr": "À ce rythme, épuisé vers {time}",
+   "bn": "এই গতিতে {time} নাগাদ শেষ",
+   "pt-BR": "Nesse ritmo acaba por volta das {time}",
+   "ru": "При таком темпе закончится около {time}",
+   "id": "Dengan laju ini habis sekitar {time}"
+  },
+  "Used up. Back at {time}": {
+   "zh-Hans": "已用完，{time} 恢复",
+   "hi": "ख़त्म। {time} पर वापस",
+   "es": "Agotado. Vuelve a las {time}",
+   "ar": "نفد. يعود عند {time}",
+   "fr": "Épuisé. De retour à {time}",
+   "bn": "শেষ। {time}-এ ফিরবে",
+   "pt-BR": "Acabou. Volta às {time}",
+   "ru": "Исчерпано. Вернётся в {time}",
+   "id": "Habis. Kembali pukul {time}"
+  },
+  "Lasts until it resets at {time}": {
+   "zh-Hans": "够用到 {time} 重置",
+   "hi": "{time} पर रीसेट तक चलेगा",
+   "es": "Alcanza hasta que se reinicie a las {time}",
+   "ar": "يكفي حتى التجديد عند {time}",
+   "fr": "Ça tient jusqu'à la remise à zéro à {time}",
+   "bn": "{time}-এ রিসেট পর্যন্ত চলবে",
+   "pt-BR": "Dura até renovar às {time}",
+   "ru": "Хватит до сброса в {time}",
+   "id": "Cukup sampai reset pukul {time}"
+  },
+  "Resets at {time}": {
+   "zh-Hans": "{time} 重置",
+   "hi": "{time} पर रीसेट",
+   "es": "Se reinicia a las {time}",
+   "ar": "يتجدد عند {time}",
+   "fr": "Remise à zéro à {time}",
+   "bn": "{time}-এ রিসেট",
+   "pt-BR": "Renova às {time}",
+   "ru": "Сброс в {time}",
+   "id": "Reset pukul {time}"
+  },
+  "Copy receipt": {
+   "zh-Hans": "复制今日小票",
+   "hi": "रसीद कॉपी करें",
+   "es": "Copiar recibo",
+   "ar": "انسخ الإيصال",
+   "fr": "Copier le reçu",
+   "bn": "রসিদ কপি করুন",
+   "pt-BR": "Copiar recibo",
+   "ru": "Копировать чек",
+   "id": "Salin struk"
+  },
+  "Couldn't copy it": {
+   "zh-Hans": "复制失败",
+   "hi": "कॉपी नहीं हो पाया",
+   "es": "No se pudo copiar",
+   "ar": "تعذّر النسخ",
+   "fr": "Copie impossible",
+   "bn": "কপি করা গেল না",
+   "pt-BR": "Não deu para copiar",
+   "ru": "Не удалось скопировать",
+   "id": "Tidak bisa disalin"
+  },
+  "Start Claude Code in a terminal and it shows up here.": {
+   "zh-Hans": "在终端里启动 Claude Code，它就会出现在这里。",
+   "hi": "टर्मिनल में Claude Code चलाएँ, यह यहाँ दिखेगा।",
+   "es": "Inicia Claude Code en una terminal y aparecerá aquí.",
+   "ar": "شغّل Claude Code في الطرفية وسيظهر هنا.",
+   "fr": "Lancez Claude Code dans un terminal, il apparaîtra ici.",
+   "bn": "টার্মিনালে Claude Code চালু করুন, এখানে দেখা যাবে।",
+   "pt-BR": "Abra o Claude Code num terminal e ele aparece aqui.",
+   "ru": "Запустите Claude Code в терминале, и он появится здесь.",
+   "id": "Jalankan Claude Code di terminal dan ia muncul di sini."
+  },
+  "wants to run your tests": {
+   "zh-Hans": "想运行你的测试",
+   "hi": "आपके टेस्ट चलाना चाहता है",
+   "es": "quiere ejecutar tus pruebas",
+   "ar": "يريد تشغيل اختباراتك",
+   "fr": "veut lancer vos tests",
+   "bn": "আপনার টেস্ট চালাতে চায়",
+   "pt-BR": "quer rodar seus testes",
+   "ru": "хочет запустить тесты",
+   "id": "ingin menjalankan tes Anda"
+  },
+  "wants to run a command": {
+   "zh-Hans": "想执行一条命令",
+   "hi": "एक कमांड चलाना चाहता है",
+   "es": "quiere ejecutar un comando",
+   "ar": "يريد تنفيذ أمر",
+   "fr": "veut exécuter une commande",
+   "bn": "একটি কমান্ড চালাতে চায়",
+   "pt-BR": "quer executar um comando",
+   "ru": "хочет выполнить команду",
+   "id": "ingin menjalankan perintah"
+  },
+  "wants to change a file": {
+   "zh-Hans": "想修改一个文件",
+   "hi": "एक फ़ाइल बदलना चाहता है",
+   "es": "quiere cambiar un archivo",
+   "ar": "يريد تعديل ملف",
+   "fr": "veut modifier un fichier",
+   "bn": "একটি ফাইল বদলাতে চায়",
+   "pt-BR": "quer alterar um arquivo",
+   "ru": "хочет изменить файл",
+   "id": "ingin mengubah berkas"
+  },
+  "wants to read a file": {
+   "zh-Hans": "想读取一个文件",
+   "hi": "एक फ़ाइल पढ़ना चाहता है",
+   "es": "quiere leer un archivo",
+   "ar": "يريد قراءة ملف",
+   "fr": "veut lire un fichier",
+   "bn": "একটি ফাইল পড়তে চায়",
+   "pt-BR": "quer ler um arquivo",
+   "ru": "хочет прочитать файл",
+   "id": "ingin membaca berkas"
+  },
+  "wants to open a web page": {
+   "zh-Hans": "想打开一个网页",
+   "hi": "एक वेब पेज खोलना चाहता है",
+   "es": "quiere abrir una página web",
+   "ar": "يريد فتح صفحة ويب",
+   "fr": "veut ouvrir une page web",
+   "bn": "একটি ওয়েব পেজ খুলতে চায়",
+   "pt-BR": "quer abrir uma página web",
+   "ru": "хочет открыть веб-страницу",
+   "id": "ingin membuka halaman web"
+  },
+  "wants to search the web": {
+   "zh-Hans": "想搜索网页",
+   "hi": "वेब पर खोजना चाहता है",
+   "es": "quiere buscar en la web",
+   "ar": "يريد البحث في الويب",
+   "fr": "veut chercher sur le web",
+   "bn": "ওয়েবে খুঁজতে চায়",
+   "pt-BR": "quer pesquisar na web",
+   "ru": "хочет поискать в сети",
+   "id": "ingin mencari di web"
+  },
+  "wants to use {tool}": {
+   "zh-Hans": "想使用 {tool}",
+   "hi": "{tool} इस्तेमाल करना चाहता है",
+   "es": "quiere usar {tool}",
+   "ar": "يريد استخدام {tool}",
+   "fr": "veut utiliser {tool}",
+   "bn": "{tool} ব্যবহার করতে চায়",
+   "pt-BR": "quer usar {tool}",
+   "ru": "хочет использовать {tool}",
+   "id": "ingin memakai {tool}"
+  },
+  "This can delete or overwrite things. Read it first.": {
+   "zh-Hans": "这可能删除或覆盖内容，请先看清楚。",
+   "hi": "इससे चीज़ें मिट या बदल सकती हैं। पहले पढ़ लें।",
+   "es": "Esto puede borrar o sobrescribir cosas. Léelo primero.",
+   "ar": "قد يحذف هذا أشياء أو يكتب فوقها. اقرأه أولًا.",
+   "fr": "Ça peut supprimer ou écraser des choses. Lisez d'abord.",
+   "bn": "এতে জিনিস মুছে বা বদলে যেতে পারে। আগে পড়ে নিন।",
+   "pt-BR": "Isso pode apagar ou sobrescrever coisas. Leia antes.",
+   "ru": "Это может удалить или перезаписать данные. Сначала прочитайте.",
+   "id": "Ini bisa menghapus atau menimpa sesuatu. Baca dulu."
+  },
+  "Later": {
+   "zh-Hans": "稍后",
+   "hi": "बाद में",
+   "es": "Luego",
+   "ar": "لاحقًا",
+   "fr": "Plus tard",
+   "bn": "পরে",
+   "pt-BR": "Depois",
+   "ru": "Позже",
+   "id": "Nanti"
+  },
+  "waiting {time}": {
+   "zh-Hans": "已等待 {time}",
+   "hi": "{time} से इंतज़ार में",
+   "es": "esperando {time}",
+   "ar": "ينتظر منذ {time}",
+   "fr": "en attente depuis {time}",
+   "bn": "{time} ধরে অপেক্ষায়",
+   "pt-BR": "esperando há {time}",
+   "ru": "ждёт {time}",
+   "id": "menunggu {time}"
+  },
+  "That's the whole job.": {
+   "zh-Hans": "就这么简单。",
+   "hi": "बस, इतना ही काम है।",
+   "es": "Ese es todo el trabajo.",
+   "ar": "هذا كل ما في الأمر.",
+   "fr": "C'est tout le boulot.",
+   "bn": "এইটুকুই কাজ।",
+   "pt-BR": "É só isso.",
+   "ru": "Вот и вся работа.",
+   "id": "Cuma itu tugasnya."
+  },
+  "Hi! Next time it'll be Claude asking, and you press the same Y.": {
+   "zh-Hans": "嗨！下次就是 Claude 来问你，按同一个 Y 就行。",
+   "hi": "हाय! अगली बार Claude पूछेगा, और आप यही Y दबाएँगे।",
+   "es": "¡Hola! La próxima vez preguntará Claude, y pulsas la misma Y.",
+   "ar": "أهلًا! في المرة القادمة سيسألك Claude، وتضغط Y نفسها.",
+   "fr": "Salut ! La prochaine fois c'est Claude qui demandera, et ce sera le même Y.",
+   "bn": "হাই! পরের বার Claude জিজ্ঞেস করবে, আর আপনি এই Y-ই চাপবেন।",
+   "pt-BR": "Oi! Da próxima vez é o Claude que vai pedir, e você aperta o mesmo Y.",
+   "ru": "Привет! В следующий раз спросит Claude, и вы нажмёте ту же Y.",
+   "id": "Hai! Lain kali Claude yang bertanya, dan Anda tekan Y yang sama."
+  },
+  "Rude. I'll live.": {
+   "zh-Hans": "真无情。我会挺过去的。",
+   "hi": "रूखे हो। कोई नहीं।",
+   "es": "Qué borde. Sobreviviré.",
+   "ar": "يا للقسوة. سأتجاوزها.",
+   "fr": "Sympa. Je survivrai.",
+   "bn": "কী নিষ্ঠুর। সামলে নেব।",
+   "pt-BR": "Que grosseria. Eu sobrevivo.",
+   "ru": "Грубо. Переживу.",
+   "id": "Tega. Aku baik-baik saja."
+  },
+  "That's also how you tell Claude no. Press N and it doesn't run.": {
+   "zh-Hans": "拒绝 Claude 也是这样。按 N，它就不会执行。",
+   "hi": "Claude को मना भी ऐसे ही करते हैं। N दबाएँ और यह नहीं चलेगा।",
+   "es": "Así también le dices que no a Claude. Pulsa N y no se ejecuta.",
+   "ar": "هكذا ترفض طلب Claude أيضًا. اضغط N ولن يُنفّذ.",
+   "fr": "C'est aussi comme ça qu'on dit non à Claude. N, et ça ne s'exécute pas.",
+   "bn": "Claude-কে না বলাও এভাবেই। N চাপুন, এটা চলবে না।",
+   "pt-BR": "É assim que você diz não ao Claude também. Aperte N e não roda.",
+   "ru": "Так же говорят «нет» Claude. Нажмите N, и оно не выполнится.",
+   "id": "Begitu juga cara menolak Claude. Tekan N dan tidak dijalankan."
+  },
+  "wants to say hi": {
+   "zh-Hans": "想跟你打个招呼",
+   "hi": "हाय कहना चाहता है",
+   "es": "quiere saludarte",
+   "ar": "يريد أن يسلّم عليك",
+   "fr": "veut dire bonjour",
+   "bn": "হাই বলতে চায়",
+   "pt-BR": "quer dizer oi",
+   "ru": "хочет поздороваться",
+   "id": "ingin menyapa"
+  },
+  "Can I say hi?": {
+   "zh-Hans": "我能打个招呼吗？",
+   "hi": "क्या मैं हाय बोलूँ?",
+   "es": "¿Puedo saludar?",
+   "ar": "هل أسلّم عليك؟",
+   "fr": "Je peux dire bonjour ?",
+   "bn": "আমি কি হাই বলতে পারি?",
+   "pt-BR": "Posso dizer oi?",
+   "ru": "Можно поздороваться?",
+   "id": "Boleh aku menyapa?"
+  },
+  "This one is practice. Press Y or N, nothing will run.": {
+   "zh-Hans": "这次只是练习。按 Y 或 N，什么都不会执行。",
+   "hi": "यह बस अभ्यास है। Y या N दबाएँ, कुछ नहीं चलेगा।",
+   "es": "Esta es de práctica. Pulsa Y o N, no se ejecutará nada.",
+   "ar": "هذا تمرين. اضغط Y أو N، ولن يُنفّذ شيء.",
+   "fr": "Celle-ci est pour s'entraîner. Y ou N, rien ne s'exécutera.",
+   "bn": "এটা শুধু অনুশীলন। Y বা N চাপুন, কিছুই চলবে না।",
+   "pt-BR": "Esta é de treino. Aperte Y ou N, nada vai rodar.",
+   "ru": "Это тренировка. Нажмите Y или N, ничего не выполнится.",
+   "id": "Yang ini latihan. Tekan Y atau N, tidak ada yang dijalankan."
   }
  }
 }

@@ -28,7 +28,10 @@ import { refreshHookPills } from "./integrations";
 import type { ViewCommand } from "./shortcuts";
 import { LIVE_W, Live, buildLive } from "./live";
 import { buildMiniPlayer } from "./miniplayer";
-import { barIsSplit, barLyrics, buildCueBar } from "../views/home";
+import { barIsSplit, barLine, barLyrics, buildCueBar } from "../views/home";
+import { Work, moodFor } from "../core/work";
+import { takeover } from "../core/hello";
+import { agentTasks } from "../views/home-pages";
 import { CinemaPref, buildCinema } from "../views/cinema";
 import { applyMotion } from "../core/motion";
 
@@ -42,6 +45,11 @@ const BOT_OVERHANG = 40;
 function cueView(view: IslandViewName): IslandViewName {
   return view === "overview" || view === "empty" || view === "approval" ? "home" : view;
 }
+/** The open notch while a request has the whole of it (views/takeover.ts). */
+const TAKE_W = 640;
+const TAKE_H = 312;
+/** The closed notch while it says what an agent is doing. */
+const AGENT_LINE_W = 432;
 // How the island opens and closes: quick, with a little give and no long tail.
 // (The first values, 0.5 / 0.72 and 340 ms, took over a second to settle.)
 const OPEN_RESPONSE = 0.3;
@@ -85,6 +93,8 @@ export class Island {
   private mini = buildMiniPlayer();
   /** The compact width last animated to, so music starting widens it once. */
   private compactW = 0;
+  /** Whether the open notch is the takeover card, so it resizes when that changes. */
+  private taking: string | null = null;
   private countdown!: HTMLElement;
   private wakeStrip!: HTMLElement;
 
@@ -699,6 +709,8 @@ export class Island {
         h = Live.current.detail ? AGENT_CARD_H : AGENT_CARD_H - 22;
       }
     }
+    // An agent's status line needs more room than a song title does.
+    if (State.mode === "compact" && !Live.current && barLine() && !barIsSplit()) w = AGENT_LINE_W;
     const cinema = this.cinemaOn();
     if (cinema) {
       w = CINEMA_W;
@@ -706,6 +718,9 @@ export class Island {
     }
     if (State.mode === "expanded" && State.view === "question" && State.pendingApproval?.questions) {
       h = QUESTION_PICKER_H;
+    }
+    if (State.mode === "expanded" && State.view === "home" && takeover()) {
+      return { w: TAKE_W, h: TAKE_H, r: 28 };
     }
     if (State.mode === "expanded" && State.view === "home" && State.homeTall) {
       w = HOME_TALL_W;
@@ -1131,6 +1146,14 @@ export class Island {
       focusId: State.focusTask?.id,
     }));
 
+    const pending = State.pendingApproval;
+    this.engine.mood = moodFor({
+      now: Date.now(),
+      plan: State.planUsage?.fiveHour,
+      pendingCommand: pending && !pending.questions ? pending.command : null,
+      riskyUntil: Work.riskyUntil,
+      running: agentTasks().map((x) => ({ state: x.state, activity: Work.activity.get(x.id) ?? null })),
+    });
     this.engine.update(dt);
     ctx.setTransform(dpr, 0, 0, dpr, BOT_SIDE * dpr, 0);
     ctx.clearRect(-BOT_SIDE, 0, wCss, hCss);
@@ -1245,6 +1268,12 @@ export class Island {
         }
         pruneMiniBots();
       }
+    }
+
+    const taking = expanded && State.view === "home" ? takeover() : null;
+    if (taking !== this.taking) {
+      this.taking = taking;
+      if (expanded) this.animateGeometry(!taking ? false : true);
     }
 
     syncMiniBotStates(State.tasks);

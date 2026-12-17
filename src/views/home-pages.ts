@@ -108,7 +108,7 @@ export function buildMediaPage(actions: ViewActions): HomePage {
     });
   }
   // The songs saved with the heart; before there are any, what to say to Cue.
-  const hint = h("div", { class: "hm-lyr", text: tl("Say “play something calm” or “skip this song” without touching anything.") });
+  const hint = h("div", { class: "hm-lyr", text: tl("Say “next song” or “pause” without touching anything.") });
   const savedList = h("div", { class: "hm-rows hm-saved" });
   const askTitle = h("span");
   const ask = h("section", { class: "hm-tile" }, h("div", { class: "hm-th" }, askTitle), h("div", { class: "hm-tb" }, hint, savedList));
@@ -380,15 +380,6 @@ export function buildAgentsPage(actions: ViewActions): HomePage {
   const needsTitle = h("span");
   const needsHint = h("span", { class: "hm-r" });
   const needs = h("section", { class: "hm-tile" }, h("div", { class: "hm-th" }, needsTitle, needsHint), h("div", { class: "hm-tb" }, req, receipt, quiet));
-
-  // Y / N answer the waiting request while this page is up.
-  window.addEventListener("keydown", (e) => {
-    const on = State.view === "home" && State.mode === "expanded" && sessions.isConnected && sessions.parentElement?.classList.contains("on");
-    const pending = State.pendingApproval;
-    if (!on || !pending || pending.questions || e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.key.toLowerCase() === "y") actions.decide("allow");
-    else if (e.key.toLowerCase() === "n") actions.decide("deny");
-  });
 
   return {
     el: h("div", { class: "hm-pg hm-agents-pg" }, sessions, needs),
