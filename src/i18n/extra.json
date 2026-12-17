@@ -5931,83 +5931,6 @@
    "ru": "Изменено файлов: {count}",
    "id": "{count} berkas berubah"
   },
-  "Say “next song” or “pause” without touching anything.": {
-   "zh-Hans": "说“next song”或“pause”，无需动手。",
-   "hi": "बिना कुछ छुए कहें “next song” या “pause”।",
-   "es": "Di «next song» o «pause» sin tocar nada.",
-   "ar": "قل «next song» أو «pause» دون أن تلمس شيئًا.",
-   "fr": "Dites « next song » ou « pause » sans rien toucher.",
-   "bn": "কিছু না ছুঁয়ে বলুন “next song” বা “pause”।",
-   "pt-BR": "Diga “next song” ou “pause” sem tocar em nada.",
-   "ru": "Скажите «next song» или «pause», ничего не трогая.",
-   "id": "Ucapkan “next song” atau “pause” tanpa menyentuh apa pun."
-  },
-  "week {pct}%": {
-   "zh-Hans": "本周 {pct}%",
-   "hi": "हफ़्ता {pct}%",
-   "es": "semana {pct}%",
-   "ar": "الأسبوع {pct}%",
-   "fr": "semaine {pct}%",
-   "bn": "সপ্তাহ {pct}%",
-   "pt-BR": "semana {pct}%",
-   "ru": "неделя {pct}%",
-   "id": "minggu {pct}%"
-  },
-  "Shows up after Claude Code's next reply": {
-   "zh-Hans": "Claude Code 下次回复后显示",
-   "hi": "Claude Code के अगले जवाब के बाद दिखेगा",
-   "es": "Aparece tras la próxima respuesta de Claude Code",
-   "ar": "يظهر بعد رد Claude Code التالي",
-   "fr": "S'affiche après la prochaine réponse de Claude Code",
-   "bn": "Claude Code-এর পরের উত্তরের পর দেখা যাবে",
-   "pt-BR": "Aparece após a próxima resposta do Claude Code",
-   "ru": "Появится после следующего ответа Claude Code",
-   "id": "Muncul setelah balasan Claude Code berikutnya"
-  },
-  "Runs out around {time} at this pace": {
-   "zh-Hans": "按这个速度约 {time} 用完",
-   "hi": "इस रफ़्तार से लगभग {time} पर ख़त्म",
-   "es": "A este ritmo se acaba sobre las {time}",
-   "ar": "بهذا المعدل ينفد قرابة {time}",
-   "fr": "À ce rythme, épuisé vers {time}",
-   "bn": "এই গতিতে {time} নাগাদ শেষ",
-   "pt-BR": "Nesse ritmo acaba por volta das {time}",
-   "ru": "При таком темпе закончится около {time}",
-   "id": "Dengan laju ini habis sekitar {time}"
-  },
-  "Used up. Back at {time}": {
-   "zh-Hans": "已用完，{time} 恢复",
-   "hi": "ख़त्म। {time} पर वापस",
-   "es": "Agotado. Vuelve a las {time}",
-   "ar": "نفد. يعود عند {time}",
-   "fr": "Épuisé. De retour à {time}",
-   "bn": "শেষ। {time}-এ ফিরবে",
-   "pt-BR": "Acabou. Volta às {time}",
-   "ru": "Исчерпано. Вернётся в {time}",
-   "id": "Habis. Kembali pukul {time}"
-  },
-  "Lasts until it resets at {time}": {
-   "zh-Hans": "够用到 {time} 重置",
-   "hi": "{time} पर रीसेट तक चलेगा",
-   "es": "Alcanza hasta que se reinicie a las {time}",
-   "ar": "يكفي حتى التجديد عند {time}",
-   "fr": "Ça tient jusqu'à la remise à zéro à {time}",
-   "bn": "{time}-এ রিসেট পর্যন্ত চলবে",
-   "pt-BR": "Dura até renovar às {time}",
-   "ru": "Хватит до сброса в {time}",
-   "id": "Cukup sampai reset pukul {time}"
-  },
-  "Resets at {time}": {
-   "zh-Hans": "{time} 重置",
-   "hi": "{time} पर रीसेट",
-   "es": "Se reinicia a las {time}",
-   "ar": "يتجدد عند {time}",
-   "fr": "Remise à zéro à {time}",
-   "bn": "{time}-এ রিসেট",
-   "pt-BR": "Renova às {time}",
-   "ru": "Сброс в {time}",
-   "id": "Reset pukul {time}"
-  },
   "Copy receipt": {
    "zh-Hans": "复制今日小票",
    "hi": "रसीद कॉपी करें",
@@ -6029,17 +5952,6 @@
    "pt-BR": "Não deu para copiar",
    "ru": "Не удалось скопировать",
    "id": "Tidak bisa disalin"
-  },
-  "Start Claude Code in a terminal and it shows up here.": {
-   "zh-Hans": "在终端里启动 Claude Code，它就会出现在这里。",
-   "hi": "टर्मिनल में Claude Code चलाएँ, यह यहाँ दिखेगा।",
-   "es": "Inicia Claude Code en una terminal y aparecerá aquí.",
-   "ar": "شغّل Claude Code في الطرفية وسيظهر هنا.",
-   "fr": "Lancez Claude Code dans un terminal, il apparaîtra ici.",
-   "bn": "টার্মিনালে Claude Code চালু করুন, এখানে দেখা যাবে।",
-   "pt-BR": "Abra o Claude Code num terminal e ele aparece aqui.",
-   "ru": "Запустите Claude Code в терминале, и он появится здесь.",
-   "id": "Jalankan Claude Code di terminal dan ia muncul di sini."
   },
   "wants to run your tests": {
    "zh-Hans": "想运行你的测试",
@@ -6227,6 +6139,50 @@
    "pt-BR": "Esta é de treino. Aperte Y ou N, nada vai rodar.",
    "ru": "Это тренировка. Нажмите Y или N, ничего не выполнится.",
    "id": "Yang ini latihan. Tekan Y atau N, tidak ada yang dijalankan."
+  },
+  "Today": {
+   "zh-Hans": "今天",
+   "hi": "आज",
+   "es": "Hoy",
+   "ar": "اليوم",
+   "fr": "Aujourd'hui",
+   "bn": "আজ",
+   "pt-BR": "Hoje",
+   "ru": "Сегодня",
+   "id": "Hari ini"
+  },
+  "Lock the PC": {
+   "zh-Hans": "锁定电脑",
+   "hi": "पीसी लॉक करें",
+   "es": "Bloquear el PC",
+   "ar": "قفل الكمبيوتر",
+   "fr": "Verrouiller le PC",
+   "bn": "পিসি লক করুন",
+   "pt-BR": "Bloquear o PC",
+   "ru": "Заблокировать ПК",
+   "id": "Kunci PC"
+  },
+  "Say “play something calm” or “skip this song” without touching anything.": {
+   "zh-Hans": "说“放点舒缓的音乐”或“跳过这首歌”，无需动手。",
+   "hi": "बिना कुछ छुए कहें “कुछ शांत बजाओ” या “यह गाना छोड़ो”।",
+   "es": "Di «pon algo tranquilo» o «salta esta canción» sin tocar nada.",
+   "ar": "قل «شغّل شيئًا هادئًا» أو «تخطَّ هذه الأغنية» دون أن تلمس شيئًا.",
+   "fr": "Dites « mets quelque chose de calme » ou « passe cette chanson » sans rien toucher.",
+   "bn": "কিছু না ছুঁয়ে বলুন “শান্ত কিছু বাজাও” বা “এই গানটি বাদ দাও”।",
+   "pt-BR": "Diga “toque algo calmo” ou “pule esta música” sem tocar em nada.",
+   "ru": "Скажите «включи что-нибудь спокойное» или «пропусти эту песню», ничего не трогая.",
+   "id": "Ucapkan “putar sesuatu yang tenang” atau “lewati lagu ini” tanpa menyentuh apa pun."
+  },
+  "Screenshot": {
+   "zh-Hans": "截图",
+   "hi": "स्क्रीनशॉट",
+   "es": "Captura de pantalla",
+   "ar": "لقطة شاشة",
+   "fr": "Capture d'écran",
+   "bn": "স্ক্রিনশট",
+   "pt-BR": "Captura de tela",
+   "ru": "Снимок экрана",
+   "id": "Tangkapan layar"
   }
  }
 }

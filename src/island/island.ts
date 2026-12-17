@@ -28,6 +28,7 @@ import { refreshHookPills } from "./integrations";
 import type { ViewCommand } from "./shortcuts";
 import { LIVE_W, Live, buildLive } from "./live";
 import { buildMiniPlayer } from "./miniplayer";
+import { NotchPlace } from "./place";
 import { barIsSplit, barLine, barLyrics, buildCueBar } from "../views/home";
 import { Work, moodFor } from "../core/work";
 import { takeover } from "../core/hello";
@@ -97,6 +98,10 @@ export class Island {
   private taking: string | null = null;
   private countdown!: HTMLElement;
   private wakeStrip!: HTMLElement;
+  private place = new NotchPlace(() => {
+    this.applyGeometry();
+    this.ensureRunning();
+  });
 
   private header!: ViewHost;
   private views!: Map<IslandViewName, ViewHost>;
@@ -751,7 +756,7 @@ export class Island {
     this.islandEl.style.width = `${w}px`;
     this.islandEl.style.height = `${hh}px`;
     this.islandEl.style.borderRadius = `0 0 ${r}px ${r}px`;
-    this.islandEl.style.transform = `translateX(-50%)`;
+    this.islandEl.style.transform = `translateX(calc(-50% + ${this.place.shift(w)}px))`;
     // These follow the island as it resizes, so they belong here rather than in
     // the state-driven DOM sync.
     this.miniGrid.style.left = `${w - 40 - 14.5}px`;
@@ -761,7 +766,7 @@ export class Island {
 
     // Rust is told where the island is heading, once, not every frame of the way.
     const tw = this.width.target;
-    const rect = { x: (PANEL_W - tw) / 2, y: 0, w: tw, h: this.height.target };
+    const rect = { x: (PANEL_W - tw) / 2 + this.place.shift(tw), y: 0, w: tw, h: this.height.target };
     const p = this.pushedRect;
     if (Math.abs(p.x - rect.x) > 0.5 || Math.abs(p.w - rect.w) > 0.5 || Math.abs(p.h - rect.h) > 0.5) {
       this.pushedRect = rect;
@@ -773,7 +778,7 @@ export class Island {
   private islandRect(): { x: number; y: number; w: number; h: number } {
     const w = this.width.value;
     const hh = this.height.value;
-    return { x: (PANEL_W - w) / 2, y: 0, w, h: hh };
+    return { x: (PANEL_W - w) / 2 + this.place.shift(w), y: 0, w, h: hh };
   }
 
   // ── Window collapse (hidden → tiny wake strip, zero polling) ────────────────
@@ -811,13 +816,27 @@ export class Island {
         return;
       }
       if (State.mode !== "expanded") {
-        this.fsm.click();
+        // The closed notch opens on release, so a press can become a drag.
+        if (e.button !== 0) this.fsm.click();
         return;
       }
       if (this.isBotHit(e.clientX, e.clientY)) {
         this.cancelBotHover();
         this.engine.slap();
       }
+    });
+
+    this.place.attach(this.islandEl, {
+      width: () => this.width.value,
+      // Closed, all of it is a handle. Open, the top row around the tabs is.
+      canStart: (e) => {
+        const el = e.target as Element;
+        if (el.closest("button, input, textarea, select, a, [contenteditable]")) return false;
+        return State.mode !== "expanded" || (State.view === "home" && e.clientY < 46);
+      },
+      click: () => {
+        if (State.mode !== "expanded" && !this.cinemaToggleHit(this.place.downX, this.place.downY)) this.fsm.click();
+      },
     });
 
     // Only keys typed into the island itself land here, never Escape typed in

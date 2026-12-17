@@ -108,7 +108,7 @@ export function buildMediaPage(actions: ViewActions): HomePage {
     });
   }
   // The songs saved with the heart; before there are any, what to say to Cue.
-  const hint = h("div", { class: "hm-lyr", text: tl("Say “next song” or “pause” without touching anything.") });
+  const hint = h("div", { class: "hm-lyr", text: tl("Say “play something calm” or “skip this song” without touching anything.") });
   const savedList = h("div", { class: "hm-rows hm-saved" });
   const askTitle = h("span");
   const ask = h("section", { class: "hm-tile" }, h("div", { class: "hm-th" }, askTitle), h("div", { class: "hm-tb" }, hint, savedList));

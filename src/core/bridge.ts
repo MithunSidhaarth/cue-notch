@@ -55,6 +55,9 @@ export const Bridge = {
 
   reposition: () => call<void>("reposition"),
 
+  /** Slides the window along the top of the screen: [offset applied, display width]. */
+  setNotchOffset: (offset: number) => call<[number, number]>("set_notch_offset", { offset }),
+
   /** Displays the island can be pinned to: `key` is what `settings.screen` stores. */
   listMonitors: () => call<{ key: string; label: string }[]>("list_monitors"),
 

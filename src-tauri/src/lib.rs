@@ -195,6 +195,14 @@ fn focus_window(app: AppHandle, focused: bool) {
     }
 }
 
+/// The notch was dragged along the top of the screen.
+#[tauri::command]
+fn set_notch_offset(app: AppHandle, shared: State<Shared>, offset: f64) -> (f64, f64) {
+    let pref = shared.settings.lock().unwrap().screen.clone();
+    let collapsed = shared.gate.collapsed.load(Ordering::Relaxed);
+    island::set_offset(&app, &pref, collapsed, offset)
+}
+
 #[tauri::command]
 fn reposition(app: AppHandle, shared: State<Shared>) {
     let pref = shared.settings.lock().unwrap().screen.clone();
@@ -697,6 +705,7 @@ pub fn run() {
             set_island_rect,
             focus_window,
             reposition,
+            set_notch_offset,
             list_monitors,
             open_url,
             open_in_vscode,

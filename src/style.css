@@ -78,7 +78,8 @@ body {
   position: absolute;
   top: 0;
   left: 50%;
-  background: #000;
+  /* Smoked glass: the desktop shows through the notch. */
+  background: rgba(8, 9, 12, 0.78);
   border-radius: 0 0 14px 14px;
   box-shadow: var(--shadow-notch), inset 0 0 0 var(--hair, 1px) var(--edge);
   overflow: visible;
@@ -3635,29 +3636,10 @@ html[data-dir="rtl"] #views :is(.bubble, .reply .md-p, .reply .md-h, .reply .md-
 .hm-bar.doing .hm-doing { display: block; min-width: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
 .hm-bar.doing .hm-eq { display: none; }
 
-/* Home: the agents big, the plan and the music beside them. */
-.hm-grid { grid-template-columns: 1.75fr 1fr; grid-template-rows: 1fr auto; }
-.hm-agents { grid-column: auto; grid-row: span 2; }
-.hm-agents .hm-tb { display: flex; flex-direction: column; min-height: 0; }
-.hm-empty { font: 600 18px var(--hm-disp); margin: 8px 0 6px; }
-.hm-day { margin-top: auto; display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--hm-line); font-size: 12px; color: var(--hm-ink2); }
+/* Today's receipt, in the Agents tile while nothing is running. */
+.hm-day { margin-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--hm-ink2); }
 .hm-day .hm-ell { flex: 1; min-width: 0; }
-.hm .hm-day .hm-btn { align-self: center; height: 26px; }
-.hm-appr + .hm-day { margin-top: 10px; }
-.hm-plan { background: linear-gradient(135deg, var(--hm-accent-soft), transparent 60%), var(--hm-tile); }
-.hm-plan .hm-tb { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
-.hm-plan-pct { font: 600 64px/1 var(--hm-disp); font-variant-numeric: tabular-nums; }
-.hm-plan.none .hm-plan-pct { color: var(--hm-mute); }
-.hm-plan-bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
-.hm-plan-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--hm-accent); transition: width 300ms ease; }
-.hm-plan.hot .hm-plan-bar i { background: var(--hm-bad); }
-.hm-grid .hm-media { grid-row: auto; grid-template-rows: none; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px; }
-.hm-grid .hm-media .hm-cover { width: 84px; height: 84px; }
-.hm-grid .hm-media .hm-trk { margin-top: 0; font-size: 13.5px; }
-.hm-grid .hm-media .hm-ctrl { margin-top: 4px; }
-.hm .hm-grid .hm-media .hm-ctrl .hm-pp { width: 32px; height: 32px; }
-.hm-focus-pg { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; }
-.hm-focus-pg .hm-cue { grid-column: span 2; }
+.hm .hm-day .hm-btn { align-self: center; height: 24px; }
 
 /* A request, or Tock's first hello, has the whole notch. */
 .hm-take { display: none; }
