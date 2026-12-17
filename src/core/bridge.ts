@@ -172,6 +172,9 @@ export const Bridge = {
   /** Opens the configured n8n instance in the browser. */
   openN8n: () => call<void>("open_n8n"),
 
+  /** The release GitHub calls the latest, when it is newer than this build (updates.rs). */
+  checkForUpdate: () => call<{ version: string; url: string } | null>("check_for_update"),
+
   /** Tray → Pause. Stops the integration pollers, not just the island. */
   setPaused: (paused: boolean) => call<void>("set_paused", { paused }),
 

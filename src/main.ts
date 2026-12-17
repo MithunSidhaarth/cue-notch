@@ -9,7 +9,7 @@ import { registerHookHandlers } from "./island/hooks";
 import { registerIntegrationHandlers, refreshConfigured } from "./island/integrations";
 import { registerShortcutHandlers } from "./island/shortcuts";
 import { applySpotify, registerSpotifyHandlers } from "./island/spotify";
-import { registerLiveHandlers } from "./island/live";
+import { registerLiveHandlers, notice } from "./island/live";
 import { registerV1 } from "./island/v1";
 import { registerExtras } from "./views/extras";
 import { registerVoice } from "./voice/voice";
@@ -17,11 +17,22 @@ import { setCueFace } from "./voice/eleven";
 import { isMusicPill } from "./core/spotify";
 import { Recap } from "./recap/recap";
 import { Hello } from "./core/hello";
-import { onLanguageChange, resolveLanguage, setLanguage, systemLanguages } from "./i18n/i18n";
+import { onLanguageChange, resolveLanguage, setLanguage, systemLanguages, t } from "./i18n/i18n";
 
 /** Shows the language Settings asks for ("" = the system's, when Cue has it). */
 function applyLanguage() {
   setLanguage(resolveLanguage(State.settings.language, systemLanguages()));
+}
+
+/** Whether this version's notice was already shown (kept across restarts). */
+function told(version: string, set = false): boolean {
+  const key = `cue-update-told-${version}`;
+  try {
+    if (set) localStorage.setItem(key, "1");
+    return localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
 }
 
 async function main() {
@@ -136,6 +147,21 @@ async function main() {
   await onEvent<null>("recap-check", checkRecap);
 
   island.launch();
+
+  // "A newer Cue is out": a minute after start, then twice a day. Said once per
+  // version; a click opens the download page.
+  const askForUpdate = async () => {
+    if (State.settings.plus?.updateCheck === false || State.paused) return;
+    const found = await Bridge.checkForUpdate();
+    if (!found || told(found.version)) return;
+    told(found.version, true);
+    notice(t("Cue {version} is out. Click to download.", { version: found.version }), {
+      onClick: () => void Bridge.openUrl(found.url),
+      ms: 12000,
+    });
+  };
+  window.setTimeout(() => void askForUpdate(), 60_000);
+  window.setInterval(() => void askForUpdate(), 12 * 60 * 60_000);
 
   // In a plain browser there is no wake strip behind the cursor: make the whole
   // page wake the island so the visuals can be checked with `npm run dev`.

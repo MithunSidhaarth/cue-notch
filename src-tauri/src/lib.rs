@@ -45,6 +45,7 @@ mod voice;
 #[cfg(windows)]
 mod eleven;
 mod tray;
+mod updates;
 mod v1;
 #[cfg(windows)]
 mod webview_drop;
@@ -748,6 +749,7 @@ pub fn run() {
             open_n8n,
             open_settings_window,
             set_paused,
+            updates::check_for_update,
             shortcuts_status,
             shortcuts_suspend,
             recap::recap_history,
