@@ -181,6 +181,8 @@ export interface PlusPrefs {
   lyrics: boolean;
   /** Lyrics with the music, fetched from LRCLIB, are switched off. */
   lyricsHidden: boolean;
+  /** Cue asks GitHub whether a newer version is out, and says so. */
+  updateCheck: boolean;
 }
 
 /** The on/off ones, for the toggles in Settings. */
@@ -190,7 +192,7 @@ export const DEFAULT_PLUS: PlusPrefs = {
   volumeHud: true, brightnessHud: true, batteryAlerts: true, clipboardHistory: true, alwaysVisible: false,
   icloudBridge: false, shareCopiesToIphone: false, pushOnlyWhenAway: true, notifications: false,
   voice: false, wakeWord: "Cue", voiceLanguage: "", speakAnswers: true, voiceName: "",
-  eleven: false, elevenAgent: "", motion: "", lyrics: false, lyricsHidden: false,
+  eleven: false, elevenAgent: "", motion: "", lyrics: false, lyricsHidden: false, updateCheck: true,
 };
 
 export const DEFAULT_SETTINGS: Settings = {

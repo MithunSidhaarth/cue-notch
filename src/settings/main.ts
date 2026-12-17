@@ -1012,6 +1012,7 @@ function islandExtrasSection(): HTMLElement {
     ...item("volumeHud", N_("Volume"), N_("The volume keys show the level in the island instead of Windows' popup.")),
     ...item("brightnessHud", N_("Brightness"), N_("The island shows the brightness when it changes.")),
     ...item("batteryAlerts", N_("Battery"), N_("Plugged in, unplugged, and a word at 20 % and 10 % left.")),
+    ...item("updateCheck", N_("Update notice"), N_("Cue asks GitHub once at start and twice a day whether a newer version is out, and tells you in the island. Nothing about you is sent.")),
     ...item("clipboardHistory", N_("Clipboard history"), N_("The last texts you copied, on the Shelf pill. Kept in memory only, never on disk; what password managers copy is never kept.")),
   );
 }

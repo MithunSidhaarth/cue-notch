@@ -107,6 +107,8 @@ pub struct PlusPrefs {
     pub lyrics: bool,
     /// Lyrics are shown with the music (moments.rs asks LRCLIB) unless this is on.
     pub lyrics_hidden: bool,
+    /// Cue asks GitHub whether a newer version is out, and says so (updates.rs).
+    pub update_check: bool,
 }
 
 impl Default for PlusPrefs {
@@ -127,6 +129,7 @@ impl Default for PlusPrefs {
             motion: String::new(),
             lyrics: false,
             lyrics_hidden: false,
+            update_check: true,
         }
     }
 }
@@ -437,7 +440,7 @@ mod tests {
   "shortcuts": { "openChat": { "keys": "Ctrl+Shift+K", "enabled": false } },
   "pillColors": { "integration_claude": "#2DD4BF" },
   "language": "pt-BR",
-  "plus": { "volumeHud": false, "brightnessHud": false, "batteryAlerts": false, "clipboardHistory": false, "alwaysVisible": true, "icloudBridge": true, "shareCopiesToIphone": true, "pushOnlyWhenAway": false, "notifications": true, "voice": true, "wakeWord": "Jarvis", "voiceLanguage": "en-GB", "speakAnswers": false, "voiceName": "Microsoft Hazel", "eleven": true, "elevenAgent": "agent_x", "motion": "full", "lyrics": true, "lyricsHidden": true }
+  "plus": { "volumeHud": false, "brightnessHud": false, "batteryAlerts": false, "clipboardHistory": false, "alwaysVisible": true, "icloudBridge": true, "shareCopiesToIphone": true, "pushOnlyWhenAway": false, "notifications": true, "voice": true, "wakeWord": "Jarvis", "voiceLanguage": "en-GB", "speakAnswers": false, "voiceName": "Microsoft Hazel", "eleven": true, "elevenAgent": "agent_x", "motion": "full", "lyrics": true, "lyricsHidden": true, "updateCheck": false }
 }"##;
 
     fn custom() -> Value {

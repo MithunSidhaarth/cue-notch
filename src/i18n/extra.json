@@ -7173,6 +7173,39 @@
    "pt-BR": "Sem letra para esta música",
    "ru": "У этой песни нет текста",
    "id": "Tidak ada lirik untuk lagu ini"
+  },
+  "Cue {version} is out. Click to download.": {
+   "zh-Hans": "Cue {version} 已发布。点击下载。",
+   "hi": "Cue {version} आ गया है। डाउनलोड के लिए क्लिक करें।",
+   "es": "Cue {version} ya está disponible. Haz clic para descargar.",
+   "ar": "صدر Cue {version}. انقر للتنزيل.",
+   "fr": "Cue {version} est disponible. Cliquez pour télécharger.",
+   "bn": "Cue {version} এসেছে। ডাউনলোড করতে ক্লিক করুন।",
+   "pt-BR": "O Cue {version} já saiu. Clique para baixar.",
+   "ru": "Вышел Cue {version}. Нажмите, чтобы скачать.",
+   "id": "Cue {version} sudah rilis. Klik untuk mengunduh."
+  },
+  "Update notice": {
+   "zh-Hans": "更新提醒",
+   "hi": "अपडेट सूचना",
+   "es": "Aviso de actualización",
+   "ar": "إشعار التحديث",
+   "fr": "Avis de mise à jour",
+   "bn": "আপডেটের বিজ্ঞপ্তি",
+   "pt-BR": "Aviso de atualização",
+   "ru": "Уведомление об обновлении",
+   "id": "Pemberitahuan pembaruan"
+  },
+  "Cue asks GitHub once at start and twice a day whether a newer version is out, and tells you in the island. Nothing about you is sent.": {
+   "zh-Hans": "Cue 会在启动时以及每天两次向 GitHub 查询是否有新版本，并在灵动岛中告诉你。不会发送任何关于你的信息。",
+   "hi": "Cue शुरू होने पर और दिन में दो बार GitHub से पूछता है कि नया संस्करण आया है या नहीं, और आइलैंड में बताता है। आपके बारे में कुछ नहीं भेजा जाता।",
+   "es": "Cue pregunta a GitHub al iniciar y dos veces al día si hay una versión más nueva y te lo dice en la isla. No se envía nada sobre ti.",
+   "ar": "يسأل Cue موقع GitHub عند التشغيل ومرتين يوميًا عمّا إذا كان هناك إصدار أحدث، ويخبرك في الجزيرة. لا يُرسل أي شيء عنك.",
+   "fr": "Cue demande à GitHub au démarrage et deux fois par jour si une version plus récente existe, et vous le dit dans l'île. Rien sur vous n'est envoyé.",
+   "bn": "Cue চালুর সময় এবং দিনে দুবার GitHub-কে জিজ্ঞেস করে নতুন সংস্করণ এসেছে কি না, আর আইল্যান্ডে জানায়। আপনার সম্পর্কে কিছুই পাঠানো হয় না।",
+   "pt-BR": "O Cue pergunta ao GitHub ao iniciar e duas vezes por dia se há uma versão mais nova e avisa na ilha. Nada sobre você é enviado.",
+   "ru": "Cue спрашивает GitHub при запуске и дважды в день, вышла ли новая версия, и сообщает об этом в острове. Ничего о вас не отправляется.",
+   "id": "Cue bertanya ke GitHub saat mulai dan dua kali sehari apakah ada versi lebih baru, lalu memberitahumu di pulau. Tidak ada data tentangmu yang dikirim."
   }
  }
 }
