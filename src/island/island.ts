@@ -1,6 +1,7 @@
 // The island: DOM shell, sizing animation, Cue placement, mouse handling.
 // Mirrors IslandRootView.swift + IslandWindowController.swift.
 
+import { Yours } from "../core/yours";
 import { Ease, Tracked, Spring, clamp } from "../core/anim";
 import { Bridge, IS_TAURI, onDragDrop } from "../core/bridge";
 import {
@@ -28,7 +29,11 @@ import { refreshHookPills } from "./integrations";
 import type { ViewCommand } from "./shortcuts";
 import { LIVE_W, Live, buildLive } from "./live";
 import { buildMiniPlayer } from "./miniplayer";
-import { barIsSplit, barLyrics, buildCueBar } from "../views/home";
+import { NotchPlace } from "./place";
+import { barIsSplit, barLine, barLyrics, barSung, buildCueBar } from "../views/home";
+import { Work, moodFor } from "../core/work";
+import { takeover } from "../core/hello";
+import { agentTasks } from "../views/home-pages";
 import { CinemaPref, buildCinema } from "../views/cinema";
 import { applyMotion } from "../core/motion";
 
@@ -42,6 +47,11 @@ const BOT_OVERHANG = 40;
 function cueView(view: IslandViewName): IslandViewName {
   return view === "overview" || view === "empty" || view === "approval" ? "home" : view;
 }
+/** The open notch while a request has the whole of it (views/takeover.ts). */
+const TAKE_W = 640;
+const TAKE_H = 312;
+/** The closed notch while it says what an agent is doing. */
+const AGENT_LINE_W = 432;
 // How the island opens and closes: quick, with a little give and no long tail.
 // (The first values, 0.5 / 0.72 and 340 ms, took over a second to settle.)
 const OPEN_RESPONSE = 0.3;
@@ -85,8 +95,14 @@ export class Island {
   private mini = buildMiniPlayer();
   /** The compact width last animated to, so music starting widens it once. */
   private compactW = 0;
+  /** Whether the open notch is the takeover card, so it resizes when that changes. */
+  private taking: string | null = null;
   private countdown!: HTMLElement;
   private wakeStrip!: HTMLElement;
+  private place = new NotchPlace(() => {
+    this.applyGeometry();
+    this.ensureRunning();
+  });
 
   private header!: ViewHost;
   private views!: Map<IslandViewName, ViewHost>;
@@ -699,6 +715,10 @@ export class Island {
         h = Live.current.detail ? AGENT_CARD_H : AGENT_CARD_H - 22;
       }
     }
+    // An agent's status line needs more room than a song title does.
+    if (State.mode === "compact" && !Live.current && barLine() && !barIsSplit()) w = AGENT_LINE_W;
+    // A lyric line: as wide as the words being sung.
+    if (State.mode === "compact" && !Live.current && !barLine() && !barIsSplit() && barSung()) w = barSung();
     const cinema = this.cinemaOn();
     if (cinema) {
       w = CINEMA_W;
@@ -706,6 +726,9 @@ export class Island {
     }
     if (State.mode === "expanded" && State.view === "question" && State.pendingApproval?.questions) {
       h = QUESTION_PICKER_H;
+    }
+    if (State.mode === "expanded" && State.view === "home" && takeover()) {
+      return { w: TAKE_W, h: TAKE_H, r: 28 };
     }
     if (State.mode === "expanded" && State.view === "home" && State.homeTall) {
       w = HOME_TALL_W;
@@ -736,7 +759,7 @@ export class Island {
     this.islandEl.style.width = `${w}px`;
     this.islandEl.style.height = `${hh}px`;
     this.islandEl.style.borderRadius = `0 0 ${r}px ${r}px`;
-    this.islandEl.style.transform = `translateX(-50%)`;
+    this.islandEl.style.transform = `translateX(calc(-50% + ${this.place.shift(w)}px))`;
     // These follow the island as it resizes, so they belong here rather than in
     // the state-driven DOM sync.
     this.miniGrid.style.left = `${w - 40 - 14.5}px`;
@@ -746,7 +769,7 @@ export class Island {
 
     // Rust is told where the island is heading, once, not every frame of the way.
     const tw = this.width.target;
-    const rect = { x: (PANEL_W - tw) / 2, y: 0, w: tw, h: this.height.target };
+    const rect = { x: (PANEL_W - tw) / 2 + this.place.shift(tw), y: 0, w: tw, h: this.height.target };
     const p = this.pushedRect;
     if (Math.abs(p.x - rect.x) > 0.5 || Math.abs(p.w - rect.w) > 0.5 || Math.abs(p.h - rect.h) > 0.5) {
       this.pushedRect = rect;
@@ -758,7 +781,7 @@ export class Island {
   private islandRect(): { x: number; y: number; w: number; h: number } {
     const w = this.width.value;
     const hh = this.height.value;
-    return { x: (PANEL_W - w) / 2, y: 0, w, h: hh };
+    return { x: (PANEL_W - w) / 2 + this.place.shift(w), y: 0, w, h: hh };
   }
 
   // ── Window collapse (hidden → tiny wake strip, zero polling) ────────────────
@@ -796,13 +819,27 @@ export class Island {
         return;
       }
       if (State.mode !== "expanded") {
-        this.fsm.click();
+        // The closed notch opens on release, so a press can become a drag.
+        if (e.button !== 0) this.fsm.click();
         return;
       }
       if (this.isBotHit(e.clientX, e.clientY)) {
         this.cancelBotHover();
         this.engine.slap();
       }
+    });
+
+    this.place.attach(this.islandEl, {
+      width: () => this.width.value,
+      // Closed, all of it is a handle. Open, the top row around the tabs is.
+      canStart: (e) => {
+        const el = e.target as Element;
+        if (el.closest("button, input, textarea, select, a, [contenteditable]")) return false;
+        return State.mode !== "expanded" || (State.view === "home" && e.clientY < 46);
+      },
+      click: () => {
+        if (State.mode !== "expanded" && !this.cinemaToggleHit(this.place.downX, this.place.downY)) this.fsm.click();
+      },
     });
 
     // Only keys typed into the island itself land here, never Escape typed in
@@ -1107,8 +1144,8 @@ export class Island {
     const ctx = this.botCanvas.getContext("2d");
     if (!ctx) return;
 
-    // Tock is amber: there are no pills left to take a colour from.
-    this.engine.bodyColor = null;
+    // Tock is amber, or the colour picked in Make it yours.
+    this.engine.bodyColor = Yours.rgb;
     this.engine.particleOverhang = BOT_OVERHANG;
     this.engine.lookX = this.lookX();
     this.engine.lookY = this.lookY();
@@ -1131,6 +1168,14 @@ export class Island {
       focusId: State.focusTask?.id,
     }));
 
+    const pending = State.pendingApproval;
+    this.engine.mood = moodFor({
+      now: Date.now(),
+      plan: State.planUsage?.fiveHour,
+      pendingCommand: pending && !pending.questions ? pending.command : null,
+      riskyUntil: Work.riskyUntil,
+      running: agentTasks().map((x) => ({ state: x.state, activity: Work.activity.get(x.id) ?? null })),
+    });
     this.engine.update(dt);
     ctx.setTransform(dpr, 0, 0, dpr, BOT_SIDE * dpr, 0);
     ctx.clearRect(-BOT_SIDE, 0, wCss, hCss);
@@ -1222,7 +1267,7 @@ export class Island {
     const showMini = false;
     this.mini.sync(showMini);
     // Lyrics being sung: the closed notch stays out while the song plays.
-    this.fsm.keepOpen = barLyrics() && Spotify.state.playing && !CinemaPref.mini;
+    this.fsm.keepOpen = Spotify.state.playing && ((barLyrics() && !CinemaPref.mini) || barSung() > 0);
     if (State.mode === "compact") {
       const { w, h } = this.targetSize();
       if (w + h * 10000 !== this.compactW) {
@@ -1245,6 +1290,12 @@ export class Island {
         }
         pruneMiniBots();
       }
+    }
+
+    const taking = expanded && State.view === "home" ? takeover() : null;
+    if (taking !== this.taking) {
+      this.taking = taking;
+      if (expanded) this.animateGeometry(!taking ? false : true);
     }
 
     syncMiniBotStates(State.tasks);

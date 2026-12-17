@@ -103,8 +103,10 @@ pub struct PlusPrefs {
     /// "" follows Windows' animation switch, "full" always animates, "reduced"
     /// never. Kept as it comes; the page reads anything else as "".
     pub motion: String,
-    /// The lyric line under the track (moments.rs asks LRCLIB while it is on).
+    /// Unused since 1.0 (it was off by default); kept so older files read the same.
     pub lyrics: bool,
+    /// Lyrics are shown with the music (moments.rs asks LRCLIB) unless this is on.
+    pub lyrics_hidden: bool,
 }
 
 impl Default for PlusPrefs {
@@ -124,6 +126,7 @@ impl Default for PlusPrefs {
             eleven_agent: String::new(),
             motion: String::new(),
             lyrics: false,
+            lyrics_hidden: false,
         }
     }
 }
@@ -434,7 +437,7 @@ mod tests {
   "shortcuts": { "openChat": { "keys": "Ctrl+Shift+K", "enabled": false } },
   "pillColors": { "integration_claude": "#2DD4BF" },
   "language": "pt-BR",
-  "plus": { "volumeHud": false, "brightnessHud": false, "batteryAlerts": false, "clipboardHistory": false, "alwaysVisible": true, "icloudBridge": true, "shareCopiesToIphone": true, "pushOnlyWhenAway": false, "notifications": true, "voice": true, "wakeWord": "Jarvis", "voiceLanguage": "en-GB", "speakAnswers": false, "voiceName": "Microsoft Hazel", "eleven": true, "elevenAgent": "agent_x", "motion": "full", "lyrics": true }
+  "plus": { "volumeHud": false, "brightnessHud": false, "batteryAlerts": false, "clipboardHistory": false, "alwaysVisible": true, "icloudBridge": true, "shareCopiesToIphone": true, "pushOnlyWhenAway": false, "notifications": true, "voice": true, "wakeWord": "Jarvis", "voiceLanguage": "en-GB", "speakAnswers": false, "voiceName": "Microsoft Hazel", "eleven": true, "elevenAgent": "agent_x", "motion": "full", "lyrics": true, "lyricsHidden": true }
 }"##;
 
     fn custom() -> Value {

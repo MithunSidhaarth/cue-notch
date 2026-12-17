@@ -45,6 +45,7 @@ mod voice;
 #[cfg(windows)]
 mod eleven;
 mod tray;
+mod v1;
 #[cfg(windows)]
 mod webview_drop;
 
@@ -193,6 +194,14 @@ fn focus_window(app: AppHandle, focused: bool) {
     if focused {
         let _ = win.set_focus();
     }
+}
+
+/// The notch was dragged along the top of the screen.
+#[tauri::command]
+fn set_notch_offset(app: AppHandle, shared: State<Shared>, offset: f64) -> (f64, f64) {
+    let pref = shared.settings.lock().unwrap().screen.clone();
+    let collapsed = shared.gate.collapsed.load(Ordering::Relaxed);
+    island::set_offset(&app, &pref, collapsed, offset)
 }
 
 #[tauri::command]
@@ -697,6 +706,12 @@ pub fn run() {
             set_island_rect,
             focus_window,
             reposition,
+            set_notch_offset,
+            v1::ocr_snip,
+            v1::calendar_ics,
+            v1::downloads_watch,
+            v1::download_open,
+            v1::save_made_file,
             list_monitors,
             open_url,
             open_in_vscode,
@@ -841,6 +856,8 @@ pub fn run() {
             hooks::ensure_hook_exe(&handle);
             pipe::start(handle.clone());
             integrations::start(handle.clone());
+            v1::remember(&handle);
+            v1::start(handle.clone());
             spotify::sync(&handle, &loaded.active_integrations);
             #[cfg(windows)]
             sysevents::start(&handle, &loaded.plus);

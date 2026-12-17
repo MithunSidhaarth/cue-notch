@@ -55,6 +55,9 @@ export const Bridge = {
 
   reposition: () => call<void>("reposition"),
 
+  /** Slides the window along the top of the screen: [offset applied, display width]. */
+  setNotchOffset: (offset: number) => call<[number, number]>("set_notch_offset", { offset }),
+
   /** Displays the island can be pinned to: `key` is what `settings.screen` stores. */
   listMonitors: () => call<{ key: string; label: string }[]>("list_monitors"),
 
@@ -236,6 +239,17 @@ export const Bridge = {
   systemStatus: () => call<{ volume: number | null; brightness: number | null; battery: number | null; charging: boolean | null }>("system_status"),
   setSystemVolume: (volume: number) => call<boolean>("set_system_volume", { volume }),
   setBrightness: (percent: number) => call<void>("set_brightness", { percent }),
+  /** Draw a box on the screen, get the words in it. Throws "cancelled", "empty", "no-ocr", "busy" or "failed". */
+  ocrSnip: () => callOrThrow<string>("ocr_snip"),
+  /** The saved calendar link's contents, or null when there is no link. */
+  calendarIcs: () => (IS_TAURI ? callOrThrow<string | null>("calendar_ics") : Promise.resolve(null)),
+  /** Whether finished downloads are announced. */
+  downloadsWatch: (on: boolean) => call<void>("downloads_watch", { on }),
+  /** Opens a finished download by the id its event carried, or shows it in its folder. */
+  downloadOpen: (id: number, reveal: boolean) => call<void>("download_open", { id, reveal }),
+  /** Saves a file Cue made into Downloads and shows it there. Resolves to the name it got. */
+  saveMadeFile: (name: string, bytes: Uint8Array) =>
+    invoke<string>("save_made_file", bytes, { headers: { "x-file-name": encodeURIComponent(name) } }),
   /** Windows' snipping overlay. */
   screenSnip: () => call<void>("screen_snip"),
   /** Every app playing or paused on this PC, and showing one of them in the player. */

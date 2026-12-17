@@ -28,6 +28,8 @@ export interface LiveEvent {
   muted: boolean;
   charging: boolean;
   text: string;
+  /** What a click on the card does. */
+  onClick?: () => void;
   /** An agent's card: its heading, and a line of facts under the text. */
   title?: string;
   detail?: string;
@@ -114,7 +116,18 @@ export interface ToastEvent {
   body: string;
 }
 
+let noticeHost: LiveHost | null = null;
+
+/** A short card from Cue itself: a download, earbuds, the next class. */
+export function notice(text: string, opts: { onClick?: () => void; ms?: number } = {}) {
+  if (!noticeHost) return;
+  // A ringing call is not talked over.
+  if (Live.current?.kind === "call") return;
+  showLive(noticeHost, { kind: "app", level: null, muted: false, charging: false, text, onClick: opts.onClick }, opts.ms);
+}
+
 export function registerLiveHandlers(host: LiveHost) {
+  noticeHost = host;
   void onEvent<LiveEvent>("live", (e) => {
     // The phone telling its battery through the bridge: kept for the Phone page.
     const battery = e.kind === "phone" ? phoneBattery(e.text) : null;
@@ -273,7 +286,8 @@ export function buildLive(): { el: HTMLElement; sync(expanded: boolean): void } 
         // A call opens Phone Link, where it is answered or declined.
         el.title = e.text;
         // A conversation with Cue: a click on the card ends it.
-        el.onclick = e.kind === "voice" ? () => onVoiceClick?.() : null;
+        el.onclick = e.kind === "voice" ? () => onVoiceClick?.() : (e.onClick ?? null);
+        el.classList.toggle("tap", !!e.onClick);
         return;
       }
       if (e.kind === "phone") {

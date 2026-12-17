@@ -17,6 +17,7 @@ import type { Island } from "./island";
 import { parseClaudePlan, restorePlanUsage } from "../core/plan";
 import { setClaudePlanUsage, storedClaudePlanUsage } from "../views/usage";
 import { N_, t, tn } from "../i18n/i18n";
+import { Work, classify } from "../core/work";
 
 const CLAUDE_ID = "integration_claude";
 const CURSOR_ID = "agent_cursor";
@@ -361,6 +362,7 @@ function handleHook(island: Island, payload: HookPayload) {
       clearFinalLine(agentId);
       State.updateTask(agentId, "thinking");
       Receipts.started.set(agentId, Date.now());
+      Work.clear(agentId);
       // The field is `prompt`; reading `message` meant this step was always blank.
       const asked = payload.prompt ?? payload.message;
       if (asked) State.appendStep(agentId, asked.slice(0, 60));
@@ -375,6 +377,7 @@ function handleHook(island: Island, payload: HookPayload) {
       State.updateTask(agentId, "working");
       const tool = payload.tool_name ?? "Tool";
       State.appendStep(agentId, stepLabel(tool, payload.tool_input ?? {}));
+      Work.note(agentId, tool, payload.tool_input ?? {});
       surface("overview", false);
       break;
     }
@@ -393,12 +396,16 @@ function handleHook(island: Island, payload: HookPayload) {
       }
       State.updateTask(agentId, "working");
       recordDiff(agentId, payload);
+      // The tests passed: Tock can breathe again, and is a little smug about it.
+      if (classify(payload.tool_name ?? "", payload.tool_input ?? {}) === "tests") island.emote("proud");
+      Work.clear(agentId);
       break;
 
     case "PostToolUseFailure":
       supersedeStop();
       State.updateTask(agentId, "working");
       State.appendStep(agentId, t("⚠ failed"));
+      Work.clear(agentId);
       break;
 
     case "Notification": {
@@ -549,6 +556,9 @@ function handleHook(island: Island, payload: HookPayload) {
         pillId: agentId,
         tool,
         command: approvalTarget(tool, input),
+        ...(typeof input.description === "string" && input.description.trim()
+          ? { note: toOneLine(input.description).slice(0, 160) }
+          : {}),
         ...(questions ? { questions } : {}),
       });
       // The relay's short ack window closes in 800 ms; everything below this

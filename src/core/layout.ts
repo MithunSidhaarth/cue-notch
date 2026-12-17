@@ -110,7 +110,7 @@ export const VIEW_LAYOUTS: Record<IslandViewName, ViewLayout> = {
   // to the shared image.
   recap: { height: 184, botX: 62, botY: null, botDiameter: 58, agentMode: "column" },
   // Tock sits in the top bar, as in the compact island.
-  home: { height: 448, botX: 34, botY: 20, botDiameter: 26, agentMode: "none" },
+  home: { height: 500, botX: 34, botY: 20, botDiameter: 26, agentMode: "none" },
   focus: { height: 160, botX: 60, botY: null, botDiameter: 50, agentMode: "none" },
   todo: { height: 160, botX: 60, botY: null, botDiameter: 50, agentMode: "none" },
   inbox: { height: 160, botX: 60, botY: null, botDiameter: 50, agentMode: "none" },

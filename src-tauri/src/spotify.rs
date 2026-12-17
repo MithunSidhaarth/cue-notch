@@ -98,6 +98,90 @@ pub fn short_title(raw: &str) -> String {
     if result.is_empty() { raw.to_string() } else { result.to_string() }
 }
 
+/// Song and artist of a video playing in a browser. YouTube puts
+/// "Artist - Song (Official Video)" in the title and the channel ("DrakeVEVO")
+/// where the artist goes, so `short_title` alone would keep the artist and
+/// throw the song away. None when the title is not of that shape.
+pub fn video_parts(title: &str, channel: &str) -> Option<(String, String)> {
+    if let Some(artist) = channel.trim().strip_suffix(" - Topic") {
+        // An auto-made music channel: the title is already the song.
+        return Some((short_title(title), artist.trim().to_string()));
+    }
+    let mut plain = String::new();
+    let mut depth = 0usize;
+    for c in title.chars() {
+        match c {
+            '(' | '[' | '【' => depth += 1,
+            ')' | ']' | '】' => depth = depth.saturating_sub(1),
+            '|' if depth == 0 => break,
+            _ if depth == 0 => plain.push(c),
+            _ => {}
+        }
+    }
+    let (at, len) = [" - ", " – ", " — "].iter().filter_map(|d| plain.find(d).map(|i| (i, d.len()))).min()?;
+    let (left, right) = (plain[..at].trim(), plain[at + len..].trim());
+    if left.is_empty() || right.is_empty() {
+        return None;
+    }
+    let lower = right.to_lowercase();
+    if ["remaster", "radio edit", "single version", "live at", "live from"].iter().any(|w| lower.contains(w)) {
+        return None;
+    }
+    let key = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
+    let owner = key(channel).replace("vevo", "").replace("official", "");
+    // Usually artist first; "Song - Artist" when only the right side is the channel.
+    let reversed = !owner.is_empty() && key(right).contains(&owner) && !key(left).contains(&owner);
+    let (song, artist) = if reversed { (left, right) } else { (right, left) };
+    let mut words: Vec<&str> = song.split_whitespace().collect();
+    if let Some(i) = words.iter().position(|w| ["feat", "feat.", "ft", "ft.", "featuring"].contains(&w.to_lowercase().as_str())) {
+        if i > 0 {
+            words.truncate(i);
+        }
+    }
+    let song = words.join(" ");
+    let song = song.trim_matches(['"', '“', '”']).trim();
+    if song.is_empty() {
+        return None;
+    }
+    Some((song.to_string(), short_artist(artist)))
+}
+
+#[cfg(test)]
+mod video_tests {
+    use super::video_parts;
+
+    fn read(title: &str, channel: &str) -> Option<(String, String)> {
+        video_parts(title, channel)
+    }
+    fn is(song: &str, artist: &str) -> Option<(String, String)> {
+        Some((song.into(), artist.into()))
+    }
+
+    #[test]
+    fn a_music_video_keeps_its_song_name() {
+        assert_eq!(read("Drake, Don Toliver - Some Song (Official Music Video)", "DrakeVEVO"), is("Some Song", "Drake, Don Toliver"));
+        assert_eq!(read("Coldplay - Yellow [4K]", "Coldplay"), is("Yellow", "Coldplay"));
+        assert_eq!(read("The Weeknd – Starboy ft. Daft Punk", "TheWeekndVEVO"), is("Starboy", "The Weeknd"));
+    }
+
+    #[test]
+    fn song_first_when_the_channel_is_on_the_right() {
+        assert_eq!(read("Yellow - Coldplay", "Coldplay"), is("Yellow", "Coldplay"));
+    }
+
+    #[test]
+    fn a_topic_channel_is_the_artist() {
+        assert_eq!(read("Practice", "Drake - Topic"), is("Practice", "Drake"));
+    }
+
+    #[test]
+    fn other_titles_are_left_alone() {
+        assert_eq!(read("Bohemian Rhapsody - Remastered 2011", "Queen"), None);
+        assert_eq!(read("Yellow", "Coldplay"), None);
+        assert_eq!(read(" - ", ""), None);
+    }
+}
+
 /// "Artist feat. Someone" → "Artist" (SpotifyController.shortArtist).
 pub fn short_artist(raw: &str) -> String {
     if raw.is_empty() {

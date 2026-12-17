@@ -47,6 +47,8 @@ export interface ApprovalInfo {
   pillId: string;
   tool: string;
   command: string;
+  /** What the agent says the call is for (Claude Code's `description`), if it says. */
+  note?: string;
   /** Set when Claude Code is asking a question rather than for a permission. */
   questions?: AskedQuestion[];
 }
@@ -175,8 +177,10 @@ export interface PlusPrefs {
   elevenAgent: string;
   /** "" follows Windows' animation switch, "full" always animates, "reduced" never (core/motion.ts). */
   motion: string;
-  /** The lyric line under the track: asks LRCLIB for the song's lyrics while it is on. */
+  /** Unused since 1.0: lyrics are on unless `lyricsHidden`. */
   lyrics: boolean;
+  /** Lyrics with the music, fetched from LRCLIB, are switched off. */
+  lyricsHidden: boolean;
 }
 
 /** The on/off ones, for the toggles in Settings. */
@@ -186,7 +190,7 @@ export const DEFAULT_PLUS: PlusPrefs = {
   volumeHud: true, brightnessHud: true, batteryAlerts: true, clipboardHistory: true, alwaysVisible: false,
   icloudBridge: false, shareCopiesToIphone: false, pushOnlyWhenAway: true, notifications: false,
   voice: false, wakeWord: "Cue", voiceLanguage: "", speakAnswers: true, voiceName: "",
-  eleven: false, elevenAgent: "", motion: "", lyrics: false,
+  eleven: false, elevenAgent: "", motion: "", lyrics: false, lyricsHidden: false,
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -254,6 +258,8 @@ class AppState {
   chatHistory: ChatMessage[] = [];
   /** Text the chat field opens with once (clipboard "Ask about this"). */
   chatDraft: string | null = null;
+  /** The draft was already "sent" from Home's bar: the chat sends it on arrival. */
+  chatAutoSend = false;
 /** The widget page is showing Settings: the island takes the tall size. */
   homeTall = false;
   pendingApproval: ApprovalInfo | null = null;

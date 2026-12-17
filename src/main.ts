@@ -10,11 +10,13 @@ import { registerIntegrationHandlers, refreshConfigured } from "./island/integra
 import { registerShortcutHandlers } from "./island/shortcuts";
 import { applySpotify, registerSpotifyHandlers } from "./island/spotify";
 import { registerLiveHandlers } from "./island/live";
+import { registerV1 } from "./island/v1";
 import { registerExtras } from "./views/extras";
 import { registerVoice } from "./voice/voice";
 import { setCueFace } from "./voice/eleven";
 import { isMusicPill } from "./core/spotify";
 import { Recap } from "./recap/recap";
+import { Hello } from "./core/hello";
 import { onLanguageChange, resolveLanguage, setLanguage, systemLanguages } from "./i18n/i18n";
 
 /** Shows the language Settings asks for ("" = the system's, when Cue has it). */
@@ -103,6 +105,7 @@ async function main() {
   registerSpotifyHandlers(island);
   const liveHost = { peek: (ms: number) => island.peekLive(ms), resize: () => island.liveResized() };
   registerLiveHandlers(liveHost);
+  registerV1();
   registerExtras(liveHost);
   registerVoice({ ...liveHost, alert: (v) => island.alert(v) });
   setCueFace({
@@ -118,7 +121,17 @@ async function main() {
 
   // Monday recap: app start (greeting over), an agent starting work, waking up.
   const checkRecap = () => void Recap.check(island);
-  island.onGreetingDone = checkRecap;
+  Hello.onReply = (d) => island.emote(d === "allow" ? "love" : "annoyed");
+  island.onGreetingDone = () => {
+    // Once ever: Tock asks to say hi, so Y and N are learned before they matter.
+    if (Hello.shouldShow()) {
+      window.setTimeout(() => {
+        if (!Hello.shouldShow()) return;
+        Hello.start();
+        island.alert("home");
+      }, 500);
+    } else checkRecap();
+  };
   island.onWake = checkRecap;
   await onEvent<null>("recap-check", checkRecap);
 

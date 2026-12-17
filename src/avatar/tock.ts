@@ -67,6 +67,8 @@ export class TockEngine {
   /** The eyes' colour; null = the usual ink. Two sessions side by side each get their own. */
   eyeColor: string | null = null;
   eyeOverrideUntil = 0;
+  /** How he feels about the work going on (core/work.ts); the state still decides the rest. */
+  mood: "nervous" | "sideeye" | "asleep" | null = null;
   onDizzy: (() => void) | null = null;
 
   private time = 0;
@@ -132,7 +134,7 @@ export class TockEngine {
   gulp() { this.sy.kick(-3); this.es.kick(4); }
 
   get busy(): boolean {
-    return LIVELY.has(this.state) || this.dancing || this.danceLevel > 0.01 || this.time < this.emoteUntil || this.time < this.blinkUntil ||
+    return this.mood != null || LIVELY.has(this.state) || this.dancing || this.danceLevel > 0.01 || this.time < this.emoteUntil || this.time < this.blinkUntil ||
       !this.sx.settled || !this.sy.settled || !this.oy.settled || !this.es.settled || !this.gx.settled || !this.gy.settled ||
       Math.abs(this.col[0] - this.target()[0]) > 0.004;
   }
@@ -152,6 +154,9 @@ export class TockEngine {
     // Eyes glide toward the pointer, or look where the mood says.
     const s = this.state;
     const look = s === "thinking" ? [0.6, 0.6] : s === "searching" ? [Math.sin(this.time * 2.2), 0] : s === "sleeping" ? [0, 0] : [this.lookX, this.lookY];
+    if (this.mood === "sideeye") { look[0] = 1; look[1] = 0; }
+    else if (this.mood === "nervous") { look[0] = Math.sin(this.time * 3.1) * 0.8; look[1] = 0; }
+    else if (this.mood === "asleep") { look[0] = 0; look[1] = 0; }
     this.gx.t = look[0]; this.gy.t = look[1];
     this.es.t = this.tgEs;
     for (const sp of [this.sx, this.sy, this.oy, this.es, this.gx, this.gy]) { sp.step(dt); if (still) { sp.v = sp.t; sp.vel = 0; } }
@@ -178,8 +183,8 @@ export class TockEngine {
     // Moods that move the whole body.
     let rot = 0;
     let breathe = 1 + 0.018 * Math.sin(t * 2);
-    if (s === "sleeping") { breathe = 1 + 0.04 * Math.sin(t * 1.1); cy += bh * 0.06; }
-    if (s === "working") rot = Math.sin(t * 5) * 0.035;
+    if (s === "sleeping" || this.mood === "asleep") { breathe = 1 + 0.04 * Math.sin(t * 1.1); cy += bh * 0.06; }
+    if (s === "working") rot = this.mood === "nervous" ? Math.sin(t * 22) * 0.045 : Math.sin(t * 5) * 0.035;
     if (s === "approval") rot = Math.sin(t * 16) * 0.05 * (Math.sin(t * 2) > 0 ? 1 : 0.2);
     if (s === "question") rot = 0.14;
     if (s === "dizzy") rot = Math.sin(t * 6) * 0.18;
@@ -233,6 +238,9 @@ export class TockEngine {
     if (this.time < this.emoteUntil && this.emote) {
       return ({ love: "heart", surprised: "wide", proud: "happy", wink: "wink", yawn: "closed", happy: "happy", annoyed: "flat" } as const)[this.emote];
     }
+    if (this.mood === "sideeye") return "flat";
+    if (this.mood === "nervous") return "wide";
+    if (this.mood === "asleep") return "closed";
     switch (this.state) {
       case "approval": return "wide";
       case "finished": return "happy";
@@ -249,7 +257,7 @@ export class TockEngine {
     const eye = this.eyeShape();
     const blinking = this.time < this.blinkUntil && (eye === "pill" || eye === "wide");
     const gap = bw * 0.17;
-    const ex0 = this.gx.v * bw * 0.06;
+    const ex0 = this.gx.v * bw * (this.mood === "sideeye" ? 0.14 : 0.06);
     const ey = -bh * 0.06 + this.gy.v * -bh * 0.08;
     const es = this.es.v;
     const ew = bh * 0.17 * es;
@@ -326,15 +334,21 @@ export class TockEngine {
       x.textAlign = "center"; x.textBaseline = "middle";
       x.fillText(glyph, bx, by + r * 0.05);
     };
+    const sweat = () => {
+      x.fillStyle = "#8fd0ff";
+      const p = (t * 0.6) % 1;
+      x.beginPath(); x.ellipse(cx + bw * 0.34, cy - bh * 0.1 + p * bh * 0.4, bh * 0.05, bh * 0.08, 0, 0, Math.PI * 2); x.fill();
+    };
     if (s === "approval") bubble("#ffb000", "!");
     else if (s === "question") bubble("#7ad7f0", "?");
+    else if (this.mood === "nervous") sweat();
     else if (s === "thinking" || s === "working" || s === "searching" || this.badge?.kind === "dots") {
       for (let i = 0; i < 3; i++) {
         const on = (Math.floor(t * 4) % 3) === i;
         x.fillStyle = on ? "rgba(255,255,255,.95)" : "rgba(255,255,255,.35)";
         x.beginPath(); x.arc(cx - bh * 0.18 + i * bh * 0.18, cy - bh * 0.62, bh * 0.055, 0, Math.PI * 2); x.fill();
       }
-    } else if (s === "sleeping") {
+    } else if (s === "sleeping" || this.mood === "asleep") {
       x.fillStyle = "rgba(205,214,255,.9)";
       x.font = `700 ${Math.round(bh * 0.22)}px "Segoe UI", system-ui, sans-serif`;
       for (let i = 0; i < 3; i++) {
@@ -343,9 +357,7 @@ export class TockEngine {
       }
       x.globalAlpha = 1;
     } else if (s === "ratelimit") {
-      x.fillStyle = "#8fd0ff";
-      const p = (t * 0.6) % 1;
-      x.beginPath(); x.ellipse(cx + bw * 0.34, cy - bh * 0.1 + p * bh * 0.4, bh * 0.05, bh * 0.08, 0, 0, Math.PI * 2); x.fill();
+      sweat();
     } else if (s === "finished" && this.time < this.emoteUntil) {
       const cols = ["#ffb000", "#7ab8ff", "#ff7ab6"];
       for (let i = 0; i < 6; i++) {

@@ -226,7 +226,7 @@ export function buildRecap(actions: ViewActions): ViewHost {
  * on its own, so it is lent focus for the duration. WebKitGTK builds without
  * image clipboard support say no, and the caller offers Save instead.
  */
-async function copyImage(canvas: HTMLCanvasElement): Promise<boolean> {
+export async function copyImage(canvas: HTMLCanvasElement): Promise<boolean> {
   const Item = (window as { ClipboardItem?: typeof ClipboardItem }).ClipboardItem;
   if (!Item || !navigator.clipboard?.write) return false;
   await Bridge.focusWindow(true);

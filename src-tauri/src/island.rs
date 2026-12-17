@@ -5,7 +5,7 @@
 // centre of the main display inside a borderless, transparent, always-on-top
 // window that never takes focus.
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
@@ -22,6 +22,38 @@ pub const STRIP_W: f64 = 360.0;
 pub const STRIP_H: f64 = 8.0;
 
 pub const WINDOW_LABEL: &str = "island";
+
+/// How far the user dragged the window from the top centre, in logical px.
+static OFFSET_X: AtomicI32 = AtomicI32::new(0);
+
+/// The offset that keeps a window `width` wide wholly on a display `screen` wide.
+fn clamp_offset(offset: f64, screen: f64, width: f64) -> f64 {
+    let room = ((screen - width) / 2.0).max(0.0);
+    if offset.is_finite() { offset.round().clamp(-room.floor(), room.floor()) } else { 0.0 }
+}
+
+fn origin_x(m: &Monitor, physical_w: u32, logical_w: f64) -> i32 {
+    let scale = m.scale_factor();
+    let screen = m.size().width as f64 / scale;
+    let offset = clamp_offset(OFFSET_X.load(Ordering::Relaxed) as f64, screen, logical_w);
+    m.position().x + (m.size().width as i32 - physical_w as i32) / 2 + (offset * scale).round() as i32
+}
+
+/// Slides the window along the top of its display. Returns the offset that was
+/// applied and the display's logical width.
+pub fn set_offset(app: &AppHandle, pref: &str, collapsed: bool, offset: f64) -> (f64, f64) {
+    let Some(m) = target_monitor(app, pref) else { return (0.0, 0.0) };
+    let scale = m.scale_factor();
+    let screen = m.size().width as f64 / scale;
+    let lw = if collapsed { STRIP_W } else { PANEL_W };
+    let applied = clamp_offset(offset, screen, lw);
+    OFFSET_X.store(applied as i32, Ordering::Relaxed);
+    if let Some(win) = window(app) {
+        let pw = (lw * scale).round().max(1.0) as u32;
+        let _ = win.set_position(PhysicalPosition::new(origin_x(&m, pw, lw), m.position().y));
+    }
+    (applied, screen)
+}
 
 /// Margin around the island that still counts as "on the island", in logical px.
 /// Wider than the macOS 6 pt because a click must never be swallowed.
@@ -263,12 +295,11 @@ pub fn apply_geometry(app: &AppHandle, pref: &str, collapsed: bool) {
 
     let scale = m.scale_factor();
     let mp = *m.position();
-    let ms = *m.size();
 
     let (lw, lh) = if collapsed { (STRIP_W, STRIP_H) } else { (PANEL_W, PANEL_H) };
     let pw = (lw * scale).round().max(1.0) as u32;
     let ph = (lh * scale).round().max(1.0) as u32;
-    let x = mp.x + (ms.width as i32 - pw as i32) / 2;
+    let x = origin_x(&m, pw, lw);
     let y = mp.y;
 
     // GTK never sizes a non-resizable window below its natural size (200 px
@@ -442,6 +473,15 @@ mod display_tests {
 
     fn d(name: &str, x: i32, y: i32, w: i32, h: i32) -> DisplayId {
         DisplayId { name: name.into(), x, y, w, h }
+    }
+
+    #[test]
+    fn a_dragged_notch_stays_on_its_display() {
+        assert_eq!(clamp_offset(300.0, 1920.0, 1080.0), 300.0);
+        assert_eq!(clamp_offset(900.0, 1920.0, 1080.0), 420.0);
+        assert_eq!(clamp_offset(-900.0, 1920.0, 1080.0), -420.0);
+        assert_eq!(clamp_offset(50.0, 1024.0, 1080.0), 0.0);
+        assert_eq!(clamp_offset(f64::NAN, 1920.0, 1080.0), 0.0);
     }
 
     #[test]

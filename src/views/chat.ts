@@ -350,6 +350,10 @@ export function buildPrompt(onHeightChange: () => void): ViewHost {
       if (State.chatDraft != null) {
         input.value = State.chatDraft;
         State.chatDraft = null;
+        if (State.chatAutoSend) {
+          State.chatAutoSend = false;
+          window.setTimeout(() => send.click(), 0);
+        }
       }
       input.focus();
       input.select();

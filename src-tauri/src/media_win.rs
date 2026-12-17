@@ -298,16 +298,27 @@ fn read_state(session: &Session, aumid: &str, pill: &'static str) -> PlayerState
     if updated > TICKS_TO_UNIX {
         st.position_at = (((updated - TICKS_TO_UNIX) / 10_000) as f64).min(now);
     }
+    let (title, artist) = named(&st.app, &title, &artist);
     st.track = Some(Track {
         art_url: has_art.then(|| format!("gsmtc:{:x}", fnv(&id))),
         id,
-        title: short_title(&title),
-        artist: short_artist(&artist),
+        title,
+        artist,
         album,
         duration: ticks_to_secs(end - start),
         object_path: String::new(),
     });
     st
+}
+
+/// The song and artist to show for what a player reports.
+fn named(app: &str, title: &str, artist: &str) -> (String, String) {
+    if ["Edge", "Chrome", "Firefox", "Brave", "Opera", "YouTube"].contains(&app) {
+        if let Some(parts) = crate::spotify::video_parts(title, artist) {
+            return parts;
+        }
+    }
+    (short_title(title), short_artist(artist))
 }
 
 fn fnv(s: &str) -> u64 {
@@ -372,6 +383,9 @@ fn refresh_from(app: &AppHandle, manager: &Manager) {
                 "spotify-artwork",
                 serde_json::json!({ "artUrl": key, "dataUrl": data }),
             );
+        } else {
+            // Browsers often have no picture ready yet: ask again on the next event.
+            SHARED.lock().unwrap().art_key = None;
         }
     }
 }
@@ -419,10 +433,16 @@ pub async fn media_sessions() -> Vec<MediaSession> {
             let id = s.SourceAppUserModelId().ok()?.to_string();
             let props = s.TryGetMediaPropertiesAsync().and_then(|op| op.get()).ok();
             let text = |v: windows::core::Result<windows::core::HSTRING>| v.map(|h| h.to_string()).unwrap_or_default();
+            let app = app_name(&id);
+            let (title, artist) = named(
+                &app,
+                &props.as_ref().map(|p| text(p.Title())).unwrap_or_default(),
+                &props.as_ref().map(|p| text(p.Artist())).unwrap_or_default(),
+            );
             Some(MediaSession {
-                app: app_name(&id),
-                title: short_title(&props.as_ref().map(|p| text(p.Title())).unwrap_or_default()),
-                artist: short_artist(&props.as_ref().map(|p| text(p.Artist())).unwrap_or_default()),
+                app,
+                title,
+                artist,
                 playing: is_playing(&s),
                 shown: shown.as_deref() == Some(id.as_str()),
                 id,

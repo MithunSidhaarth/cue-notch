@@ -1,7 +1,7 @@
 // The widget page's other tabs (design/cue.html): Media, Files, Phone, Agents.
 // Each is a grid of tiles over the same State the Home tiles read.
 
-import { h, svg, clear } from "./dom";
+import { h, svg, clear, visibleText } from "./dom";
 import { ICONS } from "./icons";
 import { State, type AgentTask } from "../core/state";
 import { pillDefinition } from "../core/pills";
@@ -13,6 +13,7 @@ import { Live } from "../island/live";
 import { N_, t, tl, tn } from "../i18n/i18n";
 import { PhoneInfo, Receipts, Saved, formatSpan, songLink } from "../core/moments";
 import { buildSongExtras } from "./song";
+import { Landed } from "../island/v1";
 import type { ViewActions } from "./views";
 
 export interface HomePage {
@@ -51,26 +52,25 @@ function ago(at: number, now = Date.now()): string {
 
 // ── Media ────────────────────────────────────────────────────────────────────
 
-export function buildMediaPage(actions: ViewActions): HomePage {
+export function buildMediaPage(actions: ViewActions, openClip: () => void): HomePage {
   const app = h("span", { class: "hm-r" });
+  const clipBtn = h("button", { class: "hm-btn hm-hbtn", text: tl("Lyric clip"), onclick: () => { actions.blip(); openClip(); } });
   const cover = h("div", { class: "hm-cover" });
   const trk = h("div", { class: "hm-trk hm-ell" });
   const sub = h("div", { class: "hm-sub hm-ell" });
   const prog = h("i");
   const pp = h("button", { class: "hm-pp", title: tl("Play"), onclick: () => (Spotify.state.running ? togglePlay() : void Bridge.spotifyOpen()) });
   const song = buildSongExtras(() => actions.blip());
-  cover.append(song.buttons);
   const player = h(
     "section",
     { class: "hm-tile hm-player" },
-    h("div", { class: "hm-th" }, h("span", { text: tl("Now playing") }), app),
-    cover,
+    h("div", { class: "hm-th" }, h("span", { text: tl("Now playing") }), app, clipBtn),
+    h("div", { class: "hm-song-head" }, cover, h("div", { class: "hm-song-meta" }, trk, sub)),
+    song.lyrics,
+    song.buttons,
     h(
       "div",
-      {},
-      trk,
-      sub,
-      song.line,
+      { class: "hm-song-foot" },
       h("div", { class: "hm-prog" }, prog),
       h(
         "div",
@@ -81,6 +81,7 @@ export function buildMediaPage(actions: ViewActions): HomePage {
       ),
     ),
   );
+  song.attach(player);
 
   // Every app playing or paused on this PC; a click shows it in the player.
   const list = h("div", { class: "hm-rows" });
@@ -162,7 +163,7 @@ export function buildMediaPage(actions: ViewActions): HomePage {
 
 // ── Files ────────────────────────────────────────────────────────────────────
 
-export function buildFilesPage(actions: ViewActions): HomePage {
+export function buildFilesPage(actions: ViewActions, openFit: () => void): HomePage {
   const drop = h(
     "div",
     { class: "hm-drop" },
@@ -170,7 +171,29 @@ export function buildFilesPage(actions: ViewActions): HomePage {
     h("span", { class: "hm-sub", text: tl("Originals are never moved") }),
   );
   const shelf = h("div", { class: "hm-shelf" });
-  const shelfTile = tile("", N_("Shelf"), null, drop, shelf);
+  const landed = h("div", { class: "hm-landed" });
+  const fitBtn = h("button", { class: "hm-btn hm-hbtn hm-r", text: tl("Fit to upload"), onclick: () => { actions.blip(); openFit(); } });
+  const shelfTile = tile("", N_("Shelf"), fitBtn, drop, landed, shelf);
+  let landedKey = "-";
+  function renderLanded() {
+    const list = Landed.slice(0, 3);
+    const key = list.map((x) => x.id).join("|") + State.settings.language;
+    if (key === landedKey) return;
+    landedKey = key;
+    clear(landed);
+    landed.style.display = list.length ? "" : "none";
+    if (list.length) landed.append(h("div", { class: "hm-lab", text: t("Just downloaded") }));
+    for (const f of list) {
+      landed.append(h(
+        "div",
+        { class: "hm-c" },
+        h("span", { class: "hm-ell", text: f.name }),
+        h("span", { class: "hm-sp" }),
+        f.openable ? h("button", { class: "hm-btn hm-hbtn", text: t("Open"), onclick: () => void Bridge.downloadOpen(f.id, false) }) : "",
+        h("button", { class: "hm-btn hm-hbtn", text: t("Show"), onclick: () => void Bridge.downloadOpen(f.id, true) }),
+      ));
+    }
+  }
 
   const search = h("input", { class: "hm-search", placeholder: tl("Search clipboard") });
   const list = h("div", { class: "hm-cliplist" });
@@ -233,6 +256,7 @@ export function buildFilesPage(actions: ViewActions): HomePage {
     shown: load,
     sync() {
       drop.classList.toggle("over", State.fileDragOver);
+      renderLanded();
     },
   };
 }
@@ -381,15 +405,6 @@ export function buildAgentsPage(actions: ViewActions): HomePage {
   const needsHint = h("span", { class: "hm-r" });
   const needs = h("section", { class: "hm-tile" }, h("div", { class: "hm-th" }, needsTitle, needsHint), h("div", { class: "hm-tb" }, req, receipt, quiet));
 
-  // Y / N answer the waiting request while this page is up.
-  window.addEventListener("keydown", (e) => {
-    const on = State.view === "home" && State.mode === "expanded" && sessions.isConnected && sessions.parentElement?.classList.contains("on");
-    const pending = State.pendingApproval;
-    if (!on || !pending || pending.questions || e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.key.toLowerCase() === "y") actions.decide("allow");
-    else if (e.key.toLowerCase() === "n") actions.decide("deny");
-  });
-
   return {
     el: h("div", { class: "hm-pg hm-agents-pg" }, sessions, needs),
     sync() {
@@ -438,7 +453,7 @@ export function buildAgentsPage(actions: ViewActions): HomePage {
       const task = State.tasks.find((x) => x.id === pending.pillId);
       reqSub.textContent = [task?.name, task?.sessionCwd, pending.tool].filter(Boolean).join(" · ");
       clear(reqCmd);
-      reqCmd.append(h("span", { text: "$ " }), pending.command || pending.tool);
+      reqCmd.append(h("span", { text: "$ " }), visibleText(pending.command || pending.tool));
       keys.style.display = pending.questions ? "none" : "";
       answer.style.display = pending.questions ? "" : "none";
     },
