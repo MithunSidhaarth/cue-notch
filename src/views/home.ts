@@ -123,9 +123,11 @@ let ruler: CanvasRenderingContext2D | null = null;
 function widthFor(text: string): number {
   ruler ??= document.createElement("canvas").getContext("2d");
   if (!ruler) return 480;
-  ruler.font = `600 13.5px ${getComputedStyle(document.body).fontFamily}`;
-  // Tock, the cover, the level bars, the clock and the gaps take about 210px.
-  return Math.round(Math.min(640, Math.max(340, ruler.measureText(text).width + 220)));
+  ruler.font = `400 17px "Anton", ${getComputedStyle(document.body).fontFamily}`;
+  const upper = text.toUpperCase();
+  const width = ruler.measureText(upper).width + [...upper].length * 0.045 * 17;
+  // Tock, the cover, the clock and the gaps take about 190px.
+  return Math.round(Math.min(640, Math.max(340, width + 206)));
 }
 
 /** Eye colours for the two halves of a split capsule. */
@@ -166,6 +168,7 @@ export function buildCueBar(): { el: HTMLElement; sync(): void } {
       if (painted[n] === p) return;
       painted[n] = p;
       w.el.style.setProperty("--p", String(p));
+      w.el.classList.toggle("lit", p > 0 && p < 1);
     });
     // A line wider than the notch slides along, keeping the word being sung in view.
     const over = singIn.offsetWidth - sing.clientWidth;

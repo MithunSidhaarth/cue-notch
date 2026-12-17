@@ -69,6 +69,10 @@ fn readings(title: &str, artist: &str) -> Vec<(String, String)> {
         }
     }
     add(&clean, &tidy(channel));
+    // "Drake, Don Toliver": the database often files the song under the first name alone.
+    if let Some(first) = artist.split([',', '&']).next() {
+        add(&clean, first);
+    }
     out
 }
 
@@ -248,6 +252,11 @@ mod reading_tests {
     #[test]
     fn a_topic_channel_is_the_artist() {
         assert_eq!(readings("Yellow", "Coldplay - Topic"), vec![pair("Yellow", "Coldplay")]);
+    }
+
+    #[test]
+    fn two_artists_are_also_tried_as_the_first() {
+        assert_eq!(readings("Some Song", "Drake, Don Toliver"), vec![pair("Some Song", "Drake")]);
     }
 
     #[test]

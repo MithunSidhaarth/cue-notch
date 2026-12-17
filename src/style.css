@@ -3837,32 +3837,42 @@ html[data-dir="rtl"] #views :is(.bubble, .reply .md-p, .reply .md-h, .reply .md-
 .hm-tiles > .hm-media.with-lyrics ~ .hm-hcol .hm-sys { padding-left: 9px; padding-right: 9px; }
 .hm-tiles > .hm-media.with-lyrics ~ .hm-hcol .hm-sys .hm-qa { gap: 3px; }
 
-/* The closed notch singing along: the cover spins, each word fills with its
-   colour as it is sung, and the edge glows in it (--sing: core/albumcolour.ts). */
-:root { --sing: 255, 176, 0; }
+/* The closed notch singing along: the cover, blurred, becomes the notch
+   (--sing-art and --sing: core/albumcolour.ts), and the line is set in tall
+   capitals that light up word by word. */
+@font-face { font-family: "Anton"; font-weight: 400; font-display: block; src: url("./assets/fonts/anton-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Anton"; font-weight: 400; font-display: block; src: url("./assets/fonts/anton-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+:root { --sing: 255, 176, 0; --sing-art: none; }
 .hm-sing { display: none; }
+.hm-bar.singing:not(.doing):not(.idle) { gap: 12px; padding-right: 18px; }
+.hm-bar.singing:not(.doing):not(.idle) .hm-live { gap: 11px; }
 .hm-bar.singing:not(.doing):not(.idle) .hm-live > :not(.hm-art):not(.hm-sing) { display: none !important; }
+.hm-bar.singing:not(.doing):not(.idle) .hm-eq { display: none; }
+.hm-bar.singing:not(.doing):not(.idle) .hm-clock { font-weight: 500; font-size: 12px; color: rgba(255, 255, 255, 0.6); }
 .hm-bar.singing:not(.doing):not(.idle) .hm-sing {
   display: block; flex: 1; position: relative; text-overflow: clip;
-  font: 600 13.5px var(--font); color: #fff;
+  font: 400 17px/28px "Anton", var(--font); letter-spacing: 0.045em; text-transform: uppercase; color: #fff;
 }
 .hm-sing-in { display: inline-block; white-space: pre; position: relative; transition: transform 120ms linear; }
 .hm-sing-w {
   --p: 0;
-  background: linear-gradient(90deg, rgb(var(--sing)), color-mix(in srgb, rgb(var(--sing)) 70%, #fff)) 0 0 / calc(var(--p) * 100%) 100% no-repeat, linear-gradient(rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.36));
+  background: linear-gradient(#fff, #fff) 0 0 / calc(var(--p) * 100%) 100% no-repeat, linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.28));
   -webkit-background-clip: text; background-clip: text; color: transparent;
+  transition: filter 260ms ease-out;
 }
-.hm-bar.singing:not(.doing):not(.idle) .hm-art {
-  width: 24px; height: 24px; border-radius: 50%;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1), 0 0 12px rgba(var(--sing), 0.55);
-  animation: hm-disc 6s linear infinite;
-}
-@keyframes hm-disc { to { transform: rotate(360deg); } }
-.hm-bar.singing:not(.doing):not(.idle) .hm-eq i { background: rgb(var(--sing)); }
-.hm-sing.in { animation: hm-lyric-in 260ms ease-out; }
-:root[data-rm] .hm-sing.in, :root[data-rm] .hm-bar.singing .hm-art { animation: none !important; }
-:root[data-rm] .hm-sing-in { transition: none; }
+.hm-sing-w.lit { filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.75)) drop-shadow(0 0 16px rgba(var(--sing), 0.9)); transition-duration: 90ms; }
+.hm-bar.singing:not(.doing):not(.idle) .hm-art { width: 26px; height: 26px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
+.hm-sing.in { animation: hm-sing-in 420ms cubic-bezier(0.2, 0.9, 0.25, 1); }
+@keyframes hm-sing-in { from { opacity: 0; transform: translateY(9px); filter: blur(5px); } }
+:root[data-rm] .hm-sing.in { animation: none; }
+:root[data-rm] .hm-sing-in, :root[data-rm] .hm-sing-w { transition: none; }
 #island:has(.hm-bar.singing:not(.doing):not(.idle)) {
-  box-shadow: inset 0 0 0 1.5px rgba(var(--sing), 0.5), 0 0 22px rgba(var(--sing), 0.34), 0 0 48px rgba(var(--sing), 0.16);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), 0 6px 34px rgba(var(--sing), 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+#island:has(.hm-bar.singing:not(.doing):not(.idle)) #island-clip {
+  background:
+    linear-gradient(rgba(6, 4, 10, 0.42), rgba(6, 4, 10, 0.6)),
+    var(--sing-art) center / cover,
+    linear-gradient(100deg, color-mix(in srgb, rgb(var(--sing)) 38%, #0b0a0e), #0b0a0e 80%);
 }
 .hm-sing.slid { -webkit-mask-image: linear-gradient(90deg, transparent, #000 26px); mask-image: linear-gradient(90deg, transparent, #000 26px); }

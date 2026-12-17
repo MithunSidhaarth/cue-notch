@@ -1,5 +1,5 @@
-// The colour of the cover that is playing, for the closed notch's lyrics: the
-// words fill with it and the notch's edge glows in it.
+// The cover that is playing, for the closed notch's lyrics: blurred as the
+// notch's background (--sing-art), and its colour (--sing) where there is none.
 
 const AMBER = "255, 176, 0";
 
@@ -52,7 +52,11 @@ let asked: string | null | undefined;
 export function tintFrom(url: string | null) {
   if (url === asked) return;
   asked = url;
-  const set = (c: string) => document.documentElement.style.setProperty("--sing", c);
+  const root = document.documentElement.style;
+  const set = (c: string, art = "none") => {
+    root.setProperty("--sing", c);
+    root.setProperty("--sing-art", art);
+  };
   if (!url) return set(AMBER);
   const img = new Image();
   img.onload = () => {
@@ -63,7 +67,17 @@ export function tintFrom(url: string | null) {
     if (!ctx) return set(AMBER);
     ctx.drawImage(img, 0, 0, 24, 24);
     try {
-      set(colourOf(ctx.getImageData(0, 0, 24, 24).data));
+      const colour = colourOf(ctx.getImageData(0, 0, 24, 24).data);
+      // Blurred once here, small: a live CSS blur would be paid for on every frame.
+      const soft = document.createElement("canvas");
+      soft.width = 192;
+      soft.height = 48;
+      const sctx = soft.getContext("2d");
+      if (!sctx) return set(colour);
+      sctx.filter = "blur(14px) saturate(1.35)";
+      const side = 248;
+      sctx.drawImage(img, -28, (48 - side) / 2, side, side);
+      set(colour, `url("${soft.toDataURL("image/jpeg", 0.8)}")`);
     } catch {
       set(AMBER);
     }
