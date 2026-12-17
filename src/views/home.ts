@@ -120,6 +120,8 @@ export function barSung(): number {
 }
 
 let ruler: CanvasRenderingContext2D | null = null;
+// Loaded before the first line is measured, or that line's width is a guess.
+void document.fonts?.load('17px "Anton"');
 function widthFor(text: string): number {
   ruler ??= document.createElement("canvas").getContext("2d");
   if (!ruler) return 480;

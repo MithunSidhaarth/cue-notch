@@ -3852,6 +3852,7 @@ html[data-dir="rtl"] #views :is(.bubble, .reply .md-p, .reply .md-h, .reply .md-
 .hm-bar.singing:not(.doing):not(.idle) .hm-sing {
   display: block; flex: 1; position: relative; text-overflow: clip;
   font: 400 17px/28px "Anton", var(--font); letter-spacing: 0.045em; text-transform: uppercase; color: #fff;
+  text-align: center;
 }
 .hm-sing-in { display: inline-block; white-space: pre; position: relative; transition: transform 120ms linear; }
 .hm-sing-w {
@@ -3876,3 +3877,4 @@ html[data-dir="rtl"] #views :is(.bubble, .reply .md-p, .reply .md-h, .reply .md-
     linear-gradient(100deg, color-mix(in srgb, rgb(var(--sing)) 38%, #0b0a0e), #0b0a0e 80%);
 }
 .hm-sing.slid { -webkit-mask-image: linear-gradient(90deg, transparent, #000 26px); mask-image: linear-gradient(90deg, transparent, #000 26px); }
+.hm-bar.singing:not(.doing):not(.idle) .hm-dots:empty { display: none; }

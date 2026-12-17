@@ -20,7 +20,7 @@ const LINES = "M5 7h14M5 12h10M5 17h12";
 const RING = "M12 4.5a7.5 7.5 0 1 1 0 15a7.5 7.5 0 1 1 0-15zM12 10.6a1.4 1.4 0 1 1 0 2.8a1.4 1.4 0 1 1 0-2.8z";
 
 /** The lyrics of the track that is playing, shared by every player on screen. */
-const sheet = { key: "", lines: [] as LyricLine[], retryAt: 0, tries: 0, loading: false };
+const sheet = { key: "", lines: [] as LyricLine[], retryAt: 0, tries: 0, loading: false, duration: 0, asked: 0 };
 
 /** The playing song's timed lines, from whichever source has them. */
 export async function songLines(): Promise<LyricLine[]> {
@@ -40,16 +40,21 @@ function lyricsOn(): boolean {
 function ensureLyrics() {
   const track = Spotify.state.track;
   const key = track && !isAd(track) && lyricsOn() ? `${track.title}|${track.artist}` : "";
-  if (key === sheet.key && !(sheet.retryAt && Date.now() >= sheet.retryAt)) return;
-  if (key !== sheet.key) sheet.tries = 0;
+  // A browser often reports no length, or the last video's, for the first
+  // moments of a song, and the length is how the right lyrics are picked.
+  const relength = !!key && !!track && !sheet.loading && !sheet.lines.length && Math.abs(track.duration - sheet.duration) > 2;
+  if (key === sheet.key && !relength && !(sheet.retryAt && Date.now() >= sheet.retryAt)) return;
+  if (key !== sheet.key || relength) sheet.tries = 0;
+  const asked = ++sheet.asked;
   sheet.key = key;
+  sheet.duration = track?.duration ?? 0;
   sheet.lines = [];
   sheet.retryAt = 0;
   sheet.loading = !!key;
   if (!key || !track) return;
   void Bridge.lyrics(track.title, track.artist, track.album, track.duration).then((lrc) => {
     // Another song may have started while this one's lyrics were on their way.
-    if (sheet.key !== key) return;
+    if (sheet.key !== key || sheet.asked !== asked) return;
     sheet.lines = lrc ? parseLrc(lrc) : [];
     sheet.loading = false;
     // No answer may only mean no network for a moment: twice more, then leave it.

@@ -22,6 +22,38 @@ fn closest(hits: &serde_json::Value, duration: f64) -> Option<String> {
         .min_by(|a, b| a.0.total_cmp(&b.0))
         .map(|(_, lrc)| lrc)
 }
+/// Letters and digits only, lower case: names compared without their punctuation.
+fn key(text: &str) -> String {
+    text.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
+}
+
+/// A music video runs a little longer or shorter than the song. When the search
+/// hit is plainly this song by this artist, that much difference is let through;
+/// the closest such hit, with how far off it is.
+fn same_song(hits: &serde_json::Value, duration: f64, song: &str, by: &str) -> Option<(f64, String)> {
+    let title = key(song);
+    if title.chars().count() < 3 {
+        return None;
+    }
+    let names: Vec<String> = by.split([',', '&']).map(key).filter(|n| n.chars().count() >= 3).collect();
+    hits.as_array()?
+        .iter()
+        .filter_map(|hit| {
+            let lrc = hit["syncedLyrics"].as_str().filter(|s| !s.trim().is_empty())?;
+            let track = key(&tidy(hit["trackName"].as_str()?));
+            if track != title {
+                return None;
+            }
+            let artist = key(hit["artistName"].as_str()?);
+            if artist.is_empty() || !names.iter().any(|n| artist.contains(n.as_str()) || n.contains(artist.as_str())) {
+                return None;
+            }
+            let off = (hit["duration"].as_f64()? - duration).abs();
+            (off <= 25.0).then_some((off, lrc.to_string()))
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+}
+
 /// A video title without its brackets, "| channel" tail and featured artists:
 /// "Artist - Song (Official Video) | Label" → "Artist - Song".
 fn tidy(text: &str) -> String {
@@ -37,6 +69,16 @@ fn tidy(text: &str) -> String {
         }
     }
     let mut words: Vec<&str> = out.split_whitespace().collect();
+    // "… Official Video", "… Lyrics" without the brackets.
+    const TAIL: [&str; 11] = ["official", "music", "video", "audio", "lyrics", "lyric", "lyrical", "visualizer", "visualiser", "hd", "4k"];
+    let mut end = words.len();
+    while end > 1 && TAIL.contains(&words[end - 1].to_lowercase().as_str()) {
+        end -= 1;
+    }
+    // One such word alone may be the song's name ("Video", "Music").
+    if words.len() - end >= 2 || words.get(end).is_some_and(|w| ["lyrics", "lyrical"].contains(&w.to_lowercase().as_str())) {
+        words.truncate(end);
+    }
     if let Some(at) = words
         .iter()
         .position(|w| ["feat", "feat.", "ft", "ft.", "featuring"].contains(&w.to_lowercase().as_str()))
@@ -72,6 +114,10 @@ fn readings(title: &str, artist: &str) -> Vec<(String, String)> {
     // "Drake, Don Toliver": the database often files the song under the first name alone.
     if let Some(first) = artist.split([',', '&']).next() {
         add(&clean, first);
+    }
+    // "Kesariya - Brahmastra" is song then film: the player read it as artist then song.
+    if !channel.is_empty() {
+        add(&tidy(channel), &clean);
     }
     out
 }
@@ -115,10 +161,15 @@ pub async fn lyrics(title: String, artist: String, album: String, duration: f64)
     if duration <= 0.0 {
         return None;
     }
-    for (song, by) in std::iter::once(search.clone()).chain(readings(&search.0, &search.1)) {
-        let mut query = vec![("track_name", song)];
-        if !by.is_empty() {
-            query.push(("artist_name", by));
+    // Each reading of the title as a track and an artist, then once as free text.
+    let mut tries: Vec<(String, String, bool)> =
+        std::iter::once(search.clone()).chain(readings(&search.0, &search.1)).map(|(song, by)| (song, by, false)).collect();
+    tries.push((tidy(&search.0), search.1.clone(), true));
+    let mut near: Option<(f64, String)> = None;
+    for (song, by, free) in tries {
+        let mut query = if free { vec![("q", format!("{song} {by}"))] } else { vec![("track_name", song.clone())] };
+        if !free && !by.is_empty() {
+            query.push(("artist_name", by.clone()));
         }
         let Ok(response) = client.get(LRCLIB_SEARCH).query(&query).send().await else { continue };
         if !response.status().is_success() {
@@ -127,11 +178,19 @@ pub async fn lyrics(title: String, artist: String, album: String, duration: f64)
         // A well-known song has hundreds of versions there: the answer runs past a megabyte.
         let Ok(body) = crate::net::read_capped(response, 16 * LYRICS_LIMIT).await else { continue };
         let Ok(hits) = serde_json::from_slice(&body) else { continue };
-        if let Some(lrc) = closest(&hits, duration) {
-            return Some(lrc);
+        // Free text finds other songs too, so there the names must match.
+        if !free {
+            if let Some(lrc) = closest(&hits, duration) {
+                return Some(lrc);
+            }
+        }
+        if let Some(found) = same_song(&hits, duration, &song, &by) {
+            if near.as_ref().is_none_or(|n| found.0 < n.0) {
+                near = Some(found);
+            }
         }
     }
-    None
+    near.map(|(_, lrc)| lrc)
 }
 
 // ── LyricGlow ────────────────────────────────────────────────────────────────
@@ -251,16 +310,54 @@ mod reading_tests {
 
     #[test]
     fn a_topic_channel_is_the_artist() {
-        assert_eq!(readings("Yellow", "Coldplay - Topic"), vec![pair("Yellow", "Coldplay")]);
+        assert_eq!(readings("Yellow", "Coldplay - Topic"), vec![pair("Yellow", "Coldplay"), pair("Coldplay", "Yellow")]);
     }
 
     #[test]
     fn two_artists_are_also_tried_as_the_first() {
-        assert_eq!(readings("Some Song", "Drake, Don Toliver"), vec![pair("Some Song", "Drake")]);
+        assert_eq!(readings("Some Song", "Drake, Don Toliver"), vec![pair("Some Song", "Drake"), pair("Drake, Don Toliver", "Some Song")]);
     }
 
     #[test]
-    fn nothing_new_to_try_for_a_clean_song() {
-        assert!(readings("Yellow", "Coldplay").is_empty());
+    fn a_clean_song_is_only_tried_the_other_way_round() {
+        assert_eq!(readings("Yellow", "Coldplay"), vec![pair("Coldplay", "Yellow")]);
+    }
+}
+
+#[cfg(test)]
+mod matching_tests {
+    use super::{same_song, tidy};
+
+    fn hits() -> serde_json::Value {
+        serde_json::from_str(r#"[
+            {"trackName":"Yellow","artistName":"Coldplay","duration":266.0,"syncedLyrics":"[00:01.00]a"},
+            {"trackName":"Yellow","artistName":"Coldplay","duration":330.0,"syncedLyrics":"[00:01.00]live"},
+            {"trackName":"Yellow","artistName":"Somebody Else","duration":279.0,"syncedLyrics":"[00:01.00]cover"},
+            {"trackName":"Clocks","artistName":"Coldplay","duration":279.0,"syncedLyrics":"[00:01.00]other"}
+        ]"#).unwrap()
+    }
+
+    #[test]
+    fn a_longer_music_video_still_finds_its_song() {
+        assert_eq!(same_song(&hits(), 279.0, "Yellow", "Coldplay"), Some((13.0, "[00:01.00]a".to_string())));
+    }
+
+    #[test]
+    fn another_artist_or_another_song_is_not_taken() {
+        assert_eq!(same_song(&hits(), 279.0, "Yellow", "Drake"), None);
+        assert_eq!(same_song(&hits(), 279.0, "Sparks", "Coldplay"), None);
+    }
+
+    #[test]
+    fn too_far_off_is_not_taken() {
+        assert_eq!(same_song(&hits(), 400.0, "Yellow", "Coldplay"), None);
+    }
+
+    #[test]
+    fn words_after_the_name_are_dropped() {
+        assert_eq!(tidy("Yellow Official Music Video"), "Yellow");
+        assert_eq!(tidy("Yellow Lyrics"), "Yellow");
+        assert_eq!(tidy("Video"), "Video");
+        assert_eq!(tidy("Killed The Radio Video"), "Killed The Radio Video");
     }
 }
