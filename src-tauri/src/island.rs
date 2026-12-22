@@ -377,6 +377,7 @@ pub fn spawn_cursor_poll(app: AppHandle, gate: Arc<PollGate>) {
     std::thread::spawn(move || {
         let mut was_down = false;
         let mut was_esc = false;
+        let mut was_expanded = false;
         // Remembered across wakes so a display change while hidden is noticed the
         // moment the island comes back.
         let mut last_screen: Option<(i32, i32, u32, u32, u64)> = None;
@@ -419,7 +420,20 @@ pub fn spawn_cursor_poll(app: AppHandle, gate: Arc<PollGate>) {
                 // never while it is the resting notch — and nothing but this single
                 // keyless 'esc' event is sent. Runs before the cursor-moved
                 // early-out below so a still cursor never swallows it.
-                if gate.expanded.load(Ordering::Relaxed) {
+                let expanded = gate.expanded.load(Ordering::Relaxed);
+                if expanded && !was_expanded {
+                    // Rising edge of the open. escape_down()'s latch bit (0x0001,
+                    // "pressed since this key was last read") has been accumulating
+                    // every Esc press since the poll last read it — which was the
+                    // last time the notch was open. An Esc meant for another app's
+                    // dialog while the notch rested would otherwise read as a press
+                    // on this very first frame and snap the notch shut as it opens.
+                    // One throwaway read drains that stale latch; only presses from
+                    // here on count. was_esc starts false so a genuine post-open tap
+                    // still fires its edge.
+                    let _ = platform::escape_down();
+                    was_esc = false;
+                } else if expanded {
                     let esc = platform::escape_down();
                     if esc && !was_esc {
                         let _ = win.emit("esc", ());
@@ -428,6 +442,7 @@ pub fn spawn_cursor_poll(app: AppHandle, gate: Arc<PollGate>) {
                 } else {
                     was_esc = false;
                 }
+                was_expanded = expanded;
 
                 let Ok(origin) = win.outer_position() else { continue };
                 let scale = win.scale_factor().unwrap_or(1.0);
