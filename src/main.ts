@@ -41,6 +41,15 @@ async function main() {
 
   void Sound.preload();
 
+  // Warm the display webfonts at startup. Both are font-display:block, so the
+  // first use otherwise shows invisible text and a raster hitch while the file
+  // decodes — Unbounded on the first Cinema frame (700/900), Anton on a view
+  // heading. This is off the open's critical path: they decode well before
+  // anything that needs them is shown.
+  void document.fonts?.load('700 30px "Unbounded"');
+  void document.fonts?.load('900 64px "Unbounded"');
+  void document.fonts?.load('400 17px "Anton"');
+
   const island = new Island(root);
   // Dev only: a handle for inspecting/driving the island from a dev server
   // (`npm run dev` or `tauri dev`, e.g. perf measurement). import.meta.env.DEV is
