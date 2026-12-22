@@ -6,7 +6,7 @@ import { Ease, Tracked, Spring, clamp } from "../core/anim";
 import { Bridge, IS_TAURI, onDragDrop, onEvent } from "../core/bridge";
 import {
   EXPANDED_CORNER, EXPANDED_W, HOME_TALL_H, HOME_TALL_W, NOTCH_W, PANEL_H, PANEL_W,
-  ROUNDED_CORNER, VIEW_LAYOUTS, botGlowColor, botGlowOpacity, botPosition, chatPromptHeight,
+  ROUNDED_CORNER, botGlowColor, botGlowOpacity, botPosition, chatPromptHeight,
   islandSize,
   QUESTION_PICKER_H,
   CINEMA_W, CINEMA_H, CINEMA_CORNER,
@@ -35,7 +35,7 @@ import { Work, moodFor } from "../core/work";
 import { takeover } from "../core/hello";
 import { agentTasks } from "../views/home-pages";
 import { CinemaPref, buildCinema } from "../views/cinema";
-import { applyMotion } from "../core/motion";
+import { applyMotion, reducedMotion } from "../core/motion";
 
 const BOT_OVERHANG = 40;
 
@@ -69,7 +69,15 @@ const AGENT_LINE_W = 432;
 // (The first values, 0.5 / 0.72 and 340 ms, took over a second to settle.)
 const OPEN_RESPONSE = 0.3;
 const OPEN_DAMPING = 0.84;
+// A view change / resize while already open is calmer than the first open — no
+// visible bounce (motion-spec.md §3 spring-resize). The open keeps its give.
+const RESIZE_RESPONSE = 0.36;
+const RESIZE_DAMPING = 0.9;
 const CLOSE_MS = 240;
+/** Open → fades the content up; close → drops it out first; resize → view swap.
+ *  Drives both the geometry spring/curve and the content transition (CSS reads
+ *  #island[data-motion]). */
+type GeomKind = "open" | "close" | "resize";
 /** The card a Claude update opens the closed notch into. */
 const AGENT_CARD_W = 460;
 const AGENT_CARD_H = 132;
@@ -310,7 +318,7 @@ export class Island {
     this.header = buildHeader(actions);
     this.cueBar = buildCueBar();
     this.cinema = buildCinema();
-    this.views = buildViews(actions, () => this.animateGeometry(false));
+    this.views = buildViews(actions, () => this.animateGeometry("resize"));
     this.viewsEl = h("div", { id: "views" });
     for (const v of this.views.values()) this.viewsEl.append(v.el);
     this.contentEl = h("div", { id: "content" }, this.header.el, this.viewsEl);
@@ -421,14 +429,17 @@ export class Island {
       UploadSeq.deactivate();
     }
     const shrinking = modeOrder(mode) < modeOrder(prev);
+    // Only the first open into expanded gets the lively open spring; retracts
+    // use the close tween; every other move is a calm resize.
+    const kind: GeomKind = mode === "expanded" && prev !== "expanded" ? "open" : shrinking ? "close" : "resize";
     const growing = this.updateWindowCollapsed();
     if (growing) {
       // The window was down to the wake strip. Resizing it is the one slow
       // frame of an opening, so it happens first and the island moves after,
       // instead of stuttering through it.
-      void growing.then(() => requestAnimationFrame(() => this.animateGeometry(shrinking)));
+      void growing.then(() => requestAnimationFrame(() => this.animateGeometry(kind)));
     } else {
-      this.animateGeometry(shrinking);
+      this.animateGeometry(kind);
     }
     State.notify();
   }
@@ -449,7 +460,7 @@ export class Island {
     if (view !== "overview") closePlanCard();
     State.view = view;
     if (State.mode !== "expanded") this.setMode("expanded");
-    else this.animateGeometry(false);
+    else this.animateGeometry("resize");
     State.lastActivity = performance.now();
     State.notify();
   }
@@ -461,14 +472,13 @@ export class Island {
     if (State.mode !== "expanded") {
       this.fsm.forceHome();
       State.view = view;
-      this.animateGeometry(false);
+      this.animateGeometry("resize");
       State.notify();
       return;
     }
-    const grew = VIEW_LAYOUTS[view].height >= VIEW_LAYOUTS[State.view].height;
     State.view = view;
     State.lastActivity = performance.now();
-    this.animateGeometry(!grew);
+    this.animateGeometry("resize");
     State.notify();
   }
 
@@ -524,7 +534,7 @@ export class Island {
 
   /** A live activity came or went: the compact island widens or narrows. */
   liveResized() {
-    this.animateGeometry(Live.current == null);
+    this.animateGeometry("resize");
   }
 
   /** An alert stopped waiting for an answer: let the island auto-close again. */
@@ -767,16 +777,30 @@ export class Island {
     return { w, h, r };
   }
 
-  private animateGeometry(shrinking: boolean) {
+  private animateGeometry(kind: GeomKind) {
+    // CSS reads this to time the content transition against the glass.
+    this.islandEl.dataset.motion = kind;
     const { w, h, r } = this.targetSize();
-    if (shrinking) {
+    if (reducedMotion()) {
+      // No spring, no tween: the glass snaps and the views cut over (CSS kills
+      // the transitions). motion-spec.md §3.
+      this.width.jump(w);
+      this.height.jump(h);
+      this.radius.jump(r);
+      this.ensureRunning();
+      return;
+    }
+    if (kind === "close") {
+      // A notch retracts, it does not spring: a no-overshoot bezier tween.
       this.width.curveTowards(w, CLOSE_MS);
       this.height.curveTowards(h, CLOSE_MS);
       this.radius.curveTowards(r, CLOSE_MS);
     } else {
-      this.width.springTo(w, OPEN_RESPONSE, OPEN_DAMPING);
-      this.height.springTo(h, OPEN_RESPONSE, OPEN_DAMPING);
-      this.radius.springTo(r, OPEN_RESPONSE, OPEN_DAMPING);
+      const resp = kind === "open" ? OPEN_RESPONSE : RESIZE_RESPONSE;
+      const damp = kind === "open" ? OPEN_DAMPING : RESIZE_DAMPING;
+      this.width.springTo(w, resp, damp);
+      this.height.springTo(h, resp, damp);
+      this.radius.springTo(r, resp, damp);
     }
     this.ensureRunning();
   }
@@ -1292,7 +1316,9 @@ export class Island {
     const greetingActive = expanded && State.view === "greeting";
 
     const live = expanded && !greetingActive;
-    this.contentEl.style.opacity = live ? "1" : "0";
+    // Opacity + transform are the CSS's to time (the open fades the content up
+    // after the glass, the close drops it out first); JS only says on/off.
+    this.contentEl.classList.toggle("open", live);
     // While the drop sequence owns the body its buttons are painted on the canvas
     // underneath, so only the header may keep taking clicks up here.
     this.contentEl.style.pointerEvents = live && !this.uploadActive ? "auto" : "none";
@@ -1346,7 +1372,7 @@ export class Island {
       const { w, h } = this.targetSize();
       if (w + h * 10000 !== this.compactW) {
         this.compactW = w + h * 10000;
-        this.animateGeometry(false);
+        this.animateGeometry("resize");
       }
     }
     // The agents' mini Cues stay beside the player: an agent at work (the
@@ -1369,7 +1395,7 @@ export class Island {
     const taking = expanded && State.view === "home" ? takeover() : null;
     if (taking !== this.taking) {
       this.taking = taking;
-      if (expanded) this.animateGeometry(!taking ? false : true);
+      if (expanded) this.animateGeometry("resize");
     }
 
     syncMiniBotStates(State.tasks);

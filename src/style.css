@@ -301,8 +301,25 @@ body {
   padding: 8px 10px 10px;
   display: flex;
   flex-direction: column;
-  /* ease-out, short: the page shows from the first frame of an opening. */
-  transition: opacity 0.12s ease-out;
+  opacity: 0;
+  transform: translateY(6px);
+  will-change: opacity, transform;
+  /* OPEN (ease-enter): the content fades up a beat after the glass starts, so
+     the box is there first. The +80 ms delay lands it at ~70% open without
+     gating on the spring. motion-spec.md §2. */
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.08s,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.08s;
+}
+#content.open {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* CLOSE (ease-exit): the content drops out first, a touch ahead of the glass
+   retract, so the notch never shows a full page mid-collapse. */
+#island[data-motion="close"] #content {
+  transform: translateY(-4px);
+  transition: opacity 0.13s cubic-bezier(0.7, 0, 0.84, 0),
+    transform 0.13s cubic-bezier(0.7, 0, 0.84, 0);
 }
 
 #header {
@@ -372,16 +389,21 @@ body {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transform: scale(0.97);
+  transform: translateY(8px);
   pointer-events: none;
-  transition: opacity 0.16s ease-in;
+  will-change: opacity, transform;
+  /* Outgoing view (ease-exit), on a view change while the notch stays open. */
+  transition: opacity 0.14s cubic-bezier(0.7, 0, 0.84, 0),
+    transform 0.14s cubic-bezier(0.7, 0, 0.84, 0);
 }
 
 .view.on {
   opacity: 1;
-  transform: scale(1);
+  transform: translateY(0);
   pointer-events: auto;
-  transition: opacity 0.3s ease-out 0.16s, transform 0.3s cubic-bezier(0.3, 1.2, 0.4, 1) 0.16s;
+  /* Incoming view (ease-enter), +60 ms so the outgoing clears first. motion-spec.md §3. */
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.06s,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
 }
 
 /* A view that is not on is only transparent, not gone: an infinite animation
@@ -389,6 +411,18 @@ body {
    repainting every frame for as long as the app runs, island hidden or not. */
 .view:not(.on) * {
   animation-play-state: paused;
+}
+
+/* Reduced motion (core/motion.ts sets data-rm): the views cut over with no
+   slide and no fade timing, and the glass snaps (island.ts jumps the springs).
+   Instant, not a short fade. motion-spec.md §3. */
+:root[data-rm] #content,
+:root[data-rm] #content.open,
+:root[data-rm] #island[data-motion="close"] #content,
+:root[data-rm] .view,
+:root[data-rm] .view.on {
+  transition: none !important;
+  transform: none !important;
 }
 
 /* ── Cards ──────────────────────────────────────────────────────────────── */
