@@ -75,7 +75,9 @@ Supported: Claude Code, Claude Desktop, Codex, GitHub Copilot CLI, Gemini CLI, C
 
 There are no published releases yet, so build the installer yourself (see **Build it yourself**). `npm run pack` produces `release/Cue-Windows-<version>-setup.exe`. It installs for the current user with no admin prompt.
 
-The installer is not code-signed, so Windows SmartScreen warns the first time: choose **More info**, then **Run anyway**.
+The installer is not code-signed, so Windows SmartScreen warns the first time: choose **More info**, then **Run anyway**. Releases published through CI carry a build-provenance attestation, so you can verify where a downloaded installer came from with `gh attestation verify <file> --repo MithunSidhaarth/cue-notch`.
+
+Inside the app, Cue's embedded WebView2 runs with SmartScreen URL-reputation checks off (Tauri's default `--disable-features=…,msSmartScreenProtection`, in `src-tauri/tauri.conf.json`). That is safe here because the window only loads Cue's own local UI and reaches out only to the services you set up — it is not a general web browser.
 
 Cue has no taskbar window. The notch and the icon in the notification area are the whole app; **Quit** is in that icon's menu.
 
