@@ -160,8 +160,16 @@ async fn handle(app: AppHandle, mut pipe: impl Relay) {
     crate::recap::observe(&app, &payload);
 
     if event != "PermissionRequest" {
-        // The status line relay calls in with every Claude Code update: not log-worthy.
-        if event != "StatusLine" {
+        // A busy agent fires a PreToolUse/PostToolUse pair per tool call and the
+        // status line relay calls in with every update — all day. Logging each one
+        // meant a file open/write/close on the hot path for events nobody reads
+        // back. Keep only the session-state changes and failures; drop the frequent
+        // per-tool and status traffic. (PermissionRequest is logged on its own path
+        // below, with its id.)
+        if !matches!(
+            event.as_str(),
+            "StatusLine" | "PreToolUse" | "PostToolUse" | "SubagentStart" | "SubagentStop"
+        ) {
             log::line(format!("hook {event}"));
         }
         let _ = app.emit_to(WINDOW_LABEL, "hook", payload);
