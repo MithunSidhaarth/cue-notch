@@ -42,6 +42,13 @@ async function main() {
   void Sound.preload();
 
   const island = new Island(root);
+  // Dev only: a handle for inspecting/driving the island from a dev server
+  // (`npm run dev` or `tauri dev`, e.g. perf measurement). import.meta.env.DEV is
+  // true only under Vite dev; the production `tauri build` strips this. Named
+  // __island to avoid the window.island that the #island element already shadows.
+  if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) {
+    (window as unknown as { __island: Island }).__island = island;
+  }
 
   const boot = await Bridge.boot();
   if (boot) {
