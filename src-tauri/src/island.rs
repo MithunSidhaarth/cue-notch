@@ -5,7 +5,7 @@
 // centre of the main display inside a borderless, transparent, always-on-top
 // window that never takes focus.
 
-use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
@@ -26,6 +26,24 @@ pub const WINDOW_LABEL: &str = "island";
 /// How far the user dragged the window from the top centre, in logical px.
 static OFFSET_X: AtomicI32 = AtomicI32::new(0);
 
+/// Current logical window size when the island is out, pushed by the front end as
+/// the island changes view (its view's size plus the shadow margin). 0 bits means
+/// "not set yet", which falls back to the full panel. Letting the window track the
+/// view keeps a resting notch out of a 1080×700 surface the compositor would
+/// otherwise redraw in full every frame.
+static WIN_W: AtomicU64 = AtomicU64::new(0);
+static WIN_H: AtomicU64 = AtomicU64::new(0);
+
+/// The logical window size to use when the island is out: what the front end last
+/// pushed, or the full panel until it has.
+fn win_size() -> (f64, f64) {
+    let read = |a: &AtomicU64, fallback: f64| {
+        let v = f64::from_bits(a.load(Ordering::Relaxed));
+        if v.is_finite() && v >= 1.0 { v } else { fallback }
+    };
+    (read(&WIN_W, PANEL_W), read(&WIN_H, PANEL_H))
+}
+
 /// The offset that keeps a window `width` wide wholly on a display `screen` wide.
 fn clamp_offset(offset: f64, screen: f64, width: f64) -> f64 {
     let room = ((screen - width) / 2.0).max(0.0);
@@ -45,7 +63,7 @@ pub fn set_offset(app: &AppHandle, pref: &str, collapsed: bool, offset: f64) -> 
     let Some(m) = target_monitor(app, pref) else { return (0.0, 0.0) };
     let scale = m.scale_factor();
     let screen = m.size().width as f64 / scale;
-    let lw = if collapsed { STRIP_W } else { PANEL_W };
+    let lw = if collapsed { STRIP_W } else { win_size().0 };
     let applied = clamp_offset(offset, screen, lw);
     OFFSET_X.store(applied as i32, Ordering::Relaxed);
     if let Some(win) = window(app) {
@@ -296,7 +314,7 @@ pub fn apply_geometry(app: &AppHandle, pref: &str, collapsed: bool) {
     let scale = m.scale_factor();
     let mp = *m.position();
 
-    let (lw, lh) = if collapsed { (STRIP_W, STRIP_H) } else { (PANEL_W, PANEL_H) };
+    let (lw, lh) = if collapsed { (STRIP_W, STRIP_H) } else { win_size() };
     let pw = (lw * scale).round().max(1.0) as u32;
     let ph = (lh * scale).round().max(1.0) as u32;
     let x = origin_x(&m, pw, lw);
@@ -314,6 +332,23 @@ pub fn apply_geometry(app: &AppHandle, pref: &str, collapsed: bool) {
     // Moving across displays can rescale the window: re-assert the physical size.
     let _ = win.set_size(PhysicalSize::new(pw, ph));
     let _ = win.set_always_on_top(true);
+}
+
+/// Remembers the window size the front end wants for the island's current view and
+/// applies it right away while the island is out. Stored (not applied) while the
+/// island is collapsed to the wake strip, so the next reveal comes back at the
+/// right size. The island is centred in the window and the window centred on the
+/// display, so a size change never moves the notch on screen.
+pub fn set_window_size(app: &AppHandle, gate: &PollGate, pref: &str, w: f64, h: f64) {
+    WIN_W.store(w.to_bits(), Ordering::Relaxed);
+    WIN_H.store(h.to_bits(), Ordering::Relaxed);
+    if gate.collapsed.load(Ordering::Relaxed) {
+        return;
+    }
+    apply_geometry(app, pref, false);
+    // A resize invalidates the click-through flag / input region; re-apply it from
+    // the island rect the front end just pushed.
+    refresh_click_through(app, gate);
 }
 
 /// Position, size and scale of the monitor the island lives on. Any change here
@@ -373,7 +408,7 @@ pub fn spawn_cursor_poll(app: AppHandle, gate: Arc<PollGate>) {
                 let y = (cy - origin.y as f64) / scale;
                 let size = match win.inner_size() {
                     Ok(s) => (s.width as f64 / scale, s.height as f64 / scale),
-                    Err(_) => (PANEL_W, PANEL_H),
+                    Err(_) => win_size(),
                 };
                 // A cursor outside the window is on another display (one stacked
                 // above reads as a small negative y): it must never count as over

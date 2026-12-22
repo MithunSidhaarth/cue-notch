@@ -43,6 +43,11 @@ export const Bridge = {
   /** Shrink the window down to the invisible wake strip (hidden) or back to full. */
   setCollapsed: (collapsed: boolean) => call<void>("set_collapsed", { collapsed }),
 
+  /** Size the overlay window to the island's current view (logical px). Keeps a
+   *  resting notch from sitting in the full panel the whole time. Ignored by Rust
+   *  while collapsed; the size is remembered and applied on the next reveal. */
+  sizeWindow: (w: number, h: number) => call<void>("size_window", { w, h }),
+
   /**
    * Pushes the island shape in window coordinates. Rust flips click-through from
    * its own cursor poll, so the flag is never a frame behind a click.

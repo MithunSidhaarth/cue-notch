@@ -31,6 +31,10 @@ export class NotchPlace {
   /** How far the window itself has moved. */
   private win = 0;
   private screen = typeof window === "undefined" ? 1920 : window.screen.width;
+  /** Width of the overlay window the island sits in, updated by the island as the
+   *  window is resized per view; starts at the full panel. Bounds how far the
+   *  island can shift inside the window before it would clip. */
+  windowWidth = PANEL_W;
   private busy = false;
   private next: number | null = null;
   downX = 0;
@@ -48,7 +52,7 @@ export class NotchPlace {
   }
 
   shift(w: number): number {
-    return shiftFor(this.want, this.win, w, PANEL_W);
+    return shiftFor(this.want, this.win, w, this.windowWidth);
   }
 
   private moveWindow(to: number) {

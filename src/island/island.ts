@@ -45,6 +45,13 @@ const BOT_OVERHANG = 40;
  *  for this motion. Geometry still steps every frame; only Tock's paint is capped. */
 const BOT_DRAW_MS = 1000 / 30;
 
+/** Margin added around the island's current view to size the overlay window:
+ *  the shadow sprite's pad (14 px) + its ~50 px blur tail, both sides. The window
+ *  tracks the view (idle ~448×168, home ~1168×788) instead of sitting at the full
+ *  1080×700 panel the whole time, so the compositor redraws far less while the
+ *  notch is just resting. Agreed with the design pass. */
+const WIN_MARGIN = 128;
+
 /**
  * The pills, the empty card and the permission card are pages of the widget
  * page now (views/home.ts: Agents shows the sessions and the waiting request),
@@ -138,6 +145,12 @@ export class Island {
   private wasInIsland = false;
   /** Last shape handed to Rust for the click-through test. */
   private pushedRect = { x: -1, y: -1, w: -1, h: -1 };
+  /** Logical size of the overlay window right now. Starts at the full panel to
+   *  match Rust's default, so the two never disagree about where the island sits
+   *  inside the window (the click-through rect depends on it). This session is the
+   *  only writer. */
+  private winW = PANEL_W;
+  private winH = PANEL_H;
 
   // Bot hover → love (IslandWindowController.botHoverIn)
   private botHovering = false;
@@ -773,21 +786,51 @@ export class Island {
     this.greetingCanvas.style.left = `${(w - EXPANDED_W) / 2}px`;
     this.uploadCanvas.el.style.left = `${(w - EXPANDED_W) / 2}px`;
 
+    // Size the overlay window to this view before measuring the click-through
+    // rect inside it. No IPC decided here, just this.winW/winH.
+    const resize = this.syncWindowSize();
+
     // Rust is told where the island is heading, once, not every frame of the way.
+    // x is the island's offset inside the (monitor-centred) window, so it tracks
+    // the window's current width, not the fixed panel.
     const tw = this.width.target;
-    const rect = { x: (PANEL_W - tw) / 2 + this.place.shift(tw), y: 0, w: tw, h: this.height.target };
+    const rect = { x: (this.winW - tw) / 2 + this.place.shift(tw), y: 0, w: tw, h: this.height.target };
     const p = this.pushedRect;
     if (Math.abs(p.x - rect.x) > 0.5 || Math.abs(p.w - rect.w) > 0.5 || Math.abs(p.h - rect.h) > 0.5) {
       this.pushedRect = rect;
       void Bridge.setIslandRect(rect.x, rect.y, rect.w, rect.h);
     }
+    // After the rect push, so Rust has the fresh shape before it resizes the window
+    // and re-applies click-through from it.
+    if (resize) void Bridge.sizeWindow(this.winW, this.winH);
   }
 
-  /** Island rect in window coordinates (origin top-left of the 720×320 window). */
+  /** Grows the overlay window immediately (so the island has room as it opens),
+   *  but defers a shrink until the close has fully settled — the OS window is never
+   *  resized mid-animation. A fresh open cancels a pending shrink because the grow
+   *  path fires first. Returns true when the size changed and Rust must be told.
+   *  The notch stays put on screen through any resize: it is centred in a window
+   *  that is itself centred on the monitor, so its centre never moves. */
+  private syncWindowSize(): boolean {
+    if (this.collapsed) return false; // the wake strip governs the size while hidden
+    const w = Math.round(this.width.target) + WIN_MARGIN;
+    const h = Math.round(this.height.target) + WIN_MARGIN;
+    if (w === this.winW && h === this.winH) return false;
+    const growing = w > this.winW || h > this.winH;
+    const settled = !this.width.animating && !this.height.animating;
+    if (!growing && !settled) return false; // a shrink waits for the close to finish
+    this.winW = w;
+    this.winH = h;
+    this.place.windowWidth = w;
+    return true;
+  }
+
+  /** Island rect in window coordinates (origin top-left of the overlay window,
+   *  which is sized to the current view). */
   private islandRect(): { x: number; y: number; w: number; h: number } {
     const w = this.width.value;
     const hh = this.height.value;
-    return { x: (PANEL_W - w) / 2 + this.place.shift(w), y: 0, w, h: hh };
+    return { x: (this.winW - w) / 2 + this.place.shift(w), y: 0, w, h: hh };
   }
 
   // ── Window collapse (hidden → tiny wake strip, zero polling) ────────────────
