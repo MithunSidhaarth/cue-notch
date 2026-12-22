@@ -3,7 +3,7 @@
 
 import { Yours } from "../core/yours";
 import { Ease, Tracked, Spring, clamp } from "../core/anim";
-import { Bridge, IS_TAURI, onDragDrop } from "../core/bridge";
+import { Bridge, IS_TAURI, onDragDrop, onEvent } from "../core/bridge";
 import {
   EXPANDED_CORNER, EXPANDED_W, HOME_TALL_H, HOME_TALL_W, NOTCH_W, PANEL_H, PANEL_W,
   ROUNDED_CORNER, VIEW_LAYOUTS, botGlowColor, botGlowOpacity, botPosition, chatPromptHeight,
@@ -472,6 +472,16 @@ export class Island {
     State.notify();
   }
 
+  /** Escape in the open notch: fold a waiting card, else close (unless pinned).
+   *  Shared by the webview keydown (chat, which has focus) and the global "esc"
+   *  event Rust sends from the cursor poll (every other view, which does not).
+   *  No-op unless expanded, exactly as the keydown did. */
+  private handleEscape() {
+    if (State.mode !== "expanded") return;
+    if (State.pendingApproval) this.foldApproval();
+    else if (!State.isPinned) this.collapse();
+  }
+
   collapse() {
     // A waiting card is only ever folded, never dropped by a close.
     if (State.pendingApproval) {
@@ -895,12 +905,13 @@ export class Island {
     // a terminal — so it may fold a waiting card away, as Escape in the notch
     // does on macOS.
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && State.mode === "expanded") {
-        if (State.pendingApproval) this.foldApproval();
-        else if (!State.isPinned) this.collapse();
-      }
+      if (e.key === "Escape") this.handleEscape();
       State.lastActivity = performance.now();
     });
+    // The island only holds keyboard focus in the chat, so the keydown above
+    // can't see Escape over any other view. Rust reads Escape globally from the
+    // cursor poll and sends it here, so Escape closes the open notch everywhere.
+    void onEvent("esc", () => this.handleEscape());
 
     void onDragDrop((e) => this.onDragDrop(e));
 

@@ -369,6 +369,7 @@ fn current_screen_key(app: &AppHandle) -> Option<(i32, i32, u32, u32, u64)> {
 pub fn spawn_cursor_poll(app: AppHandle, gate: Arc<PollGate>) {
     std::thread::spawn(move || {
         let mut was_down = false;
+        let mut was_esc = false;
         // Remembered across wakes so a display change while hidden is noticed the
         // moment the island comes back.
         let mut last_screen: Option<(i32, i32, u32, u32, u64)> = None;
@@ -401,6 +402,20 @@ pub fn spawn_cursor_poll(app: AppHandle, gate: Arc<PollGate>) {
                 }
 
                 let Some(win) = window(&app) else { continue };
+
+                // Escape closes the open notch. The webview only receives keydown
+                // while it holds keyboard focus (the chat, by design), so Escape is
+                // invisible to it over every other view. Read it globally here — a
+                // read, never a grab, so the key still reaches the focused app — and
+                // emit on the press edge; the front end collapses only while
+                // expanded. Runs before the cursor-moved early-out below so a still
+                // cursor never swallows it.
+                let esc = platform::escape_down();
+                if esc && !was_esc {
+                    let _ = win.emit("esc", ());
+                }
+                was_esc = esc;
+
                 let Ok(origin) = win.outer_position() else { continue };
                 let scale = win.scale_factor().unwrap_or(1.0);
                 let Some((cx, cy)) = cursor_physical() else { continue };
