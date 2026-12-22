@@ -108,6 +108,10 @@ pub struct PollGate {
     active: Mutex<bool>,
     cv: Condvar,
     pub collapsed: AtomicBool,
+    /// Whether the island is expanded (open), not just the resting notch. The Esc
+    /// key is read only while this is true, so the global read is scoped to when
+    /// the notch is actually open.
+    pub expanded: AtomicBool,
     pub rect: Mutex<IslandRect>,
     /// Mirrors the window flag so we only call into the OS when it changes.
     ignoring: AtomicBool,
@@ -119,6 +123,7 @@ impl PollGate {
             active: Mutex::new(false),
             cv: Condvar::new(),
             collapsed: AtomicBool::new(true),
+            expanded: AtomicBool::new(false),
             rect: Mutex::new(IslandRect::default()),
             ignoring: AtomicBool::new(false),
         }
@@ -339,9 +344,11 @@ pub fn apply_geometry(app: &AppHandle, pref: &str, collapsed: bool) {
 /// island is collapsed to the wake strip, so the next reveal comes back at the
 /// right size. The island is centred in the window and the window centred on the
 /// display, so a size change never moves the notch on screen.
-pub fn set_window_size(app: &AppHandle, gate: &PollGate, pref: &str, w: f64, h: f64) {
+pub fn set_window_size(app: &AppHandle, gate: &PollGate, pref: &str, w: f64, h: f64, expanded: bool) {
     WIN_W.store(w.to_bits(), Ordering::Relaxed);
     WIN_H.store(h.to_bits(), Ordering::Relaxed);
+    // Scopes the Esc key read to when the notch is open (see spawn_cursor_poll).
+    gate.expanded.store(expanded, Ordering::Relaxed);
     if gate.collapsed.load(Ordering::Relaxed) {
         return;
     }
@@ -407,14 +414,20 @@ pub fn spawn_cursor_poll(app: AppHandle, gate: Arc<PollGate>) {
                 // while it holds keyboard focus (the chat, by design), so Escape is
                 // invisible to it over every other view. Read it globally here — a
                 // read, never a grab, so the key still reaches the focused app — and
-                // emit on the press edge; the front end collapses only while
-                // expanded. Runs before the cursor-moved early-out below so a still
-                // cursor never swallows it.
-                let esc = platform::escape_down();
-                if esc && !was_esc {
-                    let _ = win.emit("esc", ());
+                // emit on the press edge; the front end collapses. SECURITY: only
+                // VK_ESCAPE is read, and only while the island is expanded (open) —
+                // never while it is the resting notch — and nothing but this single
+                // keyless 'esc' event is sent. Runs before the cursor-moved
+                // early-out below so a still cursor never swallows it.
+                if gate.expanded.load(Ordering::Relaxed) {
+                    let esc = platform::escape_down();
+                    if esc && !was_esc {
+                        let _ = win.emit("esc", ());
+                    }
+                    was_esc = esc;
+                } else {
+                    was_esc = false;
                 }
-                was_esc = esc;
 
                 let Ok(origin) = win.outer_position() else { continue };
                 let scale = win.scale_factor().unwrap_or(1.0);

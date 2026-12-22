@@ -811,8 +811,9 @@ export class Island {
       void Bridge.setIslandRect(rect.x, rect.y, rect.w, rect.h);
     }
     // After the rect push, so Rust has the fresh shape before it resizes the window
-    // and re-applies click-through from it.
-    if (resize) void Bridge.sizeWindow(this.winW, this.winH);
+    // and re-applies click-through from it. The expanded flag scopes Rust's global
+    // Esc read to when the notch is actually open.
+    if (resize) void Bridge.sizeWindow(this.winW, this.winH, State.mode === "expanded");
   }
 
   /** Grows the overlay window immediately (so the island has room as it opens),

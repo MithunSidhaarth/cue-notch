@@ -46,7 +46,8 @@ export const Bridge = {
   /** Size the overlay window to the island's current view (logical px). Keeps a
    *  resting notch from sitting in the full panel the whole time. Ignored by Rust
    *  while collapsed; the size is remembered and applied on the next reveal. */
-  sizeWindow: (w: number, h: number) => call<void>("size_window", { w, h }),
+  sizeWindow: (w: number, h: number, expanded: boolean) =>
+    call<void>("size_window", { w, h, expanded }),
 
   /**
    * Pushes the island shape in window coordinates. Rust flips click-through from

@@ -311,12 +311,16 @@ pub fn left_button_down() -> bool {
     unsafe { (GetAsyncKeyState(VK_LBUTTON.0 as i32) as u16 & 0x8000) != 0 }
 }
 
-/// True while Escape is held. The island never takes keyboard focus except in the
-/// chat, so a webview keydown can't see Escape over any other view; the cursor
-/// poll reads it globally instead (a read, not a grab — the key still reaches the
-/// focused app) so Escape can close the open notch from anywhere.
+/// True if Escape is down now, or was pressed since the last call (0x8000 = down,
+/// 0x0001 = pressed-since-last-call, which latches a tap shorter than one poll
+/// tick). SECURITY: this reads ONLY the Escape key, and only to close the open
+/// notch — it is never logged, buffered, or sent anywhere but the single 'esc'
+/// event, and the island reads it only while expanded (see spawn_cursor_poll).
+/// It is a read of global key state, not a grab: Escape still reaches the focused
+/// app. The island never holds keyboard focus except in the chat, so a webview
+/// keydown cannot see Escape over any other view — hence this read.
 pub fn escape_down() -> bool {
-    unsafe { (GetAsyncKeyState(VK_ESCAPE.0 as i32) as u16 & 0x8000) != 0 }
+    unsafe { (GetAsyncKeyState(VK_ESCAPE.0 as i32) as u16 & 0x8001) != 0 }
 }
 
 // ── Island window ─────────────────────────────────────────────────────────────

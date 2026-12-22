@@ -181,9 +181,9 @@ fn set_collapsed(app: AppHandle, shared: State<Shared>, collapsed: bool) {
 /// The front end sizes the overlay window to the island's current view so a
 /// resting notch does not sit in the full panel.
 #[tauri::command]
-fn size_window(app: AppHandle, shared: State<Shared>, w: f64, h: f64) {
+fn size_window(app: AppHandle, shared: State<Shared>, w: f64, h: f64, expanded: bool) {
     let pref = shared.settings.lock().unwrap().screen.clone();
-    island::set_window_size(&app, &shared.gate, &pref, w, h);
+    island::set_window_size(&app, &shared.gate, &pref, w, h, expanded);
 }
 
 /// The front end pushes the island shape; Rust decides click-through from it.

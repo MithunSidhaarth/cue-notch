@@ -103,7 +103,7 @@ Global shortcuts can be changed or turned off in **Settings → Shortcuts**.
 | `Ctrl+Alt+S` | Mute or unmute sounds |
 | `Ctrl+Alt+N` | Open or close the notch (off by default) |
 
-With the notch open: `Ctrl+←` and `Ctrl+→` move between tabs, and on the Agents tab `Y` allows and `N` denies the waiting request.
+With the notch open: `Ctrl+←` and `Ctrl+→` move between tabs, `Esc` closes it, and on the Agents tab `Y` allows and `N` denies the waiting request.
 
 ## Privacy
 
@@ -112,6 +112,7 @@ With the notch open: `Ctrl+←` and `Ctrl+→` move between tabs, and on the Age
 - Network requests go only to the services you set up, with two exceptions that are on by default and have a switch each: **Lyrics** sends the title and artist of the playing track to [LRCLIB](https://lrclib.net), a public lyrics database (the lyrics switch on the music card), and the **update notice** asks GitHub for the latest release at start and twice a day, sending nothing about you (Settings → Island extras → Update notice). Pause stops both.
 - Voice is off until you add your own ElevenLabs key and agent id.
 - One-time codes from your phone are never stored: not in the inbox, not in the clipboard history.
+- While the notch is **open**, Cue reads whether the `Esc` key is down so `Esc` can close it (the notch never holds keyboard focus except in the chat, so it can't see the key any other way). Only `Esc` is read, only while the notch is expanded, and it is never recorded or sent anywhere — the key still reaches whatever app you're using.
 - Preferences: `%APPDATA%\Cue\settings.json`. Data (dropped files, log, recap): `%LOCALAPPDATA%\app.cue.notch`.
 
 ## Languages
