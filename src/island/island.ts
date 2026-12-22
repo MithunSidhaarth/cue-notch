@@ -51,6 +51,13 @@ const BOT_DRAW_MS = 1000 / 30;
  *  1080×700 panel the whole time, so the compositor redraws far less while the
  *  notch is just resting. Agreed with the design pass. */
 const WIN_MARGIN = 128;
+/** How long the overlay window keeps its larger (open) size after the notch
+ *  closes, before a one-shot timer shrinks it back to the resting view. Resizing
+ *  the layered window is an expensive surface realloc on an iGPU (~16 ms), so
+ *  doing it on every close made the NEXT open hitch; keeping the big surface for
+ *  a few seconds means a re-open in that window costs no resize. After this the
+ *  window drops to the small idle size, so the idle-surface win still holds. */
+const WIN_SHRINK_DELAY = 4000;
 
 /**
  * The pills, the empty card and the permission card are pages of the widget
@@ -159,6 +166,10 @@ export class Island {
    *  only writer. */
   private winW = PANEL_W;
   private winH = PANEL_H;
+  /** One-shot timer that shrinks the overlay window back to the resting view a
+   *  few seconds after a close (WIN_SHRINK_DELAY). Null when none is pending. It
+   *  fires once and does not keep the rAF loop or any recurring timer alive. */
+  private shrinkTimer: number | null = null;
 
   // Bot hover → love (IslandWindowController.botHoverIn)
   private botHovering = false;
@@ -411,6 +422,11 @@ export class Island {
   private setMode(mode: IslandMode) {
     const prev = State.mode;
     if (mode === prev) return;
+    // Any mode change cancels a pending idle-shrink: an open keeps the big
+    // surface (so the open costs no resize), a reveal is the island becoming
+    // visible again, and a hide lets the wake-strip collapse own the sizing.
+    // If we settle back into the resting view, syncWindowSize reschedules it.
+    this.cancelShrink();
     void Bridge.log(`island ${prev} -> ${mode}`);
     State.mode = mode;
     if (mode === "expanded") Sound.play("open");
@@ -850,14 +866,64 @@ export class Island {
     if (this.collapsed) return false; // the wake strip governs the size while hidden
     const w = Math.round(this.width.target) + WIN_MARGIN;
     const h = Math.round(this.height.target) + WIN_MARGIN;
-    if (w === this.winW && h === this.winH) return false;
-    const growing = w > this.winW || h > this.winH;
-    const settled = !this.width.animating && !this.height.animating;
-    if (!growing && !settled) return false; // a shrink waits for the close to finish
+    if (w > this.winW || h > this.winH) {
+      // Grow now, so the island has room as it opens. A grow cancels any pending
+      // idle-shrink — we are opening, keep the big surface.
+      this.cancelShrink();
+      this.winW = w;
+      this.winH = h;
+      this.place.windowWidth = w;
+      return true;
+    }
+    // Smaller than the current window (a close, or a narrower view): do NOT
+    // resize now. Resizing the layered overlay is an expensive surface realloc
+    // on the iGPU, and doing it on every close made the next open hitch. Keep
+    // the big surface and let a one-shot timer drop it once the notch has rested
+    // (WIN_SHRINK_DELAY), so a re-open in that window costs no resize. Only arm
+    // it once the geometry has settled, measuring the rest from the close end.
+    if ((w !== this.winW || h !== this.winH) && !this.width.animating && !this.height.animating) {
+      this.scheduleShrink();
+    }
+    return false;
+  }
+
+  /** Arms the one-shot idle-shrink. No-op if one is already pending (so a run of
+   *  settled frames does not keep pushing it back). Cancelled by any mode change
+   *  (setMode) and by a grow (syncWindowSize). */
+  private scheduleShrink() {
+    if (this.shrinkTimer != null) return;
+    this.shrinkTimer = window.setTimeout(() => {
+      this.shrinkTimer = null;
+      this.shrinkWindowToView();
+    }, WIN_SHRINK_DELAY);
+  }
+
+  private cancelShrink() {
+    if (this.shrinkTimer != null) {
+      window.clearTimeout(this.shrinkTimer);
+      this.shrinkTimer = null;
+    }
+  }
+
+  /** Fires once, WIN_SHRINK_DELAY after the notch last rested: drops the overlay
+   *  window to the current (small) view so the idle surface is small again. The
+   *  island is already settled, so nothing animates — this does not wake the rAF
+   *  loop. Pushes the island's rect in the new window first (the loop is asleep,
+   *  so applyGeometry will not do it), then the resize. Skipped if the notch
+   *  reopened, went to the wake strip, or is already at the small size. */
+  private shrinkWindowToView() {
+    if (this.collapsed || State.mode === "expanded") return;
+    const w = Math.round(this.width.target) + WIN_MARGIN;
+    const h = Math.round(this.height.target) + WIN_MARGIN;
+    if (w >= this.winW && h >= this.winH) return;
     this.winW = w;
     this.winH = h;
     this.place.windowWidth = w;
-    return true;
+    const tw = this.width.target;
+    const rect = { x: (this.winW - tw) / 2 + this.place.shift(tw), y: 0, w: tw, h: this.height.target };
+    this.pushedRect = rect;
+    void Bridge.setIslandRect(rect.x, rect.y, rect.w, rect.h);
+    void Bridge.sizeWindow(this.winW, this.winH, false);
   }
 
   /** Island rect in window coordinates (origin top-left of the overlay window,
@@ -939,6 +1005,10 @@ export class Island {
     void onEvent("esc", () => this.handleEscape());
 
     void onDragDrop((e) => this.onDragDrop(e));
+
+    // Drop the pending idle-shrink if the window is tearing down, so no timer
+    // outlives the app.
+    window.addEventListener("pagehide", () => this.cancelShrink());
 
     // Outside Tauri (plain browser) drive the cursor from DOM events so the
     // island can be inspected with `npm run dev`.
