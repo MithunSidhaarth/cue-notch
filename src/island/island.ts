@@ -39,6 +39,12 @@ import { applyMotion } from "../core/motion";
 
 const BOT_OVERHANG = 40;
 
+/** Cap Tock's canvas repaint. Its breathing/idle motion was repainting every
+ *  animation frame (~85–120 fps on a high-refresh display) for no visible gain,
+ *  burning CPU the whole time the notch is on screen. 30 fps is indistinguishable
+ *  for this motion. Geometry still steps every frame; only Tock's paint is capped. */
+const BOT_DRAW_MS = 1000 / 30;
+
 /**
  * The pills, the empty card and the permission card are pages of the widget
  * page now (views/home.ts: Agents shows the sessions and the waiting request),
@@ -1001,6 +1007,9 @@ export class Island {
   /** Frame times of the resize under way, for the log: how smooth it was. */
   private animFrames: number[] = [];
 
+  /** Last ms Tock's canvas was repainted, for the BOT_DRAW_MS cap. */
+  private lastBotDrawMs = 0;
+
   private frame = (nowMs: number) => {
     const rawMs = nowMs - this.lastFrame;
     const dt = Math.min(0.05, rawMs / 1000);
@@ -1031,8 +1040,18 @@ export class Island {
       }
     } else {
       // Kept running even while the drop canvas is up, so the island's own Cue
-      // is already in the right place the moment the canvas fades out.
-      this.drawBot(dt);
+      // is already in the right place the moment the canvas fades out. While Tock
+      // travels (open/close, emotes moving it) draw at the full rate so the move
+      // stays smooth; once settled, the breathing redraw is capped to BOT_DRAW_MS
+      // — it does not need the full display rate, and that is the CPU the notch
+      // burned the whole time it was on screen. Physics gets the accumulated
+      // time, so motion keeps real-time pace either way.
+      const botTravelling = !this.botCx.settled || !this.botCy.settled || !this.botSize.settled;
+      const sinceBot = nowMs - this.lastBotDrawMs;
+      if (botTravelling || sinceBot >= BOT_DRAW_MS) {
+        this.drawBot(Math.min(0.05, sinceBot / 1000));
+        this.lastBotDrawMs = nowMs;
+      }
     }
 
     const uploadActive = this.uploadActive;
