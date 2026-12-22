@@ -1161,8 +1161,21 @@ export class Island {
 
   // ── Frame loop ──────────────────────────────────────────────────────────────
 
+  /** Pending low-rate idle-paint tick (breathing only); null at the display rate. */
+  private paintTimer: number | null = null;
+
   ensureRunning() {
-    if (this.running) return;
+    if (this.running) {
+      // Woken while coasting at the idle paint cap: drop the slow timer and go
+      // back to the display rate this frame, so a reveal/event never waits ~33 ms.
+      if (this.paintTimer != null) {
+        window.clearTimeout(this.paintTimer);
+        this.paintTimer = null;
+        this.lastFrame = performance.now();
+        requestAnimationFrame(this.frame);
+      }
+      return;
+    }
     this.running = true;
     this.lastFrame = performance.now();
     requestAnimationFrame(this.frame);
@@ -1255,8 +1268,24 @@ export class Island {
       : settling || botMoving ||
         greetingActive || this.engine.busy || UploadSeq.isActive || viewAnimating;
 
+    // When the only thing still animating is Tock's looping idle (breathing,
+    // sleeping z's…), the loop exists solely to repaint Tock — and that paint is
+    // already capped to BOT_DRAW_MS (30 fps). Rescheduling via rAF then woke us at
+    // the full display rate (165 Hz here) to do nothing ~5 frames out of 6.
+    // Geometry and Tock's travel are settled, so coast at the paint cap instead;
+    // ensureRunning() jumps straight back to rAF the instant anything wakes us.
+    const paintOnly = busy && !settling && !botMoving && !greetingActive && !UploadSeq.isActive && !viewAnimating;
     if (busy) {
-      requestAnimationFrame(this.frame);
+      if (paintOnly) {
+        if (this.paintTimer == null) {
+          this.paintTimer = window.setTimeout(() => {
+            this.paintTimer = null;
+            requestAnimationFrame(this.frame);
+          }, BOT_DRAW_MS);
+        }
+      } else {
+        requestAnimationFrame(this.frame);
+      }
     } else {
       this.running = false;
       Sound.idle();
