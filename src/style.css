@@ -3654,24 +3654,40 @@ html[data-dir="rtl"] #views :is(.bubble, .reply .md-p, .reply .md-h, .reply .md-
 .cin-past { justify-content: flex-end; padding-right: 26px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
 .cin-next { justify-content: flex-start; padding-left: 26px; -webkit-mask-image: linear-gradient(270deg, transparent, #000 30%); mask-image: linear-gradient(270deg, transparent, #000 30%); }
 .cin-w { font: 700 30px "Unbounded", var(--font); letter-spacing: -0.02em; color: #fff; }
-.cin-past .d1 { opacity: 0.5; }
-.cin-past .d2 { opacity: 0.3; font-size: 26px; filter: blur(0.8px); }
-.cin-past .d3 { opacity: 0.16; font-size: 23px; filter: blur(1.6px); }
-.cin-next .d1 { opacity: 0.24; }
-.cin-next .d2 { opacity: 0.14; font-size: 26px; filter: blur(0.8px); }
-.cin-next .d3 { opacity: 0.08; font-size: 23px; filter: blur(1.6px); }
+/* The side-word ladder (locked design spec): same sizes/blurs both sides, the
+   past side a touch brighter than the next. */
+.cin-past .d1, .cin-next .d1 { font-size: 27px; filter: blur(0.8px); }
+.cin-past .d2, .cin-next .d2 { font-size: 25px; filter: blur(1.1px); }
+.cin-past .d3, .cin-next .d3 { font-size: 23px; filter: blur(1.4px); }
+.cin-past .d1 { opacity: 0.85; }
+.cin-past .d2 { opacity: 0.76; }
+.cin-past .d3 { opacity: 0.72; }
+.cin-next .d1 { opacity: 0.74; }
+.cin-next .d2 { opacity: 0.68; }
+.cin-next .d3 { opacity: 0.64; }
 .cin-next .nl:first-child, .cin-next :not(.nl) + .nl { margin-left: 22px; }
-.cin-now { flex: none; display: flex; align-items: center; justify-content: center; }
+.cin-now { flex: none; position: relative; display: flex; align-items: center; justify-content: center; }
+/* The sung word's glow: a static pre-blurred radial behind it, not a live
+   drop-shadow filter. The word's gradient fill (--p) changes every frame, so a
+   drop-shadow on it was reblurred every frame; a radial gradient costs nothing. */
+.cin-now::before {
+  content: ""; position: absolute; left: 50%; top: 50%; z-index: -1;
+  width: 150%; height: 150%; transform: translate(-50%, -50%);
+  background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--lg-a) 45%, transparent), transparent 72%);
+  pointer-events: none;
+}
 .cin-word {
   --p: 0;
+  --s: 1;
   font: 900 64px/1 "Unbounded", var(--font); letter-spacing: -0.04em; white-space: nowrap;
+  /* Held/long words scale up from the base size with a transform, not font-size. */
+  transform: scale(var(--s, 1));
   /* The sung part in white running into the album's colour, a soft edge, the rest dim. */
   background: linear-gradient(90deg, #fff 0, var(--lg-b) calc(var(--p) * 114% - 14%), rgba(255, 255, 255, 0.2) calc(var(--p) * 114%));
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 26px color-mix(in srgb, var(--lg-a) 50%, transparent));
 }
 .cin-word.pop { animation: cin-pop 240ms cubic-bezier(0.22, 1.5, 0.36, 1); }
-@keyframes cin-pop { from { transform: scale(0.9) translateY(3px); opacity: 0.75; } }
+@keyframes cin-pop { from { transform: scale(calc(var(--s, 1) * 0.9)) translateY(3px); opacity: 0.75; } }
 /* Minimise (Cinema) and its way back (the ordinary bar): a short bar, and a box. */
 .cin-fold, .hm-cin-btn { flex: none; position: relative; width: 26px; height: 22px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); }
 .cin-fold::after { content: ""; position: absolute; left: 8px; right: 8px; top: 10px; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.75); }

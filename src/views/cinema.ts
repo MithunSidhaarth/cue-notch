@@ -15,6 +15,12 @@ import { tl } from "../i18n/i18n";
 const SVG = "http://www.w3.org/2000/svg";
 /** Words shown on each side of the sung one. */
 const SIDE = 3;
+/** The waveform redraws on its own ≤30 fps budget, not every frame (the karaoke
+ *  word above stays at the full rate). */
+const WAVE_MS = 1000 / 30;
+/** Base px the sung word is laid out at; held/long words scale up from here with
+ *  a transform (compositor-cheap) rather than a font-size change (relayout). */
+const WORD_BASE = 64;
 /** Widest the sung word may be, in px, before it is drawn smaller. */
 const WORD_MAX_W = 560;
 /** How far ahead of the clock the words run, in seconds: the read, the frame and the eye all lag a little. */
@@ -90,6 +96,7 @@ export function buildCinema(): { el: HTMLElement; fold: HTMLElement; sync(on: bo
   let colours = "";
   let phase = 0;
   let last = 0;
+  let lastWave = 0;
   let timeText = "";
 
   function paintColours() {
@@ -135,7 +142,7 @@ export function buildCinema(): { el: HTMLElement; fold: HTMLElement; sync(on: bo
         past.replaceChildren();
         next.replaceChildren();
         word.className = "cin-word cin-wait";
-        word.style.fontSize = "";
+        word.style.removeProperty("--s");
         word.replaceChildren(...[0, 1, 2].map((n) => h("i", { style: `animation-delay:${n * 160}ms` })));
       }
     } else if (l) {
@@ -157,7 +164,8 @@ export function buildCinema(): { el: HTMLElement; fold: HTMLElement; sync(on: bo
         }
         next.replaceChildren(...ahead);
         word.replaceChildren(text);
-        word.style.fontSize = `${cinemaWordSize(text, w.end - w.start)}px`;
+        // Scale up from the base size with a transform (no relayout), not font-size.
+        word.style.setProperty("--s", String(cinemaWordSize(text, w.end - w.start) / WORD_BASE));
         word.className = "cin-word";
         // Each word springs in at its own sung start (style.css).
         void word.offsetWidth;
@@ -173,14 +181,20 @@ export function buildCinema(): { el: HTMLElement; fold: HTMLElement; sync(on: bo
     }
 
     // The wave moves with the singing: faster and taller while a word is sung.
+    // Phase accumulates every frame so it keeps real-time pace, but the SVG path is
+    // only rebuilt on its own ≤30 fps budget — rebuilding it every frame of a
+    // 165 Hz display was its own cost, and the wave does not need the full rate.
     if (!document.documentElement.hasAttribute("data-rm")) phase += dt * (1.5 + 4 * energy);
-    const amp = 1.5 + 6 * energy;
-    let d = "";
-    for (let x = 0; x <= CINEMA_W; x += 12) {
-      const y = 11 + amp * Math.sin(x / 23 + phase) * Math.sin(x / 97 - phase * 0.3);
-      d += `${x ? "L" : "M"}${x} ${y.toFixed(1)}`;
+    if (at - lastWave >= WAVE_MS) {
+      lastWave = at;
+      const amp = 1.5 + 6 * energy;
+      let d = "";
+      for (let x = 0; x <= CINEMA_W; x += 12) {
+        const y = 11 + amp * Math.sin(x / 23 + phase) * Math.sin(x / 97 - phase * 0.3);
+        d += `${x ? "L" : "M"}${x} ${y.toFixed(1)}`;
+      }
+      path.setAttribute("d", d);
     }
-    path.setAttribute("d", d);
 
     const track = Spotify.state.track;
     const t = track ? `${formatTime(pos)} / ${formatTime(track.duration)}` : "";
@@ -203,6 +217,7 @@ export function buildCinema(): { el: HTMLElement; fold: HTMLElement; sync(on: bo
       on = want;
       if (on) {
         last = 0;
+        lastWave = 0;
         shown = "";
         requestAnimationFrame(frame);
       }
