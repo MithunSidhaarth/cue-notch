@@ -821,20 +821,35 @@ export class Island {
     this.ensureRunning();
   }
 
+  /** Last geometry actually written to the DOM, so settled frames skip the writes. */
+  private lastGeom: { w: number; hh: number; r: number; shiftX: number } | null = null;
+
   private applyGeometry() {
     const w = this.width.value;
     const hh = this.height.value;
     const r = this.radius.value;
-    this.islandEl.style.width = `${w}px`;
-    this.islandEl.style.height = `${hh}px`;
-    this.islandEl.style.borderRadius = `0 0 ${r}px ${r}px`;
-    this.islandEl.style.transform = `translateX(calc(-50% + ${this.place.shift(w)}px))`;
-    // These follow the island as it resizes, so they belong here rather than in
-    // the state-driven DOM sync.
-    this.miniGrid.style.left = `${w - 40 - 14.5}px`;
-    this.miniGrid.style.top = `${hh / 2 - 14.5}px`;
-    this.greetingCanvas.style.left = `${(w - EXPANDED_W) / 2}px`;
-    this.uploadCanvas.el.style.left = `${(w - EXPANDED_W) / 2}px`;
+    const shiftX = this.place.shift(w);
+    // The loop runs every display frame while Tock breathes (engine.busy), even
+    // with the geometry fully settled — on a 165 Hz panel that is 165×/s. Writing
+    // these inline styles each time forces a recomposite of the transparent,
+    // always-on-top layered window, which on an integrated GPU is the CPU the
+    // resting notch used to burn. The values are identical frame to frame once
+    // settled, so skip the writes unless something actually moved. Visual output
+    // is unchanged; only the redundant writes go.
+    const g = this.lastGeom;
+    if (!g || g.w !== w || g.hh !== hh || g.r !== r || g.shiftX !== shiftX) {
+      this.islandEl.style.width = `${w}px`;
+      this.islandEl.style.height = `${hh}px`;
+      this.islandEl.style.borderRadius = `0 0 ${r}px ${r}px`;
+      this.islandEl.style.transform = `translateX(calc(-50% + ${shiftX}px))`;
+      // These follow the island as it resizes, so they belong here rather than in
+      // the state-driven DOM sync.
+      this.miniGrid.style.left = `${w - 40 - 14.5}px`;
+      this.miniGrid.style.top = `${hh / 2 - 14.5}px`;
+      this.greetingCanvas.style.left = `${(w - EXPANDED_W) / 2}px`;
+      this.uploadCanvas.el.style.left = `${(w - EXPANDED_W) / 2}px`;
+      this.lastGeom = { w, hh, r, shiftX };
+    }
 
     // Size the overlay window to this view before measuring the click-through
     // rect inside it. No IPC decided here, just this.winW/winH.
