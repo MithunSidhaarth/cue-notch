@@ -33,8 +33,6 @@
   --pink: #f472b6;
   --amber-2: #ff8a1f;
   --edge: rgba(255, 255, 255, 0.06);
-  /* One modest shadow: it is repainted on every frame the island resizes. */
-  --shadow-notch: 0 10px 28px rgba(0, 0, 0, 0.5);
 }
 
 * {
@@ -81,9 +79,30 @@ body {
   /* Smoked glass: the desktop shows through the notch. */
   background: rgba(8, 9, 12, var(--island-alpha, 0.78));
   border-radius: 0 0 14px 14px;
-  box-shadow: var(--shadow-notch), inset 0 0 0 var(--hair, 1px) var(--edge);
+  /* Only the hairline edge stays a box-shadow; the drop shadow moved to the
+     ::after sprite below so it stops reblurring every frame of the open. */
+  box-shadow: inset 0 0 0 var(--hair, 1px) var(--edge);
   overflow: visible;
   will-change: width, height, transform;
+}
+
+/* Drop shadow as a pre-baked 9-slice sprite instead of a box-shadow. A box-shadow
+   on an element whose width/height animate is reblurred every frame, which on an
+   integrated GPU hitched the open; a border-image is rastered once and only
+   stretched by the compositor. The ::after is sized to the notch (inset +
+   border-width), so it tracks the box through the resize with no JS. Baked two
+   layers (key 0 20 48 a.46 + ambient 0 2 8 a.34, pure black), bottom corners
+   r20, top square. No `fill`: the glass is semi-opaque, so a filled centre would
+   darken it — a drop shadow only needs the fringe around the box, which the 80px
+   border ring (== the inset) places entirely outside the glass. src/assets. */
+#island::after {
+  content: "";
+  position: absolute;
+  inset: -80px;
+  z-index: -1;
+  pointer-events: none;
+  border: 80px solid transparent;
+  border-image: url("./assets/notch-shadow.png") 80 stretch;
 }
 
 #island-clip {
