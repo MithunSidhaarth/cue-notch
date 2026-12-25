@@ -1080,6 +1080,8 @@ function voiceSection(): HTMLElement {
     h("div", { class: "row" }, h("label", { text: t("Wake word") }), wake),
     h("div", { class: "row" }, h("label", { text: t("Language") }), lang),
     h("div", { class: "row" }, h("label", { text: t("Speak answers") }), toggle(plus().speakAnswers, (v) => { plus().speakAnswers = v; void save(); })),
+    h("div", { class: "row" }, h("label", { text: t("Confirm actions") }), toggle(plus().confirmActions, (v) => { plus().confirmActions = v; void save(); })),
+    h("div", { class: "hint", text: t("When on, a spoken command that does something — music, volume, pills, focus, timers, opening a site, or a question for Claude — waits for you to say “yes” or tap before it runs. Declining a permission still works without a confirm; approving by voice is never allowed.") }),
     h("div", { class: "row" }, h("label", { text: t("Voice") }), voicePick),
     h("div", { class: "row" }, speechSettings),
     h("div", { class: "row" }, h("label", { text: t("ElevenLabs agent") }), toggle(plus().eleven, (v) => { plus().eleven = v; void save(); })),

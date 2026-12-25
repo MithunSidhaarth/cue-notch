@@ -166,6 +166,8 @@ export interface PlusPrefs {
   notifications: boolean;
   /** Voice: the wake word, then a command (src/voice/). */
   voice: boolean;
+  /** Every voice action (not a read-only answer) waits for a spoken "yes" or a tap. */
+  confirmActions: boolean;
   wakeWord: string;
   /** BCP-47 ("en-IN"); "" is Windows' speech language. */
   voiceLanguage: string;
@@ -191,7 +193,7 @@ export type PlusSwitch = { [K in keyof PlusPrefs]: PlusPrefs[K] extends boolean 
 export const DEFAULT_PLUS: PlusPrefs = {
   volumeHud: true, brightnessHud: true, batteryAlerts: true, clipboardHistory: true, alwaysVisible: false,
   icloudBridge: false, shareCopiesToIphone: false, pushOnlyWhenAway: true, notifications: false,
-  voice: false, wakeWord: "Cue", voiceLanguage: "", speakAnswers: true, voiceName: "",
+  voice: false, confirmActions: false, wakeWord: "Cue", voiceLanguage: "", speakAnswers: true, voiceName: "",
   eleven: false, elevenAgent: "", motion: "", lyrics: false, lyricsHidden: false, updateCheck: true,
 };
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { callbackLine, moodOf, minutesIn, openTarget, parseIntent, voicePhrases } from "../src/core/intents.ts";
+import { callbackLine, moodOf, minutesIn, needsConfirm, openTarget, parseIntent, voicePhrases } from "../src/core/intents.ts";
 
 const k = (s) => parseIntent(s);
 
@@ -40,6 +40,20 @@ test("pills, approvals and questions", () => {
   assert.deepEqual(k("what is Claude doing"), { kind: "agents" });
   assert.deepEqual(k("what time is it"), { kind: "time" });
   assert.deepEqual(k("who won the match last night?"), { kind: "ask", text: "who won the match last night?" });
+});
+
+test("needsConfirm gates actions, never read-only answers or approvals", () => {
+  // Does something / leaves the device → gated.
+  for (const s of ["pause the music", "set volume to 40", "add the github pill",
+    "start a focus for 25 minutes", "set a timer for 10 minutes", "add buy milk to my to-do list",
+    "open youtube", "what's the weather in Bengaluru"]) {
+    assert.equal(needsConfirm(k(s)), true, s);
+  }
+  // Read-only, cancelling, and answering an approval → never gated.
+  for (const s of ["what time is it", "what's my claude usage", "what is claude doing",
+    "what's on my to do list", "cancel", "deny", "approve"]) {
+    assert.equal(needsConfirm(k(s)), false, s);
+  }
 });
 
 test("open goes to apps, known sites, a domain or a search", () => {

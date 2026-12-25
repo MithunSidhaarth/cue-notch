@@ -4,6 +4,7 @@
 
 export type Intent =
   | { kind: "cancel" }
+  | { kind: "confirm"; yes: boolean }
   | { kind: "music"; action: "playPause" | "play" | "pause" | "next" | "previous" }
   | { kind: "volume"; action: "up" | "down" | "mute" | "set"; value?: number }
   | { kind: "pill"; action: "add" | "remove"; name: string }
@@ -49,6 +50,10 @@ export function parseIntent(raw: string): Intent | null {
   const t = clean(raw);
   if (!t) return null;
   if (/^(cancel|never ?mind|stop listening|forget it|nothing)$/.test(t)) return { kind: "cancel" };
+
+  // Answering a "confirm actions" prompt (voice.ts); harmless when nothing waits.
+  if (/^(yes|yeah|yep|yup|confirm|do it|go ahead|sure|ok|okay)$/.test(t)) return { kind: "confirm", yes: true };
+  if (/^(no|nope)$/.test(t)) return { kind: "confirm", yes: false };
 
   // Music.
   if (/^(pause|stop)( the)?( music| song| playback)?$/.test(t)) return { kind: "music", action: "pause" };
@@ -103,6 +108,28 @@ export function parseIntent(raw: string): Intent | null {
   return { kind: "ask", text: raw.trim() };
 }
 
+/**
+ * Whether a command changes something or leaves the device, so it waits for a
+ * spoken "yes" or a tap when Settings → "Confirm voice actions" is on. Read-only
+ * answers, cancelling, and answering an approval are never gated: declining stays
+ * fast and safe, and approving by voice is refused outright (voice.ts).
+ */
+export function needsConfirm(intent: Intent): boolean {
+  switch (intent.kind) {
+    case "music":
+    case "volume":
+    case "pill":
+    case "focus":
+    case "timer":
+    case "todoAdd":
+    case "open":
+    case "ask":
+      return true;
+    default:
+      return false;
+  }
+}
+
 /** Where "open X" goes: a website when it looks like one, a known site, else a search. */
 export function openTarget(target: string): { url: string } | { app: "music" | "spotify" | "phoneLink" | "settings" } {
   const t = target.toLowerCase().replace(/^the /, "").trim();
@@ -137,6 +164,8 @@ export function voicePhrases(pills: readonly string[]): string[] {
     "how much of my claude plan is left", "what's my claude usage", "how much claude usage is left",
     "what is claude doing", "what are my agents doing", "what time is it",
     "deny", "decline", "deny it", "approve", "allow it", "cancel", "never mind",
+    // Answering a "confirm actions" prompt.
+    "yes", "yeah", "confirm", "do it", "go ahead", "no", "nope",
   ];
   for (let v = 0; v <= 100; v += 10) out.push(`set volume to ${v}`, `volume ${v}`);
   for (const n of [5, 10, 15, 20, 25, 30, 40, 45, 50, 60, 90, 120]) out.push(`start a focus for ${n} minutes`, `focus for ${n} minutes`);

@@ -11,7 +11,7 @@ import { State } from "../core/state";
 import { Sound } from "../core/sound";
 import { Spotify } from "../core/spotify";
 import { Todos } from "../core/extras";
-import { parseIntent, openTarget, voicePhrases, type Intent } from "../core/intents";
+import { parseIntent, openTarget, needsConfirm, voicePhrases, type Intent } from "../core/intents";
 import { availablePills } from "../core/pills";
 import { Live, endLive, setVoiceClick, showLive, type LiveHost } from "../island/live";
 import { startFocus, stopFocus } from "../views/extras";
@@ -91,11 +91,66 @@ function context(): string {
   return lines.join("\n");
 }
 
+// ── Confirming ──────────────────────────────────────────────────────────────
+// Settings → "Confirm voice actions": a command that changes something or leaves
+// the device waits for a spoken "yes" or a tap before it runs. Declining an
+// approval is never gated (it stays fast and safe); approving by voice is refused
+// regardless of this setting.
+
+let staged: { intent: Intent; heard: string } | null = null;
+let stagedTimer: number | null = null;
+
+function clearStaged() {
+  staged = null;
+  if (stagedTimer != null) window.clearTimeout(stagedTimer);
+  stagedTimer = null;
+}
+
+/** Hold the command and show a tappable confirm; a spoken yes/no answers it too.
+ *  The card echoes the user's own words, so what it confirms always matches what
+ *  was heard (and there's nothing per-command to translate). */
+function stage(intent: Intent, heard: string) {
+  staged = { intent, heard };
+  if (stagedTimer != null) window.clearTimeout(stagedTimer);
+  stagedTimer = window.setTimeout(clearStaged, 10_000);
+  if (host) showLive(host, {
+    kind: "app", level: null, muted: false, charging: false,
+    text: t("“{0}”? Tap, or say yes.", { 0: heard }),
+    onClick: () => { const s = staged; clearStaged(); if (s) void perform(s.intent, s.heard); },
+  }, 10_000);
+}
+
 async function run(intent: Intent, heard: string) {
+  // Answering a pending confirm: yes runs the held command, no / cancel drops it,
+  // anything else drops the stale confirm and runs as a fresh command.
+  if (staged) {
+    if (intent.kind === "confirm") {
+      const s = staged;
+      clearStaged();
+      if (host && Live.current) endLive(host);
+      if (intent.yes) await perform(s.intent, s.heard);
+      return;
+    }
+    if (intent.kind === "cancel") {
+      clearStaged();
+      if (host && Live.current) endLive(host);
+      return;
+    }
+    clearStaged();
+  }
+  if (intent.kind === "confirm") return; // a lone yes/no with nothing waiting
+  if (State.settings.plus?.confirmActions && needsConfirm(intent)) return stage(intent, heard);
+  await perform(intent, heard);
+}
+
+async function perform(intent: Intent, heard: string) {
   switch (intent.kind) {
     case "cancel":
       endLive(host!);
       return;
+    case "confirm":
+      return; // handled in run(); never a standalone action
+
     case "music": {
       if (!Spotify.state.track) return answer(t("Nothing is playing."));
       const playing = Spotify.state.playing;
